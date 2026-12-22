@@ -128,13 +128,16 @@ export ZX_STORE_PASS=****** ZX_KEY_ALIAS=****** ZX_KEY_PASS=******
 
 ### 内核
 
-`android/core/` 与桌面端同目录的 `zaixia-core.exe` / `zaixia-core` 都是同一个 Go 内核的产物，源码基于 [Gopeed](https://github.com/GopeedLab/gopeed)。自行编译：
+内核源码就在本仓库 [`core/`](core/)，Go 编写，`go build` 出 `zaixia-core.exe` / `zaixia-core`。桌面端与安卓端共用同一个内核，
+任务字段（`status` / `speed` / `progress` / `peers`）两端同名同义。
 
 ```bash
-git clone https://github.com/GopeedLab/gopeed.git
-cd gopeed
-go build -tags ... -o zaixia-core
+cd core
+git clone https://github.com/GopeedLab/gopeed ../gopeed-src   # 依赖按上游获取，仓库不重复分发
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o zaixia-core.exe .
 ```
+
+细节与 `replace` 处理见 [`core/README.md`](core/README.md)。
 
 内核通过本地 HTTP + WebSocket 提供任务接口，壳与客户端都只连 `127.0.0.1`，不监听公网。
 
@@ -158,6 +161,13 @@ site/                  # 站点根目录
 
 ```
 zaixia/
+├── core/                  # 下载内核（Go）★ 三端共用，源码在此
+│   ├── main.go            # 入口 + HTTP/JSON 控制面
+│   ├── store*.go          # 任务持久化、断点续传
+│   ├── ratelimit.go       # 全局限速与调优
+│   ├── peers.go upnp.go   # BT Peer 观测、端口映射
+│   ├── quark_peek.go      # 夸克分享预解析
+│   └── track*.go          # 使用统计（可关）
 ├── desktop/               # Windows 桌面壳（C# / WPF + WebView2）
 │   ├── Program.cs         # 入口、单实例、命令行参数
 │   ├── ShellForm.cs       # 主窗口、导航拦截、截图与调试参数
