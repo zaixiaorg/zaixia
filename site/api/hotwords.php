@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
-header('Cache-Control: public, max-age=900');
+header('Cache-Control: public, max-age=600');
 header('X-Robots-Tag: noindex');
 
 $n = (int)($_GET['n'] ?? 10);
@@ -32,7 +32,7 @@ if ($n > 20) { $n = 20; }
 $cacheDir = __DIR__ . '/cache';
 if (!is_dir($cacheDir)) { @mkdir($cacheDir, 0o755, true); }
 $cacheFile = $cacheDir . '/hotwords.json';
-$TTL = 1800;
+$TTL = 600;
 
 // 手动刷新：/api/hotwords.php?reset=1&k=口令 —— 热搜榜换榜了想立刻生效，不必等 TTL
 if (($_GET['reset'] ?? '') === '1' && ($_GET['k'] ?? '') === 'zxpan2026m4') {
@@ -120,6 +120,23 @@ function hot_bili(): array
     return $out;
 }
 
+/**
+ * 知乎热榜。
+ * 踩过的坑：www.zhihu.com/api/v3/feed/topstory/hot-lists 返回 401「身份未经过验证」，
+ * /billboard 页面返回 403 反爬壳。真正不带登录态还能拿到全量榜单的是
+ * api.zhihu.com/topstory/hot-list，结构 data[].target.title，一次 50 条。
+ */
+function hot_zhihu(): array{
+    $out = [];
+    $raw = hot_http('https://api.zhihu.com/topstory/hot-list?limit=50', 10, 'https://www.zhihu.com/');
+    $j = json_decode($raw, true);
+    foreach (($j['data'] ?? []) as $r) {
+        $w = trim((string)($r['target']['title'] ?? ''));
+        if ($w !== '') { $out[] = $w; }
+    }
+    return array_values(array_unique($out));
+}
+
 /** 豆瓣热映/热剧：类型化榜单，天然都是作品名 */
 function hot_douban(): array{
     $out = [];
@@ -166,11 +183,12 @@ if (is_file($cacheFile) && (time() - filemtime($cacheFile)) < $TTL) {
 }
 
 if ($payload === null) {
-    $src = ['weibo' => [], 'baidu' => [], 'douban' => [], 'bili' => []];
+    $src = ['weibo' => [], 'baidu' => [], 'douban' => [], 'bili' => [], 'zhihu' => []];
     try { $src['weibo'] = hot_weibo(); } catch (Throwable $e) { }
     try { $src['douban'] = hot_douban(); } catch (Throwable $e) { }
     try { $src['bili'] = hot_bili(); } catch (Throwable $e) { }
     try { $src['baidu'] = hot_baidu(); } catch (Throwable $e) { }
+    try { $src['zhihu'] = hot_zhihu(); } catch (Throwable $e) { }
 
     // 配额分配而不是简单拼接。取舍依据是"点了能不能搜到东西"：
     // 豆瓣热映/热剧 7 个（都是作品名，命中率最高），B 站热搜 2 个（全网当下在聊什么），
@@ -204,8 +222,17 @@ if ($payload === null) {
     $payload = [
         'ok'    => 1,
         'u'     => time(),
-        'src'   => ['weibo' => count($src['weibo']), 'baidu' => count($src['baidu']), 'douban' => count($src['douban']), 'bili' => count($src['bili'])],
+        'src'   => ['weibo' => count($src['weibo']), 'baidu' => count($src['baidu']), 'douban' => count($src['douban']), 'bili' => count($src['bili']), 'zhihu' => count($src['zhihu'])],
         'words' => array_slice($words, 0, 20),
+        // 原始榜单留档：后台数据大屏的「实时热词榜」直接读这里，
+        // 和客户端推荐词共用同一次抓取、同一份缓存，避免两边各抓一遍把源站打烦
+        'lists' => [
+            'weibo' => array_slice($src['weibo'], 0, 20),
+            'baidu' => array_slice($src['baidu'], 0, 20),
+            'zhihu' => array_slice($src['zhihu'], 0, 20),
+            'douban' => array_slice($src['douban'], 0, 20),
+            'bili'  => array_slice($src['bili'], 0, 20),
+        ],
     ];
     @file_put_contents(
         $cacheFile,
@@ -214,7 +241,20 @@ if ($payload === null) {
     );
 }
 
+// ?raw=1 给后台大屏用：返回各源原始榜单，不做作品词过滤，也不裁剪条数
+if (($_GET['raw'] ?? '') === '1') {
+    echo json_encode([
+        'ok'    => 1,
+        'u'     => $payload['u'],
+        'age'   => max(0, time() - (int)$payload['u']),
+        'src'   => $payload['src'],
+        'lists' => $payload['lists'] ?? [],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 $out = $payload;
 $out['n'] = min($n, count($payload['words']));
 $out['words'] = array_slice($payload['words'], 0, $n);
+unset($out['lists']);  // 客户端只要词，别让响应体白胖三倍
 echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

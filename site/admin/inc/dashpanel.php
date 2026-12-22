@@ -193,6 +193,8 @@ $h .= '<style>
 .sc-rk{width:20px;color:#94A3B8;font-size:11px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
 .sc-rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1E293B}
 .sc-rv{color:var(--blue);font-variant-numeric:tabular-nums;font-size:12px;flex:none;font-weight:600}
+.sc-src{flex:none;width:30px;text-align:center;font-size:10px;line-height:15px;border-radius:4px;color:#fff;font-weight:600}
+.sc-hotfoot{margin-top:9px;padding-top:8px;border-top:1px dashed #E1E8F2;font-size:11px;color:#64748B;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc-empty{padding:30px 0;text-align:center;color:#94A3B8;font-size:12px}
 
 /* ---- 地图内切换 ---- */
@@ -297,6 +299,22 @@ $h .= '<style>
     $h .= '<div class="sc-box sp4"><h4>系统语言 / 系统版本</h4><p>语言取启动时的 Locale</p><div id="sc-lang" class="sc-chart sc-h280"></div></div>';
     $h .= '</div>';
 
+    // ---------- 实时热榜数据（与 api/hotwords.php 共用同一份缓存文件） ----------
+    $HOT = [];
+    $hotRoot = rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
+    $hotCache = ($hotRoot !== '' ? $hotRoot : dirname(dirname(__DIR__))) . '/api/cache/hotwords.json';
+    if (is_file($hotCache) && (time() - (int)@filemtime($hotCache)) < 600) {
+        $hotTmp = json_decode((string)@file_get_contents($hotCache), true);
+        if (is_array($hotTmp) && !empty($hotTmp['lists'])) { $HOT = $hotTmp; }
+    }
+    if (!$HOT) {
+        // 缓存空或已过期：顺手拉一次接口让它自行刷新；3 秒拿不到就放弃，绝不拖慢大屏
+        $hotCtx = stream_context_create(['http' => ['timeout' => 3, 'header' => "User-Agent: ZaixiaDash/1.0\r\n"]]);
+        $hotRaw = @file_get_contents('https://www.zaixia.org/api/hotwords.php?raw=1', false, $hotCtx);
+        $hotTmp = $hotRaw !== false ? json_decode($hotRaw, true) : null;
+        if (is_array($hotTmp) && !empty($hotTmp['lists'])) { $HOT = $hotTmp; }
+    }
+
     // ---------- 地区 + 城市 + 运营商 + 热词 ----------
     $h .= '<div class="sc-g12">';
     $h .= '<div class="sc-box sp3"><h4>国家 / 地区 Top</h4><p>在线 / 总数</p><div class="sc-rank">';
@@ -325,57 +343,48 @@ $h .= '<style>
     }
     $h .= $ispRows !== '' ? $ispRows : '<div class="sc-empty">暂无（先跑一次全量重算）</div>';
     $h .= '</div></div>';
-    $h .= '<div class="sc-box sp3"><h4>搜索热词 Top 15</h4><p>近 30 天，用户到底在找什么</p><div class="sc-rank">';
-    $wordRows = '';
-    $wordN = 0;
+    $h .= '<div class="sc-box sp3"><h4>实时热榜 Top 15</h4><p>微博 / 百度 / 知乎 · 每 10 分钟刷新</p><div class="sc-rank">';
+    // 三源各取 5 条：大屏要给人看的是"外面此刻在聊什么"，
+    // 与客户端搜索推荐共用同一次抓取、同一份缓存，不额外打源站
+    $hotRows = '';
+    $SRCMETA = ['weibo' => ['微博', '#E6162D'], 'baidu' => ['百度', '#2932E1'], 'zhihu' => ['知乎', '#0084FF']];
+    $hk = 0;
+    foreach ($SRCMETA as $sk => $sm) {
+        foreach (array_slice((array)($HOT['lists'][$sk] ?? []), 0, 5) as $hw) {
+            $ht = trim((string)$hw);
+            if ($ht === '') { continue; }
+            $hk++;
+            $hotRows .= '<div class="sc-r"><span class="sc-src" style="background:' . $sm[1] . '">' . $sm[0] . '</span>'
+                . '<span class="sc-rn" title="' . sc_h($ht) . '">' . sc_h(mb_substr($ht, 0, 22)) . (mb_strlen($ht) > 22 ? '…' : '') . '</span>'
+                . '<span class="sc-rv">' . $hk . '</span></div>';
+        }
+    }
+    $h .= $hotRows !== '' ? $hotRows : '<div class="sc-empty">热榜暂时取不到，10 分钟后自动重试</div>';
+    $h .= '</div>';
+
+    // 用户真实搜过的词仍有价值（能看出用户口味和热榜差多少），压成一行放在卡片底部
+    $wordList = [];
     $wordSeen = [];
     foreach ($o['hot_word'] as $w) {
-        /* v17：热词是客户端原样上报的，库里混着 "xxxxxxxx"、"aaaa"、带 \u003C 转义残渣的串、
-           "三体三体三体三体" 这种重复粘贴、以及 "<d>" 之类 html 碎片。
-           原样列出来就是一片乱码，观感极差。这里统一洗一遍。 */
         $t = trim((string)($w['w'] ?? ''));
         $t = (string)preg_replace('/\\\\u([0-9a-fA-F]{4})/', '', $t);
         $t = strip_tags($t);
         $t = trim((string)preg_replace('/\s+/u', ' ', $t));
-        if ($t === '' || mb_strlen($t) < 2 || mb_strlen($t) > 60) {
-            continue;
-        }
-        if (preg_match('/[<>{}"\']/u', $t)) {
-            continue;
-        }
-        if (sc_word_blocked($t)) {
-            continue;
-        }
-        if (isset($wordSeen[$t])) {
-            continue;
-        }
+        if ($t === '' || mb_strlen($t) < 2 || mb_strlen($t) > 60) { continue; }
+        if (preg_match('/[<>{}"\']/u', $t)) { continue; }
+        if (sc_word_blocked($t)) { continue; }
+        if (isset($wordSeen[$t])) { continue; }
         $wordSeen[$t] = 1;
-        if (preg_match('/^(.)\1+$/u', $t)) {
-            continue;
-        }
-        // 整串是 2~4 个字符循环重复（"三体三体三体"），只保留一份
-        if (preg_match('/^(.{2,4})\1+$/u', $t, $m)) {
-            $t = $m[1];
-        }
+        if (preg_match('/^(.)\1+$/u', $t)) { continue; }
+        if (preg_match('/^(.{2,4})\1+$/u', $t, $m3)) { $t = $m3[1]; }
         $chars = preg_split('//u', $t, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $uniq = count(array_unique($chars));
-        // 字符种类太少还很长，基本是乱敲键盘
-        if ($uniq <= 1 || ($uniq <= 2 && count($chars) > 8)) {
-            continue;
-        }
-        if (mb_strlen($t) > 28) {
-            $t = mb_substr($t, 0, 28) . '…';
-        }
-        $wordN++;
-        $wordRows .= '<div class="sc-r"><span class="sc-rk">' . $wordN . '</span>'
-            . '<span class="sc-rn" title="' . sc_h($t) . '">' . sc_h($t) . '</span>'
-            . '<span class="sc-rv">' . (int)$w['n'] . '</span></div>';
-        if ($wordN >= 15) {
-            break;
-        }
+        if ($uniq <= 1 || ($uniq <= 2 && count($chars) > 8)) { continue; }
+        $wordList[] = mb_strlen($t) > 10 ? mb_substr($t, 0, 10) . '…' : $t;
+        if (count($wordList) >= 3) { break; }
     }
-    $h .= $wordRows !== '' ? $wordRows : '<div class="sc-empty">暂无</div>';
-    $h .= '</div></div>';
+    $h .= '<div class="sc-hotfoot">用户搜索 Top3：' . ($wordList !== [] ? sc_h(implode(' · ', $wordList)) : '暂无') . '</div>';
+    $h .= '</div>';
     $h .= '</div>';
 
     // ---------- 崩溃 ----------
