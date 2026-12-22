@@ -287,9 +287,10 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
   background:#0B1526;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   background-image:radial-gradient(900px 520px at 18% -10%,rgba(37,99,235,.42),transparent 62%),
   radial-gradient(760px 460px at 92% 110%,rgba(56,189,248,.22),transparent 60%)}
-.lg-wrap{display:grid;grid-template-columns:1fr 420px;width:100%;max-width:980px;
-  background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 26px 70px rgba(3,8,18,.5);margin:24px}
-.lg-side{padding:46px 44px;color:#E6EDF7;position:relative;
+.lg-wrap{display:grid;grid-template-columns:1fr 420px;width:min(980px,calc(100% - 48px));
+  background:#0A1524;border-radius:22px;overflow:hidden;isolation:isolate;box-shadow:0 26px 70px rgba(3,8,18,.5);margin:24px}
+.lg-side{padding:46px 44px;color:#E6EDF7;position:relative;overflow:hidden;
+  border-radius:22px 0 0 22px;
   background:linear-gradient(160deg,#0E1B2E,#0A1524 60%,#0D2A55);
   display:flex;flex-direction:column;justify-content:center}
 .lg-side::after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -304,7 +305,7 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
 .lg-side ul{margin:0;padding:0;list-style:none;font-size:13px;color:#B9CBDD;line-height:2.1}
 .lg-side li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
   background:#38BDF8;margin-right:9px;vertical-align:2px}
-.box{width:100%;padding:44px 40px 40px;background:#fff}
+.box{width:100%;padding:44px 40px 40px;background:#fff;border-radius:0 22px 22px 0}
 .box h1{font-size:20px;margin:0 0 6px;color:#0F172A;letter-spacing:.2px}
 .box p.s{font-size:12.5px;color:#64748B;margin:0 0 24px}
 .box label{display:block;font-size:12.5px;color:#334155;margin:16px 0 6px;font-weight:600}
@@ -317,8 +318,9 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
 .alert.err{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;padding:10px 13px;
   border-radius:10px;font-size:13px;margin-bottom:8px}
 @media (max-width:860px){
-  .lg-wrap{grid-template-columns:1fr;max-width:420px}
-  .lg-side{padding:28px 26px}
+  .lg-wrap{grid-template-columns:1fr;width:min(420px,calc(100% - 40px))}
+  .lg-side{padding:28px 26px;border-radius:22px 22px 0 0}
+  .box{border-radius:0 0 22px 22px}
   .lg-side ul{display:none}
   .lg-side p{margin-bottom:0}
   .lg-logo{width:42px;height:42px;margin-bottom:12px}
