@@ -2,7 +2,7 @@
 
 ## 报告漏洞
 
-**请不要公开提 Issue。** 发邮件到 `security@zaixia.org`，标题以 `[SECURITY]` 开头，内容包含：
+**请不要公开提 Issue。** 发邮件到 `imholin@foxmail.com`，标题以 `[SECURITY]` 开头，内容包含：
 
 - 受影响的组件（桌面壳 / 安卓端 / 扩展 / 站点）
 - 版本号

@@ -209,7 +209,7 @@ zaixia/
 
 - 提 Issue 请写清楚：平台、版本号（设置页可复制）、复现步骤、期望结果。
 - 提 PR 请一个 PR 只做一件事，涉及界面的附截图。
-- 安全问题请勿公开提 Issue，发邮件到 `security@zaixia.org`。
+- 安全问题请勿公开提 Issue，发邮件到 `imholin@foxmail.com`。
 
 ## 协议与致谢
 

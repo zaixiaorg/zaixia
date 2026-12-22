@@ -61,7 +61,7 @@
 
 ## 四、如何申请
 
-发邮件至 **`license@zaixia.org`**，正文包含：
+发邮件至 **`imholin@foxmail.com`**，正文包含：
 
 1. 公司全称、统一社会信用代码
 2. 产品名称与形态（桌面软件 / 移动应用 / 网页服务 / 硬件）
@@ -97,8 +97,8 @@
 
 ## 七、联系
 
-- 商业授权：`license@zaixia.org`
-- 安全漏洞：`security@zaixia.org`
+- 商业授权：`imholin@foxmail.com`
+- 安全漏洞：`imholin@foxmail.com`
 - 官网：<https://www.zaixia.org>
 - 仓库：<https://github.com/zaixiaorg/zaixia>
 
