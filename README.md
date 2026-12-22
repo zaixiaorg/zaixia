@@ -79,12 +79,17 @@ Windows 桌面端 · Android 客户端 · 浏览器扩展 · 官网与内容管�
 
 ## 快速开始
 
-不想编译，直接用现成安装包：
+不想编译，直接用现成安装包。两条下载通道任选，文件完全一致：
 
-- **Windows 10 / 11（x64）**： [Zaixia-1.1.3-win64.zip](https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip)
-- **Windows 7 SP1（x64）**： [Zaixia-1.0.5-win7-x64.zip](https://www.zaixia.org/download/Zaixia-1.0.5-win7-x64.zip)
-- **Android 7.0+（arm64）**： [Zaixia-1.3.6-arm64.apk](https://www.zaixia.org/download/Zaixia-1.3.6-arm64.apk)
-- **Chrome / Edge 88+ 扩展**： [Zaixia-BrowserExt-1.0.0.crx](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx)
+- **[GitHub Releases](https://github.com/zaixiaorg/zaixia/releases/latest)**：海外与直链友好的首选
+- **[官网下载页](https://www.zaixia.org/download/)**：国内访问更快
+
+| 端 | 文件 | GitHub 下载 | 官网下载 |
+| --- | --- | --- | --- |
+| Windows 10 / 11（x64） | Zaixia-1.1.3-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.1.3-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip) |
+| Windows 7 SP1（x64） | Zaixia-1.0.5-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.0.5-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.5-win7-x64.zip) |
+| Android 7.0+（arm64） | Zaixia-1.3.6-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.3.6-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.6-arm64.apk) |
+| Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-BrowserExt-1.0.0.crx) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |
 
 版本清单接口（客户端自动更新用）：`https://www.zaixia.org/api/version.json`
 
