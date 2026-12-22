@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开发文档 · 开发文档 · 在下 Zaixia</title>
+<meta name="description" content="在下 Zaixia 的开发文档：架构、构建、部署与接口。">
+<meta name="author" content="Holin">
+<link rel="canonical" href="https://www.zaixia.org/docs/index.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--blue:#2563EB;--blue-2:#1D4ED8;--bg:#F6F8FC;--card:#FFF;--line:#E1E8F2;--text:#1E293B;--muted:#64748B;--soft:#F1F5FB}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 "PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.site-head{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.head-in{display:flex;align-items:center;gap:22px;height:62px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--text);font-weight:700;font-size:16px;letter-spacing:.02em}
+.brand img{width:34px;height:34px;border-radius:9px}
+nav{display:flex;gap:20px;margin-left:8px;flex:1}
+nav a{color:#475569;font-size:14.5px}
+nav a.on{color:var(--blue);font-weight:600}
+.btn{background:var(--blue);color:#fff;border-radius:9px;padding:8px 16px;font-size:14px;font-weight:600}
+.btn:hover{background:var(--blue-2);text-decoration:none}
+.layout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:34px;padding:34px 0 70px;align-items:start}
+.side{position:sticky;top:82px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.side h5{margin:0 0 10px;font-size:12px;letter-spacing:.08em;color:#94A3B8;font-weight:600;text-transform:uppercase}
+.side a{display:block;padding:7px 10px;border-radius:8px;color:#334155;font-size:14px}
+.side a:hover{background:var(--soft);text-decoration:none}
+.side a.cur{background:#E8F0FE;color:var(--blue);font-weight:600}
+.side .sub{margin-top:4px;padding-left:8px;border-left:2px solid var(--line)}
+.side .sub a{font-size:13px;color:#64748B;padding:5px 10px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px 40px 46px;min-height:60vh}
+.doc h1{font-size:27px;margin:0 0 8px;letter-spacing:-.01em}
+.doc h2{font-size:19.5px;margin:34px 0 12px;padding-left:12px;border-left:4px solid var(--blue);line-height:1.4}
+.doc h3{font-size:16.5px;margin:24px 0 8px}
+.doc p{margin:11px 0;color:#334155}
+.doc ul,.doc ol{padding-left:22px;color:#334155}
+.doc li{margin:5px 0}
+.doc code{background:var(--soft);border:1px solid #E4EAF3;border-radius:5px;padding:1px 5px;font:13px/1.6 "JetBrains Mono",Consolas,Menlo,monospace;color:#0F172A}
+.doc pre{background:#F6F8FC;border:1px solid #E4EAF3;border-radius:11px;padding:15px 17px;overflow:auto;margin:14px 0}
+.doc pre code{background:none;border:0;padding:0;font-size:13px;line-height:1.65}
+.doc table{width:100%;border-collapse:collapse;margin:15px 0;font-size:14px}
+.doc th,.doc td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft);font-weight:600;color:#0F172A}
+.doc blockquote{margin:15px 0;padding:11px 16px;background:#F8FAFF;border-left:3px solid #BFD3F7;color:#475569;border-radius:0 8px 8px 0}
+.doc hr{border:0;border-top:1px dashed var(--line);margin:26px 0}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:22px 0 10px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;transition:.16s}
+.card:hover{border-color:#BFD3F7;box-shadow:0 6px 20px rgba(37,99,235,.07);text-decoration:none}
+.card b{display:block;font-size:16px;color:var(--text);margin-bottom:5px}
+.card span{font-size:13.5px;color:var(--muted);line-height:1.65}
+.doc-foot{margin-top:30px;padding-top:18px;border-top:1px dashed var(--line);font-size:13px;color:#94A3B8}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:20px}.side{position:static}.doc{padding:24px 20px}.cards{grid-template-columns:1fr}nav{display:none}}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="/"><img src="/logo.png" alt="在下" width="34" height="34"><span>在下</span></a>
+    <nav>
+      <a href="/">首页</a>
+      <a href="/download/">下载</a>
+      <a class="on" href="/docs/">文档</a>
+      <a href="/help/">帮助</a>
+      <a href="/changelog/">更新日志</a>
+      <a class="nav-gh" href="https://github.com/zaixiaorg/zaixia" target="_blank" rel="noopener">开源</a>
+    </nav>
+    <a class="btn" href="/download/">下载客户端</a>
+  </div>
+</header>
+
+<main class="wrap layout">
+<aside class="side"><h5>开发文档</h5>
+<a href="/docs/architecture.html">架构</a>
+<a href="/docs/build.html">构建与打包</a>
+<a href="/docs/deploy.html">部署</a>
+<a href="/docs/api.html">接口</a>
+</aside>
+<article class="doc">
+
+<h1>开发文档</h1>
+<p>在下是开源的：内核、桌面壳、安卓端、扩展、站点与后台全在一个仓库里。这几页写给想读代码、想改代码、想自己部署一套的人。</p>
+<p>不想读文档，只想用？直接去<a href="/download/">下载</a>。想参与，先看<a href="https://github.com/zaixiaorg/zaixia/blob/main/CONTRIBUTING.md">贡献指南</a>。</p>
+<div class="cards"><a class="card" href="/docs/architecture.html"><b>架构</b><span>四端怎么分工，内核与壳的边界在哪，扩展点留了什么</span></a><a class="card" href="/docs/build.html"><b>构建与打包</b><span>从零编译 Windows 壳、安卓端、内核与扩展，附发版检查清单</span></a><a class="card" href="/docs/deploy.html"><b>部署</b><span>站点与后台落位、目录改名、数据目录、定时任务、安全基线</span></a><a class="card" href="/docs/api.html"><b>接口</b><span>内核控制面、事件流、站点公开接口与 version.json 约定</span></a></div>
+<h2>这套东西长什么样</h2>
+<p>一个 Go 内核 + 三个壳（Windows / Android / 浏览器官网），加一套 PHP 站点。内核只监听 <code>127.0.0.1</code>，三端通过同一条 HTTP + WebSocket 控制面驱动它，任务字段同名同义，所以三端的「速度、进度、Peer 数」是一套数据。</p>
+<h2>仓库结构</h2>
+<pre><code>zaixia/
+├── core/        下载内核（Go），三端共用
+├── desktop/     Windows 壳（C# / WPF + WebView2）
+├── win7/        Windows 7 分支（.NET Framework 4.8）
+├── android/     安卓端（Java + Media3）
+├── extension/   浏览器扩展（MV3）
+├── site/        官网 + 后台（静态 HTML + PHP 8）
+└── docs/        本目录文档源文件</code></pre>
+<h2>协议</h2>
+<p><b>双许可</b>：开源走 GPL-3.0-or-later，个人使用、学习、企业内部自用、二次开发全部免费；把代码集成进闭源商业产品、SaaS 或硬件固件而不公开源码的，需要<a href="https://github.com/zaixiaorg/zaixia/blob/main/COMMERCIAL.md">商业授权</a>。完整条款见 <a href="https://github.com/zaixiaorg/zaixia/blob/main/LICENSE">LICENSE</a>。</p>
+
+<div class="doc-foot">本页对应仓库 <code>docs/index.md</code>，随代码同步更新。发现错误请到 <a href="https://github.com/zaixiaorg/zaixia/issues">Issues</a> 提。</div>
+</article>
+</main>
+</body>
+</html>

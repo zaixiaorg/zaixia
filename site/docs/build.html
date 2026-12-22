@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>构建与打包 · 开发文档 · 在下 Zaixia</title>
+<meta name="description" content="从零编译 Windows 壳、安卓端、内核与扩展，附发版检查清单">
+<meta name="author" content="Holin">
+<link rel="canonical" href="https://www.zaixia.org/docs/build.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--blue:#2563EB;--blue-2:#1D4ED8;--bg:#F6F8FC;--card:#FFF;--line:#E1E8F2;--text:#1E293B;--muted:#64748B;--soft:#F1F5FB}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 "PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.site-head{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.head-in{display:flex;align-items:center;gap:22px;height:62px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--text);font-weight:700;font-size:16px;letter-spacing:.02em}
+.brand img{width:34px;height:34px;border-radius:9px}
+nav{display:flex;gap:20px;margin-left:8px;flex:1}
+nav a{color:#475569;font-size:14.5px}
+nav a.on{color:var(--blue);font-weight:600}
+.btn{background:var(--blue);color:#fff;border-radius:9px;padding:8px 16px;font-size:14px;font-weight:600}
+.btn:hover{background:var(--blue-2);text-decoration:none}
+.layout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:34px;padding:34px 0 70px;align-items:start}
+.side{position:sticky;top:82px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.side h5{margin:0 0 10px;font-size:12px;letter-spacing:.08em;color:#94A3B8;font-weight:600;text-transform:uppercase}
+.side a{display:block;padding:7px 10px;border-radius:8px;color:#334155;font-size:14px}
+.side a:hover{background:var(--soft);text-decoration:none}
+.side a.cur{background:#E8F0FE;color:var(--blue);font-weight:600}
+.side .sub{margin-top:4px;padding-left:8px;border-left:2px solid var(--line)}
+.side .sub a{font-size:13px;color:#64748B;padding:5px 10px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px 40px 46px;min-height:60vh}
+.doc h1{font-size:27px;margin:0 0 8px;letter-spacing:-.01em}
+.doc h2{font-size:19.5px;margin:34px 0 12px;padding-left:12px;border-left:4px solid var(--blue);line-height:1.4}
+.doc h3{font-size:16.5px;margin:24px 0 8px}
+.doc p{margin:11px 0;color:#334155}
+.doc ul,.doc ol{padding-left:22px;color:#334155}
+.doc li{margin:5px 0}
+.doc code{background:var(--soft);border:1px solid #E4EAF3;border-radius:5px;padding:1px 5px;font:13px/1.6 "JetBrains Mono",Consolas,Menlo,monospace;color:#0F172A}
+.doc pre{background:#F6F8FC;border:1px solid #E4EAF3;border-radius:11px;padding:15px 17px;overflow:auto;margin:14px 0}
+.doc pre code{background:none;border:0;padding:0;font-size:13px;line-height:1.65}
+.doc table{width:100%;border-collapse:collapse;margin:15px 0;font-size:14px}
+.doc th,.doc td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft);font-weight:600;color:#0F172A}
+.doc blockquote{margin:15px 0;padding:11px 16px;background:#F8FAFF;border-left:3px solid #BFD3F7;color:#475569;border-radius:0 8px 8px 0}
+.doc hr{border:0;border-top:1px dashed var(--line);margin:26px 0}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:22px 0 10px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;transition:.16s}
+.card:hover{border-color:#BFD3F7;box-shadow:0 6px 20px rgba(37,99,235,.07);text-decoration:none}
+.card b{display:block;font-size:16px;color:var(--text);margin-bottom:5px}
+.card span{font-size:13.5px;color:var(--muted);line-height:1.65}
+.doc-foot{margin-top:30px;padding-top:18px;border-top:1px dashed var(--line);font-size:13px;color:#94A3B8}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:20px}.side{position:static}.doc{padding:24px 20px}.cards{grid-template-columns:1fr}nav{display:none}}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="/"><img src="/logo.png" alt="在下" width="34" height="34"><span>在下</span></a>
+    <nav>
+      <a href="/">首页</a>
+      <a href="/download/">下载</a>
+      <a class="on" href="/docs/">文档</a>
+      <a href="/help/">帮助</a>
+      <a href="/changelog/">更新日志</a>
+      <a class="nav-gh" href="https://github.com/zaixiaorg/zaixia" target="_blank" rel="noopener">开源</a>
+    </nav>
+    <a class="btn" href="/download/">下载客户端</a>
+  </div>
+</header>
+
+<main class="wrap layout">
+<aside class="side"><h5>开发文档</h5>
+<a href="/docs/architecture.html">架构</a>
+<a href="/docs/build.html" class="cur">构建与打包</a>
+<div class="sub"><a href="#0">0. 环境清单</a><a href="#1-windows">1. Windows 桌面壳</a><a href="#2-android">2. Android</a><a href="#3">3. 内核</a><a href="#4">4. 浏览器扩展</a><a href="#5">5. 站点</a><a href="#6">6. 发版检查清单</a></div>
+<a href="/docs/deploy.html">部署</a>
+<a href="/docs/api.html">接口</a>
+</aside>
+<article class="doc">
+<h1 id="_1">构建与打包</h1>
+<p>三端都可以独立构建。下面命令按目录给出，Windows 用 PowerShell、安卓用 bash 均可。</p>
+<h2 id="0">0. 环境清单</h2>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>依赖</th>
+<th>版本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>桌面壳</td>
+<td>.NET SDK</td>
+<td>8.0</td>
+</tr>
+<tr>
+<td>桌面壳运行</td>
+<td>WebView2 Runtime</td>
+<td>Win10/11 自带</td>
+</tr>
+<tr>
+<td>安卓</td>
+<td>JDK</td>
+<td>17</td>
+</tr>
+<tr>
+<td>安卓</td>
+<td>Android SDK</td>
+<td>35（build-tools 35.0.0）</td>
+</tr>
+<tr>
+<td>安卓</td>
+<td>Gradle</td>
+<td>8.7</td>
+</tr>
+<tr>
+<td>内核</td>
+<td>Go</td>
+<td>1.22+</td>
+</tr>
+<tr>
+<td>站点</td>
+<td>PHP</td>
+<td>8.0+（需 curl、pdo_sqlite、simplexml）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-windows">1. Windows 桌面壳</h2>
+<pre><code class="language-powershell">cd desktop
+dotnet build -c Release
+</code></pre>
+<p>产物：<code>bin\Release\net8.0-windows\Zaixia.exe</code></p>
+<p>发布成单目录（不带 apphost 的裸文件夹，便于打包）：</p>
+<pre><code class="language-powershell">dotnet publish -c Release -r win-x64 --self-contained false -o ..\dist\win
+</code></pre>
+<p>壳需要的伴生文件：</p>
+<pre><code>dist\win\
+├── Zaixia.exe
+├── Zaixia.dll
+├── zaixia-core.exe     # 内核，自行编译后放入
+├── app.ico
+└── web\               # 前端界面资源（site 里的前端产物）
+</code></pre>
+<p>调试参数（排查界面问题用，正式使用不需要）：</p>
+<pre><code class="language-powershell"># 截一张图后退出，不弹窗
+.\Zaixia.exe --shot out.png
+
+# 指定地址与视口（验收后台页面时用）
+.\Zaixia.exe --shot out.png --url https://example.com --size 1920x1160
+</code></pre>
+<h2 id="2-android">2. Android</h2>
+<pre><code class="language-bash">cd android
+./gradlew assembleRelease
+</code></pre>
+<p>产物：<code>app/build/outputs/apk/release/app-release.apk</code></p>
+<p>签名走环境变量，密钥文件不进仓库：</p>
+<pre><code class="language-bash">export ZX_KEYSTORE=/abs/path/keystore.jks
+export ZX_STORE_PASS=******
+export ZX_KEY_ALIAS=******
+export ZX_KEY_PASS=******
+./gradlew assembleRelease
+</code></pre>
+<p>只出 x86_64 测试包（模拟器验证）：</p>
+<pre><code class="language-bash">./gradlew assembleRelease -Pabis=x86_64
+</code></pre>
+<blockquote>
+<p>正式包只带 <code>arm64-v8a</code>。内核是一个 56MB 的 Go 可执行文件，多一个 ABI 安装包就翻倍。测试包用完记得把 <code>app/src/main/jniLibs/x86_64</code> 删掉，别混进正式包。</p>
+</blockquote>
+<p>内核落位：<code>app/src/main/jniLibs/&lt;abi&gt;/libzaixia-core.so</code>（本质是可执行文件，靠 <code>useLegacyPackaging = true</code> 真实解压到 <code>nativeLibraryDir</code> 才能被 <code>ProcessBuilder</code> 拉起）。</p>
+<h2 id="3">3. 内核</h2>
+<pre><code class="language-bash">git clone https://github.com/GopeedLab/gopeed.git
+cd gopeed
+# 按需加 tag，产物改名 zaixia-core
+go build -o zaixia-core .
+</code></pre>
+<p>交叉编译安卓 arm64：</p>
+<pre><code class="language-bash">GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -o libzaixia-core.so .
+</code></pre>
+<blockquote>
+<p>内核必须在设备/桌面端本地运行，只监听 <code>127.0.0.1</code>，不要改成 <code>0.0.0.0</code>。</p>
+</blockquote>
+<h2 id="4">4. 浏览器扩展</h2>
+<p>无需构建，Chrome/Edge 打开「扩展程序 → 开发者模式 → 加载已解压的扩展程序」，选 <code>extension/</code> 目录即可。打包 <code>.crx</code> 用浏览器内置打包功能。</p>
+<h2 id="5">5. 站点</h2>
+<p>静态页直接部署，PHP 部分只依赖扩展：</p>
+<pre><code>site/
+├── index.html  style.css  app.js
+├── help/ download/ changelog/ blog/ feedback/ verify/ icons/
+├── api/        version.json、埋点上报
+└── admin/      后台（部署后改成随机目录名）
+</code></pre>
+<p>检查 PHP 语法（部署前必跑）：</p>
+<pre><code class="language-bash">php -l site/admin/index.php
+for f in site/admin/inc/*.php; do php -l &quot;$f&quot;; done
+</code></pre>
+<h2 id="6">6. 发版检查清单</h2>
+<ul>
+<li>[ ] 三端 <code>version</code> / <code>versionCode</code> 同步递增（<code>versionCode</code> 必须单调，客户端按它比对）</li>
+<li>[ ] <code>site/api/version.json</code> 的 <code>size</code> 与 <code>md5</code> 与实际安装包一致</li>
+<li>[ ] 官网首页与下载页的版本号串已更新</li>
+<li>[ ] 安卓 <code>versionCode</code> 大于上一版，否则装不上</li>
+<li>[ ] 安装包上传到官网 <code>download/</code> 与 GitHub Releases 两处</li>
+<li>[ ] 老版本客户端能收到更新提示，且更新后不再重复提示</li>
+</ul>
+<div class="doc-foot">本页对应仓库 <code>docs/build.md</code>，随代码同步更新。发现错误请到 <a href="https://github.com/zaixiaorg/zaixia/issues">Issues</a> 提。</div>
+</article>
+</main>
+</body>
+</html>
