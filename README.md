@@ -39,7 +39,7 @@ Windows 桌面端 · Android 客户端 · 浏览器扩展 · 官网与内容管�
 | `extension/` | Manifest V3 | 浏览器扩展：链接嗅探与下载接管 |
 | `site/` | 静态 HTML + PHP 8 | 官网页面 + 内容后台（文章、数据大屏、素材库、推送） |
 
-> 下载内核（BT/DHT/ED2K/HTTP 并发）不在本仓库内单独维护，它以预编译二进制形式随安装包分发，源码来自 [Gopeed](https://github.com/GopeedLab/gopeed) 并按本项目需要做过改造。因此**本仓库整体遵循 GPL-3.0**，详见 [LICENSE](LICENSE)。
+> 下载内核（BT/DHT/ED2K/HTTP 并发）源码已完整收录于 [`core/`](core/)，Windows 7 分支版本见 [`win7/`](win7/)，构建方式见各目录 README。内核源自 [Gopeed](https://github.com/GopeedLab/gopeed) 并做过大量针对性改造，因此**本仓库整体遵循 GPL-3.0**，详见 [LICENSE](LICENSE)。
 
 ## 功能
 
@@ -213,7 +213,15 @@ zaixia/
 
 ## 协议与致谢
 
-- 本项目遵循 **GNU General Public License v3.0**。下游分发（含修改后再发布）必须同样开源，这是内核继承来的约束，不是可选项。
+本项目采用 **双许可（Dual Licensing）**：
+
+- **开源许可 · GPL-3.0-or-later**（见 [LICENSE](LICENSE)）
+  个人使用、学习研究、企业内部自用、二次开发，全部免费。对外分发（含修改后再发布）必须同样以 GPL-3.0 开源，并保留原作者署名与版权声明。
+- **商业许可**（见 [COMMERCIAL.md](COMMERCIAL.md)）
+  把本项目代码（含片段）集成进**闭源商业产品、SaaS 服务、硬件固件**而不公开源代码的，必须另行取得商业授权。未经授权闭源商用即构成著作权侵权。
+
+> 一句话：**个人随便用，企业闭源用要买授权，开源分发继续免费。**
+
 - 内核基于 [Gopeed](https://github.com/GopeedLab/gopeed)（GPL-3.0）改造，感谢原作者。
 - 地图数据来自 [ECharts](https://echarts.apache.org/) 官方 GeoJSON，地理库为纯真 IP 库（离线解析）。
 - 图标与界面视觉：Holin。
