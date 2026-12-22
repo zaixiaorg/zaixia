@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Win7 兼容分支：目标框架退到 .NET Framework 4.8（Win7 SP1 + KB4535565 可装），
+       WebView2 SDK 固定 1.0.1774.30，对应运行时 109 —— 这是微软最后支持 Win7 的版本。
+       界面与逻辑和 Windows 10/11 版完全同源，差别只在运行时底座。 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>Jidu</RootNamespace>
+    <AssemblyName>Zaixia</AssemblyName>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- 必须锁 64 位：随包的 WebView2Loader.dll 是 x64，AnyCPU 会以 32 位启动，
+         结果就是 0x8007000B「试图加载格式不正确的程序」。 -->
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>latest</LangVersion>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationDefaultFont>Microsoft YaHei UI, 9pt</ApplicationDefaultFont>
+    <Company>Holin</Company>
+    <Product>在下 Zaixia（Win7 兼容版）</Product>
+    <AssemblyTitle>在下 下载器</AssemblyTitle>
+    <Description>多协议下载器 Win7 兼容版（HTTP/BT/磁力/FTP）</Description>
+    <Version>2026.12.16</Version>
+    <FileVersion>2026.12.16.1</FileVersion>
+    <Copyright>作者 Holin</Copyright>
+    <ApplicationIcon>zaixia.ico</ApplicationIcon>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1774.30" />
+    <!-- net48 不自带 System.Text.Json，这一份是 4.x 官方兼容包 -->
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+</Project>

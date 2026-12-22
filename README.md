@@ -183,6 +183,9 @@ zaixia/
 │   │   └── util/          # 埋点、存储、网络
 │   └── core/              # 内核二进制落位目录（构建时放入）
 ├── extension/             # 浏览器扩展（MV3）
+├── win7/                  # Windows 7 分支（1.0.5 线，.NET Framework 4.8）
+│   ├── core/              # Win7 内核源码
+│   └── desktop/           # Win7 桌面壳
 ├── site/                  # 官网 + 后台
 │   ├── admin/             # 后台（PHP，单文件路由 + inc/ 面板）
 │   ├── api/               # 公开接口
