@@ -12,7 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace Jidu
+namespace Zaixia
 {
     /// <summary>
     /// Win7 分支自动更新（与桌面版同一份逻辑，频道换成 windows7）。

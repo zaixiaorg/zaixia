@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-namespace Jidu
+namespace Zaixia
 {
     /// <summary>
     /// 在下主窗口：无边框自绘标题栏 + WebView2 渲染自有控制台界面。

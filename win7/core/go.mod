@@ -1,4 +1,4 @@
-module github.com/holin/jidu
+module github.com/holin/zaixia-core
 
 go 1.19
 

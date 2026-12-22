@@ -23,4 +23,4 @@ cd win7/core
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o zaixia-core.exe .
 ```
 
-壳用 Visual Studio 2022 打开 `desktop/jidu-shell-win7.csproj`（目标框架 .NET Framework 4.8）直接生成。
+壳用 Visual Studio 2022 打开 `desktop/zaixia-shell-win7.csproj`（目标框架 .NET Framework 4.8）直接生成。

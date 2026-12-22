@@ -11,7 +11,6 @@ Windows 桌面端 · Android 客户端 · 浏览器扩展 · 官网与内容管�
 [官网](https://www.zaixia.org) · [下载](https://www.zaixia.org/download/) · [更新日志](https://www.zaixia.org/changelog/) · [帮助中心](https://www.zaixia.org/help/)
 
 <p>
-  <a href="https://github.com/zaixiaorg/zaixia/releases/latest"><img src="https://img.shields.io/github/v/release/zaixiaorg/zaixia?label=release&color=2563EB" alt="release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2563EB" alt="license"></a>
   <a href="https://github.com/zaixiaorg/zaixia/stargazers"><img src="https://img.shields.io/github/stars/zaixiaorg/zaixia?color=2563EB" alt="stars"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Chrome-2563EB" alt="platform">

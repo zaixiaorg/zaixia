@@ -88,7 +88,9 @@ foreach ($s in $sizes) {
 foreach ($s in $sizes) { $bw.Write($pngs[$s]) }
 $bw.Flush()
 
-[IO.File]::WriteAllBytes('F:\ai\projects\jidu-shell\app.ico', $out.ToArray())
+[IO.File]::WriteAllBytes((Join-Path $PSScriptRoot 'app.ico'), $out.ToArray())
 $bw.Dispose()
-[IO.File]::WriteAllBytes('F:\ai\dist\icon-preview.png', $pngs[256])
-"ICO_OK " + [math]::Round((Get-Item 'F:\ai\projects\jidu-shell\app.ico').Length / 1KB, 1) + " KB"
+$preview = Join-Path (Split-Path $PSScriptRoot -Parent) 'assets\icon-preview.png'
+if(-not (Test-Path (Split-Path $preview -Parent))){ New-Item -ItemType Directory -Path (Split-Path $preview -Parent) -Force | Out-Null }
+[IO.File]::WriteAllBytes($preview, $pngs[256])
+"ICO_OK " + [math]::Round((Get-Item (Join-Path $PSScriptRoot 'app.ico')).Length / 1KB, 1) + " KB"

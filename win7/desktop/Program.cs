@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace Jidu
+namespace Zaixia
 {
     /// <summary>
     /// 在下 Zaixia 启动入口（窗口标题只显示「在下」）。

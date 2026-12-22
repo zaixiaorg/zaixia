@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-namespace Jidu
+namespace Zaixia
 {
     /// <summary>
     /// PC 端资源库站内浏览窗口。

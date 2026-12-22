@@ -6,7 +6,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
-    <RootNamespace>Jidu</RootNamespace>
+    <RootNamespace>Zaixia</RootNamespace>
     <AssemblyName>Zaixia</AssemblyName>
     <UseWindowsForms>true</UseWindowsForms>
     <!-- 必须锁 64 位：随包的 WebView2Loader.dll 是 x64，AnyCPU 会以 32 位启动，

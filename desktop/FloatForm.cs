@@ -8,7 +8,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace Jidu
+namespace Zaixia
 {
     /// <summary>
     /// 迅雷式悬浮小窗：主界面收起来后桌面右上角留这么一条，实时看总速度。

@@ -3,7 +3,7 @@
 「在下」的下载内核，Go 编写，编译产物就是桌面端同目录下的 `zaixia-core.exe`。
 桌面壳（`../desktop/`）只负责窗口与更新，所有下载能力都在这里。
 
-- 模块路径：`github.com/holin/jidu`
+- 模块路径：`github.com/holin/zaixia-core`
 - Go 版本：1.27+
 - 作者：Holin
 - 许可：GPL-3.0（与仓库根 LICENSE 一致）

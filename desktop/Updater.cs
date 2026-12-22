@@ -11,7 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace Jidu
+namespace Zaixia
 {
     /// <summary>
     /// 桌面端自动更新。

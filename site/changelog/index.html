@@ -253,7 +253,7 @@
           <span class="tl-tag">启动修复</span>
         </div>
         <ul class="tl-body">
-          <li><b>修复安装后打不开</b>：v1.0.1 起外壳按 <code>zaixia-core.exe</code> 找内核，发布包内却仍是 <code>jidu.exe</code>，双击只会弹「未找到内核文件」，主界面永远出不来。现在编译产物、运行目录、打包白名单、发版校验四处统一为 <code>zaixia-core.exe</code>，并加了防止再次错位的校验项。</li>
+          <li><b>修复安装后打不开</b>：v1.0.1 起外壳按 <code>zaixia-core.exe</code> 找内核，发布包内却仍是早期代号的可执行文件，双击只会弹「未找到内核文件」，主界面永远出不来。现在编译产物、运行目录、打包白名单、发版校验四处统一为 <code>zaixia-core.exe</code>，并加了防止再次错位的校验项。</li>
           <li><b>搜索输入法误触发</b>：中文拼音还在输入法组合区时按回车，会拿半截拼音去检索；自动检索还会抢先收走键盘。桌面端与安卓端同步修正，组合态下回车不再触发，自动检索不再抢焦点。</li>
           <li><b>窄窗口顶栏</b>：窗口缩到外壳最小尺寸 980×620 时，顶栏「找资源 / 插件 / 新建任务」被挤出视口。821–1080px 区间现在自动收成纯图标，按钮始终完整可点。</li>
           <li><b>体积</b>：Win10/11 版 28.8 MB（解压 59 MB）；Win7 分支 13.3 MB（解压 30 MB）。</li>
@@ -279,7 +279,7 @@
           <span class="tl-tag">进程名与包体清理</span>
         </div>
         <ul class="tl-body">
-          <li><b>内核进程改名</b>：主进程由内部代号 <code>jidu.exe</code> 更名为 <code>zaixia-core.exe</code>，任务管理器与杀软列表中的进程名与产品名一致，不再残留旧代号。</li>
+          <li><b>内核进程改名</b>：主进程由早期内部代号统一更名为 <code>zaixia-core.exe</code>，任务管理器与杀软列表中的进程名与产品名一致，不再残留旧代号。</li>
           <li><b>包体裁剪</b>：剔除扩展目录内的源码、构建产物、测试用例、演示 GIF 等开发文件，只保留运行时必需的 manifest 与脚本入口；扩展文件数 88 → 10。</li>
           <li><b>内部标识统一</b>：日志文件 <code>zaixia.log</code>、主题存储键、两个自研扩展 identity（<code>Holin@zaixia-github-accelerator</code> / <code>Holin@zaixia-lanzou</code>）、用户手册中的路径与图示全部改名，界面上不再出现旧代号。</li>
           <li><b>体积</b>：Win10/11 版 28.8 MB → 26.6 MB，解压后 59 MB → 56 MB；Win7 分支 13.3 MB → 11.0 MB，解压后 40 MB → 27 MB。</li>

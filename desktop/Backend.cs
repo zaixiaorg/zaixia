@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace Jidu
+namespace Zaixia
 {
     /// <summary>
     /// 后端进程管理：负责拉起 zaixia-core.exe、探测端口、退出时回收。
