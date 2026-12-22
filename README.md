@@ -2,6 +2,8 @@
 
 <img src="https://www.zaixia.org/assets/screenshot/logo.png" width="96" alt="Zaixia">
 
+**简体中文** · [繁體中文](README.zh-TW.md) · [English](README.en.md)
+
 # 在下 · Zaixia
 
 **把下载交给在下**
