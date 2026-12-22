@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
 // SPDX-License-Identifier: GPL-3.0-or-later
 // 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​​‌​‌​​‌​‌‌‌‌​‌‌​​​​‌​‌‌​​‌​​​‌‌​‌‌​‌​‌‌​‌​​‌​‌‌​‌‌‌​​​‌​‌‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌‌​​​​​‌​‌‌‌​​‌‌‌​​​​​‌‌​‌​​​​‌‌‌​​​​‍
+// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​​‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​​‌​‌‌​‌​​‌​‌‌​‌‌‌​​​‌​‌‌‌​​‌‌​​‌‌‌​‌‌​‌‌‌‌‍
 declare(strict_types=1);
 require_once __DIR__ . '/inc/build.php';
 require_once __DIR__ . '/inc/upload.php';
@@ -23,6 +23,9 @@ if (!is_file($fbLib)) {
 require_once $fbLib;
 
 boot_session();
+/* 整页输出过一遍过滤器：把源码里写死的 /admin/… 换成真实后台目录，
+   否则登录表单会 POST 到 /admin/ 的诱饵页（永远登录失败）、样式表 404。 */
+ob_start('adm_fix');
 $p     = $_GET['p'] ?? 'list';
 $msg   = '';
 $err   = '';
@@ -288,56 +291,48 @@ if (!logged_in()) {
 <link rel="stylesheet" href="/style.css?v=1217d">
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-  background:#0B1526;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  background-image:radial-gradient(900px 520px at 18% -10%,rgba(37,99,235,.42),transparent 62%),
-  radial-gradient(760px 460px at 92% 110%,rgba(56,189,248,.22),transparent 60%)}
-.lg-wrap{display:grid;grid-template-columns:1fr 420px;width:min(980px,calc(100% - 48px));
-  background:#0A1524;border-radius:22px;overflow:hidden;isolation:isolate;box-shadow:0 26px 70px rgba(3,8,18,.5);margin:24px}
-.lg-side{padding:46px 44px;color:#E6EDF7;position:relative;overflow:hidden;
-  border-radius:22px 0 0 22px;
-  background:linear-gradient(160deg,#0E1B2E,#0A1524 60%,#0D2A55);
-  display:flex;flex-direction:column;justify-content:center}
-.lg-side::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(560px 320px at 12% 0%,rgba(37,99,235,.35),transparent 62%),
-  radial-gradient(420px 300px at 100% 100%,rgba(56,189,248,.18),transparent 60%)}
-.lg-logo{width:52px;height:52px;border-radius:12px;display:block;margin-bottom:18px;
-  box-shadow:0 8px 26px rgba(2,8,23,.5),0 0 0 1px rgba(148,163,184,.18)}
-.lg-side h2{margin:0;font-size:22px;letter-spacing:.6px}
-.lg-side h2 b{background:linear-gradient(92deg,#7DD3FC,#38BDF8 45%,#60A5FA);
+  background:#EBF0F8;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background-image:radial-gradient(920px 540px at 10% -14%,rgba(37,99,235,.10),transparent 62%),
+  radial-gradient(780px 480px at 94% 114%,rgba(56,189,248,.10),transparent 60%)}
+/* v18：原来左边一整块墨蓝品牌墙，进后台第一眼就压得慌；改成居中白卡 + 极淡蓝底 */
+.lg-wrap{width:min(430px,calc(100% - 40px));background:#FBFCFE;border-radius:20px;margin:24px;
+  padding:38px 36px 28px;isolation:isolate;
+  box-shadow:0 18px 48px -18px rgba(15,23,42,.20),0 0 0 1px rgba(15,23,42,.05)}
+.lg-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.lg-logo{width:44px;height:44px;border-radius:11px;display:block;flex:none;
+  box-shadow:0 6px 16px rgba(37,99,235,.24)}
+.lg-head h2{margin:0;font-size:19px;letter-spacing:.4px;color:#0F172A}
+.lg-head h2 b{background:linear-gradient(92deg,#2563EB,#38BDF8);
   -webkit-background-clip:text;background-clip:text;color:transparent}
-.lg-side p{margin:8px 0 20px;font-size:13px;color:#8AA0BE;line-height:1.8}
-.lg-side ul{margin:0;padding:0;list-style:none;font-size:13px;color:#B9CBDD;line-height:2.1}
-.lg-side li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
-  background:#38BDF8;margin-right:9px;vertical-align:2px}
-.box{width:100%;padding:44px 40px 40px;background:#fff;border-radius:0 22px 22px 0}
-.box h1{font-size:20px;margin:0 0 6px;color:#0F172A;letter-spacing:.2px}
-.box p.s{font-size:12.5px;color:#64748B;margin:0 0 24px}
-.box label{display:block;font-size:12.5px;color:#334155;margin:16px 0 6px;font-weight:600}
-.box input{width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #D7DEE8;
-  border-radius:10px;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s}
-.box input:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
-.box button{width:100%;margin-top:24px;padding:12px;border:0;border-radius:10px;background:#2563EB;
-  color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s}
-.box button:hover{background:#1D4ED8}
+.lg-sub{margin:0 0 20px;font-size:12.5px;color:#64748B;line-height:1.8}
+.box{width:100%;padding:0;background:transparent;border:0}
+.box h1{font-size:18px;margin:0 0 4px;color:#0F172A}
+.box p.s{font-size:12.5px;color:#64748B;margin:0 0 16px}
+.box label{display:block;font-size:12.5px;color:#334155;margin:14px 0 6px;font-weight:600}
+.box input{width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #DFE6F0;
+  border-radius:10px;font-size:15px;outline:none;background:#F2F6FB;
+  transition:border-color .15s,box-shadow .15s,background .15s}
+.box input:focus{border-color:#2563EB;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.box button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:10px;background:#2563EB;
+  color:#fff;font-size:15px;font-weight:600;cursor:pointer;
+  box-shadow:0 6px 16px -6px rgba(37,99,235,.5);transition:background .15s,box-shadow .15s}
+.box button:hover{background:#1D4ED8;box-shadow:0 8px 20px -6px rgba(37,99,235,.62)}
 .alert.err{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;padding:10px 13px;
-  border-radius:10px;font-size:13px;margin-bottom:8px}
-@media (max-width:860px){
-  .lg-wrap{grid-template-columns:1fr;width:min(420px,calc(100% - 40px))}
-  .lg-side{padding:28px 26px;border-radius:22px 22px 0 0}
-  .box{border-radius:0 0 22px 22px}
-  .lg-side ul{display:none}
-  .lg-side p{margin-bottom:0}
-  .lg-logo{width:42px;height:42px;margin-bottom:12px}
-  .box{padding:28px 26px 30px}
+  border-radius:10px;font-size:13px;margin-bottom:10px}
+.lg-foot{margin-top:18px;padding-top:14px;border-top:1px solid #EFF3F8;
+  font-size:11.5px;color:#94A3B8;text-align:center;letter-spacing:.2px}
+@media (max-width:520px){
+  .lg-wrap{padding:28px 22px 22px;border-radius:16px;margin:16px}
+  .lg-head h2{font-size:17px}
+  .lg-logo{width:38px;height:38px;border-radius:9px}
 }
 </style></head><body>
 <div class="lg-wrap">
-  <div class="lg-side">
-    <img class="lg-logo" src="/logo.png" alt="在下" width="52" height="52">
+  <div class="lg-head">
+    <img class="lg-logo" src="/logo.png" alt="在下" width="44" height="44">
     <h2>在下 · <b>内容管理</b></h2>
-    <p>Windows 多协议下载器 zaixia.org 的内容后台：文章、数据大屏、资源库、推送都在这里。</p>
-    <ul><li>文章与帮助中心，保存即上线</li><li>App 数据大屏，设备与地域一张图</li><li>资源库、推送、留言一处管</li></ul>
   </div>
+  <p class="lg-sub">内容后台 · 文章 / 数据大屏 / 资源库 / 推送</p>
 <form class="box" method="post" action="/admin/index.php?p=login">
   <h1>登录</h1>
   <p class="s">仅站点管理员可访问</p>
@@ -350,6 +345,7 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
   <input name="pass" type="password" autocomplete="current-password" required>
   <button type="submit">登录</button>
 </form>
+  <div class="lg-foot">在下 Zaixia · 内容管理系统</div>
 </div>
 </body></html>
 HTML;
@@ -1293,7 +1289,7 @@ echo <<<HTML
 <title>内容管理 · 在下</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/style.css?v=1217d">
-<link rel="stylesheet" href="/admin/assets/admin.css?v=18">
+<link rel="stylesheet" href="/admin/assets/admin.css?v=20">
 </head><body class="{$bodyCls}">
 <input type="checkbox" id="sbToggle" class="sb-toggle-cb" hidden>
 <aside class="adm-side">

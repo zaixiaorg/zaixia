@@ -1,4 +1,4 @@
-module github.com/holin/zaixia-core
+module github.com/holin/zaixia
 
 go 1.19
 

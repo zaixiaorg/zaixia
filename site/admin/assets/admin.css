@@ -4,9 +4,9 @@
    v16：内容区 1680px；卡片与表格按 8px 节奏重排留白；标题/表头上抬一档；大屏 KPI 数字与图表区比例放大。 */
 
 :root{
-  --blue:#2563EB; --blue-d:#1D4ED8; --blue-l:#EFF6FF; --cyan:#38BDF8;
+  --blue:#2563EB; --blue-d:#1D4ED8; --blue-l:#E8F0FE; --cyan:#38BDF8;
   --ink:#0F172A; --ink2:#334155; --dim:#64748B; --dim2:#94A3B8;
-  --line:#E6EAF0; --line2:#EFF3F8; --bg:#F5F7FA; --pnl:#FFFFFF;
+  --line:#E1E8F2; --line2:#EAF0F7; --bg:#EDF1F8; --pnl:#FAFCFE;
   --ok:#059669; --ok-bg:#ECFDF5; --warn:#B45309; --warn-bg:#FFFBEB;
   --err:#DC2626; --err-bg:#FEF2F2;
   --r:18px; --r-sm:10px;
@@ -28,52 +28,52 @@ body.admin a{color:var(--blue);text-decoration:none}
 body.admin a:hover{color:var(--blue-d)}
 
 /* ---------------- 侧栏 ---------------- */
+/* v18：侧栏从墨蓝整片深色改白底浅色。老板原话「太压抑」，深色导航是最大一块压抑源。
+   现在的层次：白导航 + 主蓝高亮胶囊 + 极浅内容底，整套亮起来但仍是商务感。 */
 .adm-side{
   position:fixed;left:0;top:0;bottom:0;width:var(--side-w);z-index:40;
-  background:#0B1526;border-right:1px solid rgba(148,163,184,.14);
+  background:#F6F9FD;border-right:1px solid var(--line);
   display:flex;flex-direction:column;
-  background-image:radial-gradient(620px 320px at 18% -12%,rgba(37,99,235,.38),transparent 62%);
+  box-shadow:4px 0 24px -20px rgba(15,23,42,.22);
 }
-.adm-brand{display:flex;align-items:center;gap:11px;padding:20px 18px 16px;color:#fff}
-/* v15：图标本体是蓝底方块，去掉白底白边，只留一层贴合阴影 */
+.adm-brand{display:flex;align-items:center;gap:11px;padding:20px 18px 16px;color:var(--ink)}
+/* v17：图标本体是蓝底方块，边缘本身就是蓝色（已核过 654 个半透明像素，平均 RGB 63/108/231，无白边），
+   之前那圈 0 0 0 1px 的浅灰扩散环在深色侧栏上发亮，看起来才像「白边」，这里直接去掉。 */
 .adm-brand img{
-  width:32px;height:32px;border-radius:8px;flex:none;display:block;
-  box-shadow:0 3px 12px rgba(2,8,23,.45),0 0 0 1px rgba(148,163,184,.16);
+  width:32px;height:32px;border-radius:9px;flex:none;display:block;
+  box-shadow:0 4px 12px rgba(37,99,235,.22);
+  image-rendering:-webkit-optimize-contrast;
 }
 .adm-brand-t{display:flex;flex-direction:column;line-height:1.15;min-width:0}
-.adm-brand-t b{font-size:16.5px;letter-spacing:.6px;color:#fff}
-.adm-brand-t i{font-style:normal;font-size:11.5px;color:#8FA6C4;margin-top:2px}
+.adm-brand-t b{font-size:16.5px;letter-spacing:.6px;color:var(--ink)}
+.adm-brand-t i{font-style:normal;font-size:11.5px;color:var(--dim2);margin-top:2px}
 .adm-nav{flex:1;overflow-y:auto;padding:6px 12px 14px}
 .adm-nav::-webkit-scrollbar{width:6px}
-.adm-nav::-webkit-scrollbar-thumb{background:rgba(148,163,184,.28);border-radius:6px}
+.adm-nav::-webkit-scrollbar-thumb{background:#D5DEEA;border-radius:6px}
 .sb-grp{margin:12px 0 4px}
-.sb-grp-t{font-size:10.5px;letter-spacing:1.7px;color:#5B7799;padding:8px 12px 6px}
+.sb-grp-t{font-size:10.5px;letter-spacing:1.7px;color:#94A3B8;padding:8px 12px 6px}
 .adm-nav a{
   display:flex;align-items:center;gap:10px;padding:9.5px 12px;margin:2px 0;
-  border-radius:10px;color:#B9CBDD;font-size:13.5px;position:relative;
+  border-radius:10px;color:#475569;font-size:13.5px;position:relative;
   transition:background .15s,color .15s;
 }
-.adm-nav a svg{width:17px;height:17px;flex:none;opacity:.85}
-.adm-nav a:hover{background:rgba(148,163,184,.12);color:#fff}
-/* v15：激活态去掉重投影，改「左侧亮条 + 收敛渐变」，避免廉价浮夸感 */
+.adm-nav a svg{width:17px;height:17px;flex:none;opacity:.7}
+.adm-nav a:hover{background:#F1F5F9;color:var(--ink)}
+/* 白底上不需要左侧亮条，主蓝渐变胶囊本身就够醒目 */
 .adm-nav a.on{
-  background:linear-gradient(90deg,rgba(37,99,235,.9),rgba(37,99,235,.42));
-  color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(37,99,235,.24);
-}
-.adm-nav a.on::before{
-  content:"";position:absolute;left:-6px;top:50%;transform:translateY(-50%);
-  width:3px;height:16px;border-radius:0 3px 3px 0;background:linear-gradient(#38BDF8,#2563EB);
+  background:linear-gradient(90deg,#2563EB,#3B82F6);
+  color:#fff;font-weight:600;box-shadow:0 6px 16px -6px rgba(37,99,235,.5);
 }
 .adm-nav a.on svg{opacity:1}
 .sb-dot{margin-left:auto;background:#EF4444;color:#fff;font-size:10.5px;line-height:1;padding:3px 6px;border-radius:20px;font-weight:600}
-.adm-side-foot{border-top:1px solid rgba(148,163,184,.14);padding:12px 14px 16px}
-.adm-side-link{display:block;font-size:12.5px;color:#9FB6D0;padding:6px 4px 10px}
-.adm-side-link:hover{color:#fff}
-.adm-user{display:flex;align-items:center;gap:9px;color:#CBD8E6;font-size:13px}
-.adm-ava{width:26px;height:26px;border-radius:50%;background:rgba(37,99,235,.35);color:#fff;
+.adm-side-foot{border-top:1px solid var(--line);padding:12px 14px 16px}
+.adm-side-link{display:block;font-size:12.5px;color:var(--dim);padding:6px 4px 10px}
+.adm-side-link:hover{color:var(--blue)}
+.adm-user{display:flex;align-items:center;gap:9px;color:var(--ink2);font-size:13px}
+.adm-ava{width:26px;height:26px;border-radius:50%;background:var(--blue-l);color:var(--blue);
   display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex:none}
 .adm-uname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.adm-user .v{font-size:10.5px;padding:2px 6px;border-radius:5px;background:rgba(148,163,184,.18);color:#9FB6D0}
+.adm-user .v{font-size:10.5px;padding:2px 6px;border-radius:5px;background:#F1F5F9;color:#94A3B8}
 /* v16：版本号暂时不对外显示，逻辑保留，需要恢复时删掉下面一行 */
 .adm-user .v{display:none}
 
@@ -101,7 +101,7 @@ body.side-mini .adm-nav{padding:6px 8px 12px}
 body.side-mini .adm-nav a{justify-content:center;padding:11px 0;gap:0}
 body.side-mini .adm-nav a svg{width:18px;height:18px}
 body.side-mini .adm-nav a.on::before{display:none}
-body.side-mini .sb-grp{margin:0;padding:7px 0;border-top:1px solid rgba(148,163,184,.13)}
+body.side-mini .sb-grp{margin:0;padding:7px 0;border-top:1px solid var(--line)}
 body.side-mini .sb-grp:first-child{border-top:0;padding-top:0}
 body.side-mini .sb-dot{
   position:absolute;top:4px;right:8px;margin:0;padding:1px 5px;font-size:9.5px;line-height:1.35
@@ -137,28 +137,34 @@ body.side-mini .adm-mini-btn{width:36px;justify-content:center;padding:7px 0}
 .adm-head-t p{margin:3px 0 0;font-size:12.5px;color:var(--dim)}
 .adm-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .adm-tool{
-  font-size:12.5px;color:var(--ink2);background:#fff;border:1px solid var(--line);
+  font-size:12.5px;color:var(--ink2);background:#F3F8FC;border:1px solid var(--line);
   padding:8px 13px;border-radius:9px;box-shadow:var(--sh-sm);white-space:nowrap;
   transition:border-color .15s,color .15s,background .15s
 }
 .adm-tool:hover{border-color:#C7D2FE;color:var(--blue);background:var(--blue-l)}
 .adm-burger{display:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;
-  align-items:center;justify-content:center;background:#fff;cursor:pointer;color:var(--ink2)}
+  align-items:center;justify-content:center;background:#F3F8FC;cursor:pointer;color:var(--ink2)}
 .adm-burger svg{width:18px;height:18px}
 
 /* v15：内容区从 1280 放开到 1560，宽屏右侧不再是空白 */
 .adm-main{flex:1;padding:28px 36px 88px;width:100%;max-width:var(--main-max);margin:0}
 /* v15：大屏页整幅贴边，视觉冲击交给大屏自己 */
-body.page-screen{background:#070E1A;background-image:none}
+/* v18：大屏页跟随浅色化，页头也回白底 */
+body.page-screen{background:#EDF2F9;background-image:none}
+/* sticky 元素上的 backdrop-filter 会把内容裁到首帧高度，副标题会被切半截，
+   这里直接给不透明底色。 */
 body.page-screen .adm-head{
-  background:rgba(9,17,30,.9);border-bottom:1px solid rgba(56,110,190,.22);color:#E6EDF7
+  background:#FBFDFF;backdrop-filter:none;color:var(--ink);
+  border-bottom:1px solid var(--line);
+  min-height:76px;padding:17px 32px;align-items:flex-start;
 }
-body.page-screen .adm-head-t h1{color:#F2F7FF}
-body.page-screen .adm-head-t p{color:#8AA0BE}
+body.page-screen .adm-head-t{display:flex;flex-direction:column;justify-content:center}
+body.page-screen .adm-head-t h1{color:#0F172A}
+body.page-screen .adm-head-t p{color:#64748B}
 body.page-screen .adm-tool{
-  background:rgba(19,35,58,.9);border-color:rgba(56,110,190,.32);color:#C7D7EE;box-shadow:none
+  background:#F2F7FC;border-color:var(--line);color:#334155;box-shadow:none
 }
-body.page-screen .adm-tool:hover{background:rgba(37,99,235,.22);border-color:rgba(56,110,190,.6);color:#fff}
+body.page-screen .adm-tool:hover{background:#EFF6FF;border-color:#BFDBFE;color:var(--blue)}
 body.page-screen .adm-main{max-width:none;padding:0 0 40px}
 
 /* ---------------- 卡片 ---------------- */
@@ -185,7 +191,7 @@ body.page-screen .adm-main{max-width:none;padding:0 0 40px}
 .card input[type=text],.card input:not([type]),.card input[type=password],.card input[type=number],
 .card input[type=search],.card select,.card textarea{
   width:100%;padding:10px 12px;border:1px solid #D7DEE8;border-radius:var(--r-sm);
-  font-size:14px;line-height:1.6;color:var(--ink);background:#fff;outline:none;font-family:inherit;
+  font-size:14px;line-height:1.6;color:var(--ink);background:var(--pnl);outline:none;font-family:inherit;
   transition:border-color .15s,box-shadow .15s
 }
 .card input:focus,.card select:focus,.card textarea:focus{
@@ -215,7 +221,7 @@ body.admin a.btn-ghost:hover,a.btn-ghost:hover{color:var(--blue)}
 .btn:hover{background:var(--blue-d);color:#fff}
 .btn:active{transform:translateY(1px)}
 .btn-sm{padding:7px 13px;font-size:12.5px;border-radius:9px;box-shadow:none}
-.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink2);box-shadow:var(--sh-sm)}
+.btn-ghost{background:var(--pnl);border-color:var(--line);color:var(--ink2);box-shadow:var(--sh-sm)}
 .btn-ghost:hover{background:var(--blue-l);border-color:#C7D2FE;color:var(--blue)}
 .btn-danger{background:var(--err)}
 .btn-danger:hover{background:#B91C1C}
@@ -223,23 +229,26 @@ body.admin a.btn-ghost:hover,a.btn-ghost:hover{color:var(--blue)}
 .btn-primary:hover{background:var(--blue-d)}
 .mini{
   display:inline-block;padding:3px 9px;margin:0 4px 2px 0;border:1px solid var(--line);
-  border-radius:7px;background:#fff;color:var(--ink2);font-size:12px;cursor:pointer;
+  border-radius:7px;background:var(--pnl);color:var(--ink2);font-size:12px;cursor:pointer;
   font-family:inherit;line-height:1.5;vertical-align:middle
 }
 .mini:hover{border-color:#C7D2FE;color:var(--blue);background:var(--blue-l)}
-.mini.danger{color:var(--err);border-color:#FECACA;background:#fff}
+.mini.danger{color:var(--err);border-color:#FECACA;background:var(--pnl)}
 .mini.danger:hover{background:var(--err-bg);border-color:#FCA5A5;color:#B91C1C}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
 
 /* ---------------- 表格 ---------------- */
-.tbl-wrap{width:100%;overflow-x:auto;border:1px solid var(--line2);border-radius:14px;background:#fff}
+.tbl-wrap{width:100%;overflow-x:auto;border:1px solid var(--line2);border-radius:14px;background:var(--pnl)}
 .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
 .tbl th{
   text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.7px;
   color:var(--dim);background:#F8FAFC;padding:13px 18px;border-bottom:1px solid var(--line2);
   white-space:nowrap;position:sticky;top:0;z-index:1
 }
-.tbl td{padding:15px 18px;border-bottom:1px solid var(--line2);vertical-align:middle;color:var(--ink)}
+/* v17：单元格默认不折行。之前设备页「美国·加州·洛杉矶」被挤成两行、
+   「离线」被挤成竖排两字，全是列宽不足时自动换行造成；需要换行的长文本单独加 .wrap。 */
+.tbl td{padding:14px 18px;border-bottom:1px solid var(--line2);vertical-align:middle;color:var(--ink);white-space:nowrap}
+.tbl td.wrap,.tbl td .sub,.tbl td p{white-space:normal}
 .tbl tbody tr:last-child td{border-bottom:0}
 .tbl tbody tr:hover td{background:#F7FAFF}
 .tbl td.d{color:var(--dim);font-size:12.5px}
@@ -265,7 +274,7 @@ body.admin a.btn-ghost:hover,a.btn-ghost:hover{color:var(--blue)}
 .md-tip{margin-top:10px;padding:11px 14px;background:#F8FAFC;border:1px solid var(--line2);
   border-radius:10px;font-size:12.5px;color:var(--dim);line-height:2}
 .md-tip b{color:var(--ink2);margin-right:8px}
-.md-tip code{background:#fff;border:1px solid var(--line);padding:1px 6px;border-radius:5px;
+.md-tip code{background:var(--pnl);border:1px solid var(--line);padding:1px 6px;border-radius:5px;
   margin-right:6px;color:var(--ink2);font-size:12px;white-space:nowrap}
 
 .seo{margin-top:18px;padding:14px 16px;border:1px solid var(--line2);border-radius:12px;background:#FAFBFD}
@@ -274,7 +283,7 @@ body.admin a.btn-ghost:hover,a.btn-ghost:hover{color:var(--blue)}
 /* 顶部小统计条（各页面复用） */
 .stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
 .stat-strip .s{
-  position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;
+  position:relative;background:var(--pnl);border:1px solid var(--line);border-radius:14px;
   padding:16px 18px 15px;box-shadow:var(--sh-sm);overflow:hidden
 }
 .stat-strip .s::after{
@@ -329,20 +338,20 @@ body.admin a.btn-ghost:hover,a.btn-ghost:hover{color:var(--blue)}
 .ed-tools .ed-grp-right{margin-left:auto;border-left:0;padding-left:0}
 .ed-tools button{
   appearance:none;font-family:inherit;font-size:12.5px;line-height:1;color:var(--ink2);
-  background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;
+  background:var(--pnl);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;
   transition:all .14s;white-space:nowrap
 }
 .ed-tools button:hover{border-color:#C7D2FE;color:var(--blue);background:var(--blue-l)}
 .ed-tools button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .ed-split{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);
-  border-radius:0 0 12px 12px;overflow:hidden;background:#fff}
+  border-radius:0 0 12px 12px;overflow:hidden;background:var(--pnl)}
 .ed-split textarea{border:0;border-radius:0;box-shadow:none;min-height:460px;
   border-right:1px solid var(--line);padding:16px 18px;font-size:13.5px}
 .ed-split textarea:focus{box-shadow:none}
 .ed-split.single{grid-template-columns:1fr}
 .ed-split.single textarea{border-right:0}
 .ed-split.single .ed-prev{display:none}
-.ed-prev{position:relative;min-height:460px;max-height:760px;overflow:auto;padding:16px 20px;background:#fff}
+.ed-prev{position:relative;min-height:460px;max-height:760px;overflow:auto;padding:16px 20px;background:var(--pnl)}
 .ed-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   margin:0;color:var(--dim2);font-size:13px;pointer-events:none}
 .ed-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -352,7 +361,7 @@ body.admin a.btn-ghost:hover,a.btn-ghost:hover{color:var(--blue)}
 
 /* ---- 留言 ---- */
 .m-item{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;
-  background:#fff;box-shadow:var(--sh-sm)}
+  background:var(--pnl);box-shadow:var(--sh-sm)}
 .m-item.unread{border-color:#BFDBFE;background:#F8FBFF}
 .m-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
 .m-body{margin:10px 0;font-size:13.5px;line-height:1.85;color:var(--ink2);white-space:pre-wrap;

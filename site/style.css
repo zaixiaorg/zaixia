@@ -95,6 +95,59 @@ header {
 .btn-sm { height: 34px; padding: 0 16px; font-size: 13.5px; }
 .btn-lg { height: 48px; padding: 0 26px; font-size: 15.5px; }
 
+/* ---------------- GitHub 开源标识 ---------------- */
+.gh-ico { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.gh-ico-lg { width: 30px; height: 30px; vertical-align: -6px; margin-right: 10px; }
+.nav-gh {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--ink-2);
+}
+.nav-gh:hover { color: var(--blue); }
+.nav-gh .gh-ico { width: 15px; height: 15px; opacity: .8; }
+.btn-gh {
+  background: #24292F; color: #fff;
+  box-shadow: 0 6px 18px rgba(15, 23, 40, .22);
+}
+.btn-gh:hover { background: #11161C; color: #fff; box-shadow: 0 10px 24px rgba(15, 23, 40, .28); }
+.btn-gh .gh-ico { width: 17px; height: 17px; }
+.chip-gh {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #F3F5F8; border-color: #DCE3EC; color: #24292F; font-weight: 600;
+}
+.chip-gh .gh-ico { width: 13px; height: 13px; }
+
+/* 开源区块 */
+.os-head h2 { display: inline-flex; align-items: center; justify-content: center; }
+.os-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  margin-top: 8px;
+}
+.os-card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 24px 22px 20px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: #fff; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.os-card:hover { border-color: #C3D3EE; box-shadow: 0 14px 34px rgba(15, 23, 40, .08); transform: translateY(-2px); }
+.os-k {
+  display: inline-flex; align-items: center; gap: 7px;
+  font: 700 11.5px/1 var(--font); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--blue); 
+}
+.os-k .gh-ico { width: 15px; height: 15px; }
+.os-card b { font: 700 17px/1.35 var(--font); color: var(--ink); }
+.os-d { font-size: 13.5px; color: var(--muted); line-height: 1.65; flex: 1; }
+.os-go { font-size: 13px; font-weight: 700; color: var(--blue); }
+.os-note {
+  margin-top: 20px; text-align: center; font-size: 12.5px; color: var(--muted);
+}
+.foot-gh { display: inline-flex; align-items: center; gap: 5px; }
+@media (max-width: 900px) {
+  .os-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .btn-gh { width: 100%; }
+}
+
 /* ---------------- 首屏 ---------------- */
 .hero {
   padding: 76px 0 0;
@@ -587,7 +640,15 @@ footer {
   .shot-row { grid-template-columns: 1fr; }
   .plugin-list { grid-template-columns: 1fr; }
   .download-box { grid-template-columns: 1fr; gap: 28px; padding: 32px 26px; }
-  .nav nav { display: none; }
+  /* 窄屏不再把导航藏掉：改成第二行的横向滚动条，手机上仍能点进功能/文章/开源 */
+  .nav { flex-wrap: wrap; height: auto; min-height: 64px; padding: 10px 0 0; gap: 10px 16px; }
+  .nav nav {
+    display: flex; order: 3; width: 100%; gap: 16px; margin-left: 0;
+    overflow-x: auto; padding: 2px 0 10px;
+    font-size: 13.5px; scrollbar-width: none;
+  }
+  .nav nav::-webkit-scrollbar { display: none; }
+  .nav nav a { flex: 0 0 auto; }
   .section { padding: 66px 0; }
   .hero { padding-top: 52px; }
 }
