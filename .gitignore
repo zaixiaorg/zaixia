@@ -1,0 +1,38 @@
+# 构建产物与依赖
+bin/
+obj/
+out/
+build/
+.gradle/
+gradle-app.setting
+*.user
+*.suo
+*.cache
+
+# 签名与本地配置（绝不入库）
+*.jks
+*.keystore
+local.properties
+*.csproj.user
+webview-data/
+storage/
+
+# IDE
+.vs/
+.idea/
+*.iml
+.vscode/
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 运行时数据（后台落盘的用户数据、数据库、日志）
+*.sqlite
+*.sqlite3
+*.db
+store.json
+logs/
+tmp/
+*.log

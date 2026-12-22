@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校验值｜在下 Zaixia</title>
+<meta name="description" content="在下 Zaixia 各发布包的 MD5 校验值：Windows 10/11 版、Win7 SP1 分支、Android arm64 版、浏览器扩展 CRX 与 ZIP，附本地核算命令。">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#2563EB">
+<link rel="canonical" href="https://www.zaixia.org/verify/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=1221e">
+<meta property="og:site_name" content="在下 Zaixia">
+<meta property="og:title" content="校验值｜在下 Zaixia">
+<meta property="og:description" content="官网直链的原始字节，下载后本地核算。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.zaixia.org/verify/">
+<meta property="og:image" content="https://www.zaixia.org/main.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"首页","item":"https://www.zaixia.org/"},
+{"@type":"ListItem","position":2,"name":"校验值","item":"https://www.zaixia.org/verify/"}]}
+</script>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="/">
+      <img src="../logo.png" alt="在下" width="128" height="128">
+      <span>在下</span>
+    </a>
+    <nav>
+      <a href="/#features">功能</a>
+      <a href="/#spec">规格</a>
+      <a href="/#speed">速度</a>
+      <a href="/#shots">界面</a>
+      <a href="/#plugins">插件</a>
+      <a href="/changelog/">更新</a>
+      <a href="/#faq">问答</a>
+      <a href="/help/">帮助</a>
+      <a href="/feedback/">留言</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="/#download">下载</a>
+  </div>
+</header>
+
+<section class="section" style="padding-top:56px">
+  <div class="wrap">
+    <div class="sec-head">
+      <h1>校验值</h1>
+      <p>官网直链的原始字节。下载后本地核算，对不上即为传输中途被改写或中间层替换。</p>
+    </div>
+
+    <div class="dl-hash vhash">
+      <span class="dl-hash-cap"><b>MD5</b>按包对</span>
+      <div><b>Zaixia-1.1.3-win64.zip<i>Windows 10 / 11 · 29.5 MB</i></b><code>538c8117aa516acd321ad514bad9206f</code></div>
+      <div><b>Zaixia-1.0.5-win7-x64.zip<i>Windows 7 SP1 · 13.7 MB</i></b><code>ffd9583884f7f6acf75a44c80be80591</code></div>
+      <div><b>Zaixia-1.3.6-arm64.apk<i>Android 7.0+ · 30.7 MB</i></b><code>501468e66fa78dca6dd80521bcc08bf0</code></div>
+      <div><b>Zaixia-BrowserExt-1.0.0.crx<i>扩展 · 50 KB</i></b><code>505047d025a8da26f5d73d7170238d09</code></div>
+      <div><b>Zaixia-BrowserExt-1.0.0.zip<i>开发者加载包 · 49 KB</i></b><code>185f41f5ddee510e96a98c47e125d56b</code></div>
+    </div>
+
+    <h2 class="vsub">本地核算</h2>
+    <div class="vcode">
+      <div><b>PowerShell</b><code>Get-FileHash .\Zaixia-1.1.3-win64.zip -Algorithm MD5</code></div>
+      <div><b>CMD</b><code>certutil -hashfile Zaixia-1.1.3-win64.zip MD5</code></div>
+      <div><b>macOS / Linux</b><code>md5sum Zaixia-1.1.3-win64.zip</code></div>
+    </div>
+    <p class="vnote">安卓端用 MT 管理器或 RAR 打开 APK 属性页即可读校验值；扩展核对的是 .crx / .zip 文件本身，不是解压后的目录。</p>
+
+    <p class="vback"><a class="btn btn-ghost btn-sm" href="/#download">返回下载</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-left">
+      <img src="../logo.png" alt="在下" width="128" height="128">
+      <div>
+        <b>在下</b>
+        <span>www.zaixia.org</span>
+      </div>
+    </div>
+    <div class="foot-right">
+      <a href="/#download">下载</a>
+      <a href="/#features">功能</a>
+      <a href="/#spec">规格</a>
+      <a href="/#plugins">插件与扩展</a>
+      <a href="/#faq">常见问题</a>
+      <a href="/help/">帮助中心</a>
+      <span class="foot-sep">·</span>
+      <span>作者 Holin</span>
+      <span>© 2026 在下</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

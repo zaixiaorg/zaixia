@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专业下载器｜免费不限速·无广告_BT磁力网盘视频_在下 Zaixia</title>
+<meta name="description" content="在下 Zaixia 是免费不限速的专业下载器：BT 磁力、ED2K 电驴、HTTP/FTP 直链、网盘分享与短视频，一个内核全包，无广告、无捆绑、不绑会员。29.5 MB 免安装，Windows 11/10、Win7 SP1 与安卓通用，可作迅雷替代。作者 Holin。">
+<meta name="keywords" content="专业下载器,免费下载器,免费不限速下载,不限速下载器,无广告下载器,无广告下载,下载器,视频下载器,免费视频下载器,BT下载器,磁力下载器,磁力链接,迅雷替代,网盘下载器,电脑下载器,夸克网盘,百度网盘,蓝奏云,抖音视频下载,ED2K,电驴,断点续传,多线程下载,Windows下载器,安卓下载器,在下,Zaixia,Holin">
+<meta name="author" content="Holin">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#2563EB">
+<link rel="canonical" href="https://www.zaixia.org/">
+<link rel="alternate" hreflang="zh-CN" href="https://www.zaixia.org/">
+<link rel="alternate" hreflang="x-default" href="https://www.zaixia.org/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+
+<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM 摘要">
+<link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLM 全文">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="style.css?v=1221f">
+<meta property="og:site_name" content="在下 Zaixia">
+<meta property="og:title" content="专业下载器｜免费不限速·无广告_BT磁力网盘视频_在下 Zaixia">
+<meta property="og:description" content="免费不限速、无广告的专业下载器。BT / 磁力 / ED2K / HTTP / FTP 共用一个内核，网盘与短视频先列文件再下，浏览器下载一键接管，关掉主界面留 196×54 悬浮小窗。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.zaixia.org/">
+<meta property="og:image" content="https://www.zaixia.org/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:modified_time" content="2026-12-21T00:00:00+08:00">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="专业下载器｜免费不限速·无广告_BT磁力网盘视频_在下 Zaixia">
+<meta name="twitter:description" content="免费不限速、无广告的专业下载器。BT / 磁力 / ED2K / HTTP / FTP 共用一个内核，网盘与短视频先列文件再下，浏览器下载一键接管。">
+<meta name="twitter:image" content="https://www.zaixia.org/og.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "免费吗？有没有会员、限速或广告？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "免费。无会员、无付费解锁、无广告位、无捆绑安装。直链、BT 磁力、ED2K、网盘与短视频解析全部功能对所有人一致开放，不做「免费用户限速」这类分层。软件侧不设人为速率上限，跑多少取决于链路与源的供给。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能替代迅雷吗？区别在哪？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "核心场景能替。BT 磁力、ED2K 电驴、HTTP/FTP、网盘分享、短视频都在同一套内核里，不限速、不插播广告、不强制登录账号、不装服务。差异：不提供迅雷私有协议与云端离线库，冷门资源命中依赖公共 DHT 与 tracker；ED2K 走公共服务器列表，不接会员加速通道。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "能下磁力链接和 BT 种子吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "能。magnet: 链接与 .torrent 文件直接投递，DHT 与 PEX 节点发现默认开启，叠加 7 组 tracker 订阅源，单任务 100 连接 / 50 半开，多文件种子可先预选再下。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Windows 7 是否支持？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "支持，走独立分支包 1.0.5（13.7 MB）。外壳 .NET Framework 4.8 + WebView2 109，检测不到 WebView2 时自动回落到系统浏览器承载界面。该分支不提供 ED2K、全局限速、上传速率统计三项，界面显式标注。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "边下边播怎么用？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "桌面端在任务行右侧点「播放」，安卓端在「即播」页的「可播文件」里点条目。播放器读的是正在写入的分片，下完的部分可以拖进度，没下到的部分会自动等待。安卓播放器支持双击暂停、左右滑快进快退、左半屏亮度、右半屏音量与画中画。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "关闭主窗口会中断传输吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。关闭行为三档可配：驻留悬浮胶囊 / 收进托盘 / 直接退出，前两档内核持续运行。彻底退出需经托盘菜单，存在进行中任务时会二次确认。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "浏览器下载如何交由在下接管？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "加载扩展包（Chrome / Edge 开发者模式），开启接管开关。命中可下载资源时自动转发；客户端未运行时先探活，失败则回退给浏览器原生下载。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "网盘或短视频链接无响应？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "先在插件市场确认对应插件已安装并启用。带提取码的分享需投递完整链接；部分资源要求登录态，可在插件配置中写入 Cookie。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "安卓版现在能干什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "安卓版 1.3.6 有四个页签：下载（任务、进度、速度、前台服务保活）、搜索（磁力下载 / 在线即看双模式）、即播（最近观看 + 可播文件）、我的（版本与更新）。搜索是手动触发：打完字点「搜索」按钮或按键盘搜索键才发请求，不边打边搜。内核是交叉编译进包的原生 Go 二进制，界面为原生 Android 实现，落盘在 App 私有目录，仅 arm64，要求 Android 7.0 及以上。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么只提供 arm64 安装包？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "只发 arm64-v8a 是主动取舍：2018 年以后的手机基本都是 arm64，额外维护一套 32 位包只会摊薄测试覆盖。系统要求 Android 7.0 及以上。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "搜出来的片点开黑屏，或提示源失效？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "大概率是这条播放直链过期，不是网络问题。采集站直链有生命周期，实测抽检 64 条片源可播 55 条（85.9%），剩下约 14% 会失效。回搜索结果换一张同名卡（不同源、不同清晰度）基本都能播。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "搜不到想看的片，或者结果看起来和关键词不搭？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在线即看是同时查 14 个影视采集源再合并去重，结果是这些源片库里有什么，不是全网索引；没收录就搜不到，换简称、英文名、去掉季集号通常更好命中。列表上方的「13/14 源在线」表示可达性，不代表该源一定有这部片，搜演员名时少一个源属正常。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "「最近观看」怎么用？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "在线播放过的片自动记进度，最多保留 12 条，卡片底部有进度线。点一下从上次位置接着播，长按可移除单条，区块右上角「清空」一次清完。只记在线片源，本地 BT 地址每次启动现生成，记下来重启就打不开，本地文件继续放在下方「可播文件」。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "安卓切后台或锁屏，下载会断吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。应用带前台服务保活，通知栏实时显示进度与速度。若仍被系统清理，把在下加入电池优化白名单即可。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "有新版本怎么更新？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "启动时自动比对官网版本清单，只有版本号更高才提示，并在弹窗里列出这次具体改了什么；没有新版时完全不打扰。手动更新：装新 APK 覆盖安装即可，签名一致能直接覆盖，任务与观看记录保留；不要先卸载，卸载会清掉私有目录数据。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "是否存在遥测或广告？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "无。联网仅发生在任务创建、tracker / 服务器列表订阅与版本检查；无遥测、无广告位、无强制更新推送。除 BT / ED2K 协议本身的上行（可限速）外，不外传本地文件。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "如何安装在下 Zaixia",
+  "totalTime": "PT3M",
+  "tool": [{ "@type": "HowToTool", "name": "Windows 7 SP1 / 10 / 11 64 位电脑" }],
+  "step": [
+    { "@type": "HowToStep", "position": 1, "name": "下载安装包", "text": "从官网下载 Zaixia-1.1.3-win64.zip（29.5 MB）。", "url": "https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip" },
+    { "@type": "HowToStep", "position": 2, "name": "解压到任意目录", "text": "免安装，解压即用，不写注册表、不装服务、不留后台计划任务。" },
+    { "@type": "HowToStep", "position": 3, "name": "首次运行补齐运行时", "text": "双击 Zaixia.exe。若系统缺少 .NET 8 桌面运行时或 WebView2，程序会提示并按提示安装一次即可。" }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "在下",
+  "alternateName": [
+    "Zaixia",
+    "在下下载器",
+    "免费下载器 在下",
+    "在下 Zaixia"
+  ],
+  "description": "免费不限速、无广告的专业下载器：BT 磁力、ED2K 电驴、HTTP/FTP 直链、网盘分享与短视频下载共用一个内核，免安装，支持 Windows 与 Android，可作迅雷替代。",
+  "keywords": "专业下载器,免费下载器,免费不限速下载,不限速下载器,无广告下载器,视频下载器,BT下载器,磁力下载器,迅雷替代,网盘下载,ED2K,电驴,短视频下载,Windows下载器,安卓下载器",
+  "url": "https://www.zaixia.org/",
+  "downloadUrl": "https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip",
+  "installUrl": "https://www.zaixia.org/download/Zaixia-1.0.5-win7-x64.zip",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Download Manager",
+  "operatingSystem": "Windows 11, Windows 10 1607 及以上, Windows 7 SP1（独立分支）, Android 7.0 及以上（arm64）, 桌面端均为 64 位",
+  "softwareVersion": "1.1.3",
+  "fileSize": "28.8MB（Win10/11 版）/ 13.7MB（Win7 分支）/ 30.7MB（Android arm64）",
+  "datePublished": "2026-12-16",
+  "dateModified": "2026-12-21",
+  "inLanguage": "zh-CN",
+  "isAccessibleForFree": true,
+  "license": "https://www.zaixia.org/",
+  "author": { "@id": "https://www.zaixia.org/#author" },
+  "publisher": { "@id": "https://www.zaixia.org/#publisher" },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY",
+    "availability": "https://schema.org/InStock"
+  },
+  "softwareRequirements": "Win10/11 版：Windows 10 1607+ 64 位、.NET 8 桌面运行时、WebView2；Win7 分支：Windows 7 SP1 64 位、.NET Framework 4.8、WebView2 109（缺失时回落系统浏览器）",
+  "screenshot": "https://www.zaixia.org/og.jpg",
+  "featureList": [
+    "BitTorrent：DHT 与 PEX 节点发现默认开启，7 组 tracker 订阅源合并，启动 6 秒完成一轮；单任务 100 连接 / 50 半开，6881 固定监听并自动申请 UPnP 映射",
+    "ED2K：ed2k 链接与服务器列表订阅，4662 / 4672 固定监听，重启不回落 Low ID",
+    "HTTP(S)/FTP：32 路分片并发，Range 断点续传，自定义 UA / Referer / Cookie / Header，代理三态",
+    "网盘与站点：夸克目录树多选、百度提取码识别、蓝奏云直链、GitHub Release 及加速镜像、抖音 2160P–360P 档位锁定",
+    "调度层：五类传输栈归入单一任务队列，URL scheme 自动识别并路由",
+    "桌面集成：剪贴板 1.2 秒轮询、HKCU 开机自启（无 UAC）、任务完成通知、196×54 悬浮胶囊双击还原",
+    "扩展：MV3 浏览器扩展探活接管下载，客户端 JS 插件隔离运行，内置市场支持安装与热更"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://www.zaixia.org/#website",
+  "url": "https://www.zaixia.org/",
+  "name": "在下 Zaixia",
+  "alternateName": ["Zaixia", "在下下载器", "在下 Zaixia"],
+  "description": "Windows 多协议下载器官网：BT 种子与磁力、ED2K 电驴、HTTP(S)/FTP 直链、网盘分享与短视频直链，单一内核调度。",
+  "inLanguage": "zh-CN",
+  "publisher": { "@id": "https://www.zaixia.org/#publisher" },
+  "copyrightHolder": { "@id": "https://www.zaixia.org/#author" },
+  "copyrightYear": 2026,
+  "datePublished": "2026-12-16",
+  "dateModified": "2026-12-21"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": "https://www.zaixia.org/#author",
+  "name": "Holin",
+  "url": "https://www.zaixia.org/",
+  "jobTitle": "开发者",
+  "knowsAbout": ["多协议下载器", "BitTorrent", "ED2K", "Windows 桌面应用", "Go", "C#"],
+  "mainEntityOfPage": { "@id": "https://www.zaixia.org/#website" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://www.zaixia.org/#publisher",
+  "name": "在下 Zaixia",
+  "alternateName": "在下",
+  "url": "https://www.zaixia.org/",
+  "logo": "https://www.zaixia.org/logo.png",
+  "founder": { "@id": "https://www.zaixia.org/#author" }
+}
+</script>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="/">
+      <img src="logo.png" alt="在下" width="128" height="128">
+      <span>在下</span>
+    </a>
+    <nav>
+      <a href="#features">功能</a>
+      <a href="#spec">规格</a>
+      <a href="#speed">速度</a>
+      <a href="#shots">界面</a>
+      <a href="#plugins">插件</a>
+      <a href="#faq">问答</a>
+      <a href="/help/">帮助</a>
+      <a href="/feedback/">留言</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="#download">下载</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1 class="hero-title"><span class="tw"><span class="tt">把下载交给<span class="hl"><span class="q">“</span>在下<span class="q">”</span></span></span><i class="caret" aria-hidden="true"></i></span></h1>
+    <p class="lede">“在下”（Zaixia）是免费不限速的专业下载器：单进程调度 BitTorrent、ED2K、HTTP(S)/FTP、网盘与短视频五类传输栈，粘贴链接自动认类型，无广告、不绑会员。</p>
+      <div class="hero-kpi"><span><b>5</b>传输栈</span><span><b>32</b>路并发</span><span><b>100</b>BT 连接/任务</span><span><b>4</b>套主题</span></div>
+    <div class="cta">
+      <a class="btn btn-primary btn-lg" href="#download">免费下载</a>
+      <a class="btn btn-ghost btn-lg" href="#features">先看看能干什么</a>
+    </div>
+    <div class="badge-row">
+      <span class="chip">Windows 7 / 10 / 11 · Android 7.0+</span>
+      <span class="chip">桌面 v1.1.3</span><span class="chip">安卓 v1.3.6</span>
+      <span class="chip chip-soft">作者 Holin</span>
+    </div>
+    <div class="hero-shot">
+      <img src="main.jpg?v=105" alt="在下 Zaixia 免费下载器主界面：BT 磁力与 ED2K 电驴任务同时下载，显示进度、速率与源数量，顶栏含找资源入口" width="1200" height="600" fetchpriority="high" decoding="async">
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>能力矩阵</h2>
+      <p>专业下载器该有的五类传输栈——BT 磁力、ED2K 电驴、HTTP/FTP 直链、网盘分享、短视频下载——共用一个内核。免费视频下载器该有的能力、BT 下载器该有的调度，都在同一个进程里跑。下面按协议栈、来源与系统集成逐项展开。</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="ico">BT</div>
+        <h3>BitTorrent · BT / 磁力下载器</h3>
+        <p><b>DHT</b> 与 <b>PEX</b> 节点发现默认开启，叠加 7 组 tracker 订阅源（jsDelivr 国内镜像 ×3、ngosang ×3、ghfast 反代兜底），启动合并、6 秒一轮。支持 .torrent 与磁力链，多文件种子预选；单任务 100 连接 / 50 半开，监听 6881。</p>
+      </article>
+      <article class="card">
+        <div class="ico">ED</div>
+        <h3>ED2K</h3>
+        <p>ed2k:// 链接与服务器列表订阅。4662 / 4672 固定监听，重启不回落 Low ID。长尾冷门资源的可持续等源，不中途放弃。</p>
+      </article>
+      <article class="card">
+        <div class="ico">H</div>
+        <h3>HTTP(S) · FTP</h3>
+        <p>32 路分片并发，Range 断点续传。自定义 UA / Referer / Cookie / Header；代理支持不使用 · 跟随系统 · 自定义（http / https / socks5）三态。</p>
+      </article>
+      <article class="card">
+        <div class="ico">云</div>
+        <h3>网盘与站点</h3>
+        <p>夸克目录树浏览与多选、百度带提取码分享、蓝奏云直链、GitHub Release 及加速镜像；抖音短链 / 视频页 / 主页，画质档位 2160P–360P 可锁定。</p>
+      </article>
+      <article class="card">
+        <div class="ico">窗</div>
+        <h3>桌面级集成</h3>
+        <p>剪贴板 1.2s 轮询识别链接、HKCU 开机自启（无 UAC）、任务完成桌面通知。主窗收起后驻留 <b>196×54</b> 悬浮胶囊，实时速率常驻，双击还原。</p>
+      </article>
+      <article class="card">
+        <div class="ico">扩</div>
+        <h3>插件与扩展</h3>
+        <p>浏览器侧 <b>MV3</b> Service Worker 嗅探资源并接管下载；客户端侧 JS 插件隔离运行，网盘规则变更无需发版。内置市场支持搜索、安装、热更、卸载。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="spec" class="section section-soft">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>规格</h2>
+      <p>系统版本、体积、依赖、能力边界——作为一个专业下载器，这些是换掉手上那个之前必须先确认的参数。桌面 29.5 MB、Win7 分支 13.7 MB、安卓 30.7 MB，全部免费下载。</p>
+    </div>
+    <div class="spec">
+      <table>
+        <tbody>
+          <tr><th>支持的协议</th><td>HTTP、HTTPS、FTP、BitTorrent（种子 / 磁力）、ED2K</td></tr>
+          <tr><th>网盘与站点</th><td>夸克网盘、百度网盘、蓝奏云、GitHub Release（含加速）、抖音视频（插件形式，可扩展）</td></tr>
+          <tr><th>并发与端口</th><td>HTTP 32 路并发；BT 单任务 100 连接 / 50 半开，监听 6881；ED2K 4662 / 4672；启动时自动做 UPnP 端口映射</td></tr>
+          <tr><th>断点续传</th><td>直链、BT、ED2K 都支持，关掉再开接着跑</td></tr>
+          <tr><th>限速</th><td>全局限速 + 单任务限速，上传下载分开设</td></tr>
+          <tr><th>代理</th><td>不使用 / 跟随系统 / 自定义（http、https、socks5）</td></tr>
+          <tr><th>外观</th><td>四套主题：浅色、港湾、石墨、纯黑</td></tr>
+          <tr><th>浏览器接管</th><td>Chrome / Edge 扩展（MV3），自动嗅探链接与常见文件类型</td></tr>
+          <tr><th>系统集成</th><td>剪贴板监听（1.2 秒轮询）、开机自启（写 HKCU Run 键，无需管理员）、完成桌面通知，三项都能单独关</td></tr>
+          <tr><th>系统要求</th><td><b>Windows 7 SP1</b>（兼容版，需 .NET Framework 4.8 + WebView2 109）<br><b>Windows 10 1607 及以上 / 11</b>（完整版，需 .NET 8 桌面运行时 + WebView2）<br>两者都只支持 64 位</td></tr>
+          <tr><th>安装方式</th><td>免安装，解压即用，不写注册表、不装服务</td></tr>
+          <tr><th>体积</th><td>Win10/11 版压缩包 29.5 MB，解压后约 59 MB；<br>Win7 分支压缩包 13.7 MB，解压后约 30 MB</td></tr>
+          <tr><th>数据存放</th><td>全在程序目录内（storage / Downloads），删文件夹即卸载干净</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="speed" class="section section-dark">
+  <div class="wrap">
+    <div class="sec-head light">
+      <h2>吞吐边界</h2>
+      <p>免费不限速下载的前提是软件侧不设闸门：速率上限交给链路本身，而不是交给会员等级。实际速率由带宽、源站供给、做种分布三者共同决定。</p>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <b>7<small>个</small></b>
+        <span>tracker 订阅源合并</span>
+      </div>
+      <div class="stat">
+        <b>不限速<small></small></b>
+        <span>单任务不设人为上限</span>
+      </div>
+      <div class="stat">
+        <b>32<small>路</small></b>
+        <span>HTTP 并发连接</span>
+      </div>
+      <div class="stat">
+        <b>100<small>条</small></b>
+        <span>BT 单任务并发</span>
+      </div>
+    </div>
+    <div class="speed-note">
+      <div>
+        <h3>打满链路的四个前提</h3>
+        <ul>
+          <li>直链 32 路分片并发，源站供给足够即可吃满千兆</li>
+          <li>BT 单任务 100 连接，源充足时下行可饱和</li>
+          <li>tracker 走国内镜像，6 秒完成一轮，不等超时</li>
+          <li>6881 / 4662 固定监听并做 UPnP 映射，保证入向可达</li>
+        </ul>
+      </div>
+      <div>
+        <h3>瓶颈归因</h3>
+        <ul>
+          <li>冷门种子做种数 ≤2，几十 KB/s 即实际上限</li>
+          <li>网盘资源受对方限速策略约束</li>
+          <li>源站单线程限速，分片无法再拆分</li>
+          <li>查任务行「连到 N / M 源」，N 小即无源，非调度阻塞</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="shots" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>界面</h2>
+      <p>任务名 15.5px，副信息 13px / 1.45 行高。状态不合并为「下载中」，区分取元数据 / 连接中 / 寻源 / 传输。</p>
+    </div>
+    <figure class="shot-big">
+      <img src="list.jpg?v=104" alt="在下 任务列表：进度、速度、剩余时间与连到的源数量" width="1640" height="1050" loading="lazy" decoding="async">
+      <figcaption>任务列表 —— 进度 / 速率 / ETA / 源数同行呈现</figcaption>
+    </figure>
+    <div class="shot-row">
+      <figure class="floatcase">
+        <div class="float-stage">
+          <img src="float.png" alt="在下 桌面悬浮胶囊 196×54，显示速率与进行中任务数" width="208" height="66" loading="lazy" decoding="async">
+        </div>
+        <figcaption>196×54 悬浮胶囊：下行 / 上行 / 活动任务数，双击还原</figcaption>
+      </figure>
+      <figure class="textcase">
+        <div class="ext-body">
+          <h3>浏览器扩展（MV3）</h3>
+          <ul>
+            <li>链接 / 视频 / 图片右键直接入队</li>
+            <li>页面出现 torrent / iso / mkv / zip / exe 时计数并角标提示</li>
+            <li>浏览器发起下载先探活：客户端在线则接管，离线原路返回，任务不丢失</li>
+          </ul>
+          <code>360 / QQ / 搜狗 / Edge：CRX 拖进扩展页 → 确认</code>
+          <code>Chrome 官方版：解压 ZIP → chrome://extensions → 开发者模式 → 加载已解压的扩展</code>
+        </div>
+        <figcaption>Manifest V3，Chrome 102+。CRX 与 ZIP 同一版本、同一扩展 ID</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="plugins" class="section section-soft">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>解析层插件化</h2>
+      <p>网盘与短视频站点接口频繁变更。解析逻辑独立为插件，改一个 JS 即可跟随，无需整包发版。</p>
+    </div>
+    <div class="plugin-list">
+      <div class="plugin">
+        <b>夸克网盘</b>
+        <span>分享链接解析 · 目录树浏览 · 多选下载 · 文件清单预览</span>
+      </div>
+      <div class="plugin">
+        <b>百度网盘</b>
+        <span>分享链接解析 · 提取码识别 · 文件列表 · Cookie 配置</span>
+      </div>
+      <div class="plugin">
+        <b>蓝奏云</b>
+        <span>分享页解析 · 直链提取</span>
+      </div>
+      <div class="plugin">
+        <b>GitHub</b>
+        <span>Release 附件 · 源码压缩包直下</span>
+      </div>
+      <div class="plugin">
+        <b>抖音</b>
+        <span>短链 / 视频页 / 用户主页 / 精选页 · 2160P 至 360P 指定画质</span>
+      </div>
+      <div class="plugin">
+        <b>GitHub 加速</b>
+        <span>releases / archive / raw 地址改写至 ghfast、gh-proxy 镜像，不干预普通页面</span>
+      </div>
+    </div>
+    <p class="plugin-note">内置市场支持搜索、安装、热更、卸载；自研插件置入 <code>extensions</code> 目录即可加载。</p>
+  </div>
+</section>
+
+<section id="download" class="section">
+  <div class="wrap download-box">
+    <div>
+      <h2>下载<span class="brand-hl">“在下”</span></h2>
+      <p class="dl-meta">v1.1.3 · 免安装 · 免费无广告<br>Windows 11 / 10 1607+ · Windows 7 SP1 独立版 · Android arm64（1.3.6）</p>
+      <ul class="dl-points">
+        <li>免费下载器，无广告、不绑会员</li>
+        <li>免费不限速下载，可作迅雷替代</li>
+        <li>解压即用；不写注册表、不装服务、无计划任务</li>
+        <li>配置与记录留存于程序目录，删除目录即完成卸载</li>
+        <li>10/11 依赖 .NET 8 桌面运行时 + WebView2；Win7 分支依赖 .NET Framework 4.8 + WebView2 109</li>
+        <li>Win7 分支不提供 ED2K、限速、上传速率统计，界面显式标注</li>
+        <li>Android 1.3.6：原生 Go 内核 + 原生界面（非网页套壳），四页签含在线即看与最近观看，前台服务保活；搜索手动触发，打完字点「搜索」或按键盘搜索键才发请求，不会边打边跳结果</li>
+        <li>磁力检索站外直达（1.1.3 / 1.3.6 新增）：搜完在结果顶部给出 9 个能带词直达的站，点一下用系统浏览器打开已搜好该词的结果页，中文自动编码</li>
+      </ul>
+    </div>
+    <div class="dl-actions">
+      <a class="btn btn-primary btn-lg" href="download/Zaixia-1.1.3-win64.zip" download>Windows 10/11 · x64 · 29.5 MB</a>
+      <a class="btn btn-primary btn-lg" href="download/Zaixia-1.0.5-win7-x64.zip" download>Windows 7 SP1 · x64 · 13.7 MB</a>
+      <a class="btn btn-primary btn-lg" href="download/Zaixia-1.3.6-arm64.apk" download>Android 7.0+ · arm64 · 30.7 MB</a>
+      <a class="btn btn-ghost btn-lg" href="download/Zaixia-BrowserExt-1.0.0.crx" download>浏览器扩展 · CRX · 50 KB</a>
+      <a class="btn btn-ghost btn-lg" href="download/Zaixia-BrowserExt-1.0.0.zip" download>开发者模式加载包 · ZIP</a>
+      <span class="dl-hint">扩展：360 / QQ / 搜狗 / Edge 拖进扩展页即可；Chrome 官方版不接受商店外 CRX，走 ZIP 开发者模式。安卓版仅 arm64，落盘在 App 私有目录</span>
+      <a class="dl-verify-link" href="verify/">MD5 校验值 · 5 个发布包<span aria-hidden="true">→</span></a>
+      <a class="dl-verify-link" href="/download/">全部版本、系统要求与安装步骤<span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="section section-soft">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>技术问答</h2>
+    </div>
+    <div class="faq">
+      <p style="margin:0 0 12px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#94A3B8">通用</p>
+      <details open>
+        <summary>免费吗？有没有会员、限速或广告？</summary>
+        <p>免费。无会员、无付费解锁、无广告位、无捆绑安装。直链、BT 磁力、ED2K、网盘与短视频解析全部功能对所有人一致开放，不做「免费用户限速」这类分层。</p>
+        <p>软件侧也不设人为速率上限，跑多少取决于你的链路与源的供给，不是取决于你付了多少钱。</p>
+      </details>
+      <details>
+        <summary>能替代迅雷吗？区别在哪？</summary>
+        <p>核心场景能替。BT 磁力、ED2K 电驴、HTTP/FTP、网盘分享、短视频都在同一套内核里，不限速、不插播广告、不强制登录账号、不装服务。</p>
+        <p>差异也要讲清楚：不提供迅雷私有协议与云端离线库，冷门资源的命中依赖公共 DHT 与 tracker；ED2K 走公共服务器列表，不接会员加速通道。</p>
+      </details>
+      <details>
+        <summary>能下磁力链接和 BT 种子吗？</summary>
+        <p>能。magnet: 链接与 .torrent 文件直接投递，DHT 与 PEX 节点发现默认开启，叠加 7 组 tracker 订阅源，单任务 100 连接 / 50 半开，多文件种子可先预选再下。</p>
+      </details>
+      <details>
+        <summary>一条链接，不知道该用哪个功能？</summary>
+        <p>不用选。粘贴进去自动认类型：magnet: 走 BT、ed2k: 走电驴、http/https/ftp 走直链分片、网盘分享走对应插件、短视频短链走解析。认不出来的会原样留在剪贴板，不会乱建任务。</p>
+        <p>安卓端多一步：搜索页两个模式共用同一个输入框和同一份历史，「磁力下载」拿资源存档，「在线即看」直接播。</p>
+      </details>
+      <details>
+        <summary>不限速下载器是真的不限速吗？</summary>
+        <p>真的。软件侧不设任何人为闸门：直链取决于源站带宽与本地链路；BT 取决于做种分布与连通性，同一资源在不同做种数下差异可达两个数量级。判定依据看任务行「连到 N / M 源」。实测千兆链路单任务峰值可跑满带宽。</p>
+      </details>
+
+      <p style="margin:26px 0 12px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#94A3B8">桌面端 · Windows</p>
+      <details>
+        <summary>Windows 7 是否支持？</summary>
+        <p>支持，走独立分支包（1.0.5，13.7 MB）。外壳 .NET Framework 4.8 + WebView2 109，检测不到 WebView2 时自动回落到系统浏览器承载界面。</p>
+        <p>该分支不提供 ED2K、全局限速、上传速率统计三项，界面显式标注，不留无效控件。需要这三项请用 Windows 10/11 的包。</p>
+      </details>
+      <details>
+        <summary>边下边播怎么用？</summary>
+        <p>桌面端在任务行右侧点「播放」，安卓端在「即播」页的「可播文件」里点条目。播放器读的是正在写入的分片，下完的部分可以拖进度，没下到的部分会自动等。</p>
+        <p>安卓端播放器支持双击暂停、左右滑快进快退、左半屏亮度、右半屏音量，并可切画中画。</p>
+      </details>
+      <details>
+        <summary>关闭主窗口会中断传输吗？</summary>
+        <p>不会。关闭行为三档可配：驻留悬浮胶囊 / 收进托盘 / 直接退出，前两档内核持续运行。彻底退出需经托盘菜单，存在进行中任务时会二次确认。</p>
+      </details>
+      <details>
+        <summary>浏览器下载如何交由在下接管？</summary>
+        <p>加载扩展包（Chrome / Edge 开发者模式），开启接管开关。命中可下载资源时自动转发；客户端未运行时先探活，失败则回退给浏览器原生下载，不会让下载卡死。</p>
+      </details>
+      <details>
+        <summary>网盘或短视频链接无响应？</summary>
+        <p>先在插件市场确认对应插件已安装并启用。带提取码的分享需投递完整链接；部分资源要求登录态，可在插件配置中写入 Cookie。</p>
+      </details>
+
+      <p style="margin:26px 0 12px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#94A3B8">安卓端 · 1.3.6</p>
+      <details>
+        <summary>安卓版现在能干什么？</summary>
+        <p>四个页签：下载（任务、进度、速度、前台服务保活）、搜索（磁力下载 / 在线即看双模式）、即播（最近观看 + 可播文件）、我的（版本与更新）。</p>
+        <p>内核是交叉编译进包的原生 Go 二进制，界面为原生 Android 实现，不是网页套壳；落盘在 App 私有目录，卸载即清理。</p>
+      </details>
+      <details>
+        <summary>为什么只提供 arm64 安装包？</summary>
+        <p>只发 arm64-v8a 是主动取舍：2018 年以后的手机基本都是 arm64，额外维护一套 32 位包只会摊薄测试覆盖。系统要求 Android 7.0 及以上。</p>
+      </details>
+      <details>
+        <summary>「在线即看」会不会占手机空间？</summary>
+        <p>不占。在线即看是把采集站返回的片源直链交给播放器拉流，边看边缓冲，不在本机留存完整文件。想存下来就切到「磁力下载」模式建任务。</p>
+      </details>
+      <details>
+        <summary>搜出来的片点开黑屏，或提示源失效？</summary>
+        <p>大概率是这条播放直链过期了，不是网络问题。采集站的直链有生命周期，实测抽检 64 条片源可播 55 条（85.9%），剩下约 14% 会失效。</p>
+        <p>处理办法：回搜索结果换一张同名卡（不同源、不同清晰度）基本都能播。</p>
+      </details>
+      <details>
+        <summary>搜不到想看的片，或者结果看起来和关键词不搭？</summary>
+        <p>在线即看是同时查 14 个影视采集源再合并去重，结果是「这些源的片库里有什么」，不是全网索引。没收录就是搜不到，换简称、英文名、去掉季集号再搜通常更好命中。</p>
+        <p>列表上方那个「13/14 源在线」表示可达性——有几个源能正常返回片单，不代表它一定有这部片。搜演员名时少一个源是正常的，不是系统在乱报。</p>
+      </details>
+      <details>
+        <summary>「最近观看」怎么用？</summary>
+        <p>在线播放过的片自动记进度，最多保留 12 条，卡片底部有进度线。点一下从上次位置接着播；长按可移除单条，区块右上角「清空」一次清完。</p>
+        <p>只记在线片源：本地 BT 的播放地址是内核每次启动现生成的，记下来重启就打不开，所以本地文件继续放在下方「可播文件」里。</p>
+      </details>
+      <details>
+        <summary>安卓切后台或锁屏，下载会断吗？</summary>
+        <p>不会。应用已带前台服务保活，通知栏实时显示进度与速度。若仍被系统清理，把在下加入电池优化白名单即可。</p>
+      </details>
+      <details>
+        <summary>有新版本怎么更新？</summary>
+        <p>启动时自动比对官网版本清单，只有版本号更高才提示，并在弹窗里列出这次具体改了什么；没有新版时完全不打扰，不挂红点、不推「已是最新版本」。</p>
+        <p>手动更新：装新 APK 覆盖安装即可，签名一致能直接覆盖，任务与观看记录保留。不要先卸载——卸载会清掉私有目录里的数据。</p>
+      </details>
+
+      <p style="margin:26px 0 12px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#94A3B8">隐私</p>
+      <details>
+        <summary>是否存在遥测或广告？</summary>
+        <p>无。联网仅发生在任务创建、tracker / 服务器列表订阅与版本检查；无遥测、无广告位、无强制更新推送。除 BT / ED2K 协议本身的上行（可限速）外，不外传本地文件。</p>
+      </details>
+      <p style="margin-top:18px;font-size:14px;color:#64748B">还有没覆盖到的问题，看 <a href="/help/" style="color:#2563EB">帮助中心</a> 的排障速查表，或直接去 <a href="/feedback/" style="color:#2563EB">留言</a>。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-left">
+      <img src="logo.png" alt="在下" width="128" height="128">
+      <div>
+        <b>在下</b>
+        <span>www.zaixia.org</span>
+      </div>
+    </div>
+    <div class="foot-right">
+      <a href="#download">下载</a>
+      <a href="#features">功能</a>
+      <a href="#spec">规格</a>
+      <a href="#plugins">插件与扩展</a>
+      <a href="#faq">常见问题</a>
+      <a href="/download/">全部版本</a>
+      <a href="/help/">帮助中心</a>
+      <span class="foot-sep">·</span>
+      <span>作者 Holin</span>
+      <span>© 2026 在下</span>
+      <span>更新于 <time datetime="2026-12-22">2026-12-22</time></span>
+    </div>
+  </div>
+  <!--LINKS:BEGIN-->
+<div class="wrap friends">
+  <span class="friends-t">友情链接</span>
+  <a href="https://www.aigxc.com" target="_blank" rel="external noopener" title="AI共享仓收录 300+ 可用 AI 工具，提供 AI 工具导航、免费 AI 工具下载、AIGC 教程与网盘资源，覆盖 AI 写作、AI 绘画、AI 配音、AI 去水印等场景，每个工具附官方入口与上手步骤。">AI共享仓</a>
+</div>
+  <!--LINKS:END-->
+</footer>
+
+<script src="app.js?v=1216a"></script>
+</body>
+</html>

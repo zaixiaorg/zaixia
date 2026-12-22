@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>版本历史｜在下 Zaixia</title>
+<meta name="description" content="在下 Zaixia 的版本变更记录：调度层、BitTorrent、ED2K、直链、浏览器扩展、桌面外壳的条目级改动，以及 Win7 分支的能力边界与后续路线。">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#2563EB">
+<link rel="canonical" href="https://www.zaixia.org/changelog/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=1221e">
+<meta property="og:site_name" content="在下 Zaixia">
+<meta property="og:title" content="版本历史｜在下 Zaixia">
+<meta property="og:description" content="条目级变更记录，不含泛化描述。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.zaixia.org/changelog/">
+<meta property="og:image" content="https://www.zaixia.org/main.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"首页","item":"https://www.zaixia.org/"},
+{"@type":"ListItem","position":2,"name":"版本历史","item":"https://www.zaixia.org/changelog/"}]}
+</script>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="/">
+      <img src="../logo.png" alt="在下" width="128" height="128">
+      <span>在下</span>
+    </a>
+    <nav>
+      <a href="/#features">功能</a>
+      <a href="/#spec">规格</a>
+      <a href="/#speed">速度</a>
+      <a href="/#shots">界面</a>
+      <a href="/#plugins">插件</a>
+      <a href="/#faq">问答</a>
+      <a href="/help/">帮助</a>
+      <a href="/feedback/">留言</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="/#download">下载</a>
+  </div>
+</header>
+
+<section class="section" style="padding-top:56px">
+  <div class="wrap">
+    <div class="sec-head">
+      <h1>版本历史</h1>
+      <p>条目级变更记录，不含泛化描述。</p>
+    </div>
+
+    <ol class="timeline">
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.1.3</span>
+          <span class="tl-date">2026-12-22</span>
+          <span class="tl-tag">磁力检索站外直达</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>修掉更新死循环</b>：1.1.0 安装包里的壳版本号还写着 1.0.8，装完会被自己反复提示「发现新版本」。这一版把壳、清单、安装包统一到 1.1.3 / 10011，装完就是最新。</li>
+          <li><b>搜完直接去站外搜同一个词</b>：在「搜下载源」里打完词搜出结果后，结果正上方多一条「去站外搜「你的词」」，右侧是 9 个能带词直达的站（U3C3、磁力搜索神器、BT搜索、BT之家、老王磁力、磁力星、磁力影音、磁力岛、BT电影天堂）。点一下就交给系统默认浏览器，打开的是那个站已经搜好这个词的结果页，不用自己复制再粘贴。</li>
+          <li><b>为什么只有 9 个站</b>：拿资源库里 36 个磁力站 × 8 种常见搜索地址形态发了 288 次真实请求，判定标准是返回 200 且页面里真出现关键词，只有 9 个成立；给失败的 27 个再补 13 种形态，仍然 0 个可用。它们搜索走前端渲染或要过人机校验，硬拼地址点开就是错页，所以只留在资源库里从首页进。</li>
+          <li><b>搜不到也有出口</b>：本站聚合源没命中时，提示语上方照样挂着这条直达条，不至于空手。</li>
+          <li><b>「资源库全部」就地切页</b>：直达条最后一个入口不是跳站，是在客户端里切到资源库页签，72 个站按可用性排好。</li>
+          <li><b>体积</b>：29.5 MB（30,944,982 字节，129 个文件），覆盖安装即升级。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.3.6</span>
+          <span class="tl-date">2026-12-22</span>
+          <span class="tl-tag">安卓同步站外直达</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>搜索页接上直达条</b>：进搜索页就静默预取站目录，搜完立刻出现「去站外搜」，点一下交给系统浏览器；没装浏览器会提示而不是静默失败。</li>
+          <li><b>中文自动编码</b>：词里带空格、标点、中文都按 UTF-8 编码拼进地址，不会出现半截乱码链接。</li>
+          <li><b>体积</b>：30.7 MB（32,185,382 字节），仅 arm64，code 13。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.8</span>
+          <span class="tl-date">2026-12-22</span>
+          <span class="tl-tag">资源库能用起来</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>资源库卡片可复制链接</b>：鼠标移上去右上角出现「复制」，复制后按钮文字变成「已复制」。有些站首次打开会被浏览器拦或弹广告，复制到自己的浏览器里更省事。</li>
+          <li><b>资源库排序按可用性</b>：磁力站排最前，之后是网盘、影视、阅读、工具、综合，站长工具与素材站不再挤在第一屏，但一个都没删——想找素材站下拉就能看到。</li>
+          <li><b>体积</b>：29.5 MB（30,932,956 字节，129 个文件），覆盖安装即升级。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.7</span>
+          <span class="tl-date">2026-12-22</span>
+          <span class="tl-tag">检索资源库</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>新增「资源库」页签</b>：在「找资源」面板顶部，和「搜下载源」并列。里面是后台巡检过的站点目录——磁力站、网盘、影视站、阅读站、工具站分开列，点卡片直接用系统浏览器打开，不在客户端里套壳加载。</li>
+          <li><b>只收录能连通的</b>：目录首批入库 97 个站点，巡检一轮后剔除 17 个连不上的，客户端拿到的 80 个都是当日可访问的。后台还能手动触发重新采集与探活。</li>
+          <li><b>筛得快</b>：分类点选 + 输入即筛，全在本地做，不打网络请求；回车在这里只过滤，不会再误发一次检索。</li>
+          <li><b>体积</b>：29.5 MB（30,932,793 字节，129 个文件），与 1.0.6 一致，覆盖安装即升级。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.2.8</span>
+          <span class="tl-date">2026-12-22</span>
+          <span class="tl-tag">播放页横屏 · 统计入口下线</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>播放页新增横屏按钮</b>：右上角。很多人的手机把系统「自动旋转」关了，视频永远竖着看，横过来只有中间一条。这个按钮是直接向系统请求方向，跟传感器开关无关，点一下横过来，再点回竖屏。</li>
+          <li><b>横屏即全屏</b>：进横屏自动隐藏状态栏与导航栏（沉浸式），画面顶到边；回竖屏自动恢复系统栏，按钮图标也跟着换。</li>
+          <li><b>「我的」下线使用统计入口</b>：界面上不再出现这一行，之前设置的开关状态保持原样，已关掉的不会被重新打开。</li>
+          <li><b>体积</b>：30.7 MB（32,161,234 字节），仅 arm64。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.6</span>
+          <span class="tl-date">2026-12-22</span>
+          <span class="tl-tag">安装包瘦身 · 手动检查更新</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>安装包瘦身</b>：此前打包把开发期试装的插件目录整个塞了进去，压缩包 34 MB、327 个文件，其中 12 个插件用户根本用不上。现在发行包只带 6 个官方插件（GitHub 加速、百度网盘、抖音、GitHub、夸克、蓝奏云），压缩包回到 <b>29.5 MB / 129 个文件</b>。想要更多插件在「插件市场」里现装，不占安装包。</li>
+          <li><b>手动检查更新入口</b>：设置里新增「关于与更新」，显示当前版本并可手动检查，有新版直接弹更新说明。此前桌面端只有启动时静默检查一次，用户想主动查没有入口。</li>
+          <li><b>崩溃与运行统计</b>：启动、建任务、崩溃会自动带上系统版本与程序版本，卡在哪个系统、哪一步崩了，后台能直接看到。收的只有系统版本、屏幕分辨率、协议类型与崩溃位置，不采集任何文件路径与链接原文。</li>
+          <li><b>官方公告</b>：顶部新增「消息」按钮，后台发的公告会出现在里面，未读带红点、点开即已读；走应用内，不依赖 Windows 通知权限（关掉通知也能看到）。</li>
+          <li><b>体积</b>：Win10/11 版 29.5 MB（30,929,921 字节，129 个文件），解压后约 58 MB；Win7 分支维持 13.7 MB 不变。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.2.7</span>
+          <span class="tl-date">2026-12-22</span>
+          <span class="tl-tag">官方公告 · 统计开关</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>官方公告直达通知栏</b>：版本通知、功能更新这类公告会推到手机通知栏，点一下直接跳到对应页面。只在有内容时才推，不占常驻位置；系统设置里可以单独关掉这个渠道。</li>
+          <li><b>新增「我的 → 使用统计」开关</b>：这一行点开就是收什么、不收什么的全清单，一次点击即可关闭。关掉之后连请求都不发，不是"发个空包"。</li>
+          <li><b>收的是这五样</b>：机型与系统版本、App 版本、屏幕分辨率与语言、网络类型，以及启动/搜索词/建任务协议/播放标题/崩溃位置这五类事件。用途只有一个——知道哪个版本在崩、哪个机型出问题、大家在搜什么。</li>
+          <li><b>不收的也写在这里</b>：通讯录、短信、通话记录、相册、麦克风、摄像头、任何位置信息，以及 IMEI / MAC / 安卓 ID / 手机号。服务端没有这些字段的列，客户端多传也会被直接丢弃。</li>
+          <li><b>设备号是一串随机字符</b>：与你本人、手机号、硬件标识都无关，卸载重装就是新的一个。</li>
+          <li><b>体积</b>：30.7 MB（32,160,422 字节），仅 arm64。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.2.6</span>
+          <span class="tl-date">2026-12-22</span>
+          <span class="tl-tag">更新按钮修好了</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>「检查更新」点了没反应，已修</b>：上一版把手动入口也套进了「同一版本只自动弹一次」的去重逻辑，点下去直接静默返回。现在手动检查必须给结论——有新版弹更新说明，没新版弹「已是最新」，连不上弹失败原因。</li>
+          <li><b>点完立刻有反馈</b>：右侧文字先变成「检查中…」。网络探活要 1~6 秒，不用再猜按钮有没有收到。</li>
+          <li><b>授权后自动续下载</b>：首次更新会被系统拦在「允许安装未知应用」页面，返回后直接开始下载，不用再点第二次。</li>
+          <li><b>取消是真取消</b>：下载框点「取消」会断开连接并删除半包，不再出现「点了取消，过一会儿又弹安装界面」。</li>
+          <li><b>体积</b>：30.7 MB（32,154,114 字节），仅 arm64。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.2.5</span>
+          <span class="tl-date">2026-12-22</span>
+          <span class="tl-tag">搜索手动触发</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>搜索改成手动触发</b>：此前输入停顿 700ms 就自动发请求，中文输入法还没选词、或者临时改一个字，都会把半截拼音或中间态当成关键词搜出去，结果乱跳。现在只有两个动作会发请求——点搜索按钮，或按键盘上的搜索键。</li>
+          <li><b>输入框右侧新增「搜索」按钮</b>：强调色胶囊，空着点它会把光标和键盘交回输入框，不会弹一句没用的提示。</li>
+          <li><b>改词不再打断结果</b>：此前每敲一个字符都会作废在途请求，手一抖就得从头再搜。改为只在发新请求时作废旧请求，正在回来的结果不再被自己人打断。</li>
+          <li><b>体积</b>：30.7 MB（32,153,606 字节），仅 arm64。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.5</span>
+          <span class="tl-date">2026-12-21</span>
+          <span class="tl-tag">启动体验</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>启动不再白屏</b>：冷启动时窗口先铺品牌启动页（logo + 正在启动），页面首帧落定后再撤。此前 WebView2 首次创建用户配置要几秒，这段时间窗口是纯白，看起来像卡死。</li>
+          <li><b>插件改后台装载</b>：内核先把 HTTP 服务拉起来、界面立刻可用，6 个插件在后台并行装载。此前插件读完才开放服务，白等约 1 秒。插件面板是点开才拉列表，不会看到空列表。</li>
+          <li><b>Win7 分支补 logo</b>：兼容版安装包此前漏了 <code>logo.png</code>，启动页图标空白；已补齐，并加 ico 兜底，任何情况下都不会空一块。</li>
+          <li><b>体积</b>：28.8 MB（解压 59.4 MB）；Win7 分支 13.7 MB（补 logo 后增加 384 KB）。</li>
+        </ul>
+      </li>
+
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.4</span>
+          <span class="tl-date">2026-12-21</span>
+          <span class="tl-tag">边下边播 · 自动更新</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>边下边播</b>：磁力与 BT 任务不再"下完才能看"。任务行出现播放按钮，添加任务后也会直接弹一条「已识别到视频，边下边播不用等下载完」的提示。播放器走内核的实时流，读到还没落盘的区间会阻塞等待，拖进度条会把对应分片提到最高优先级。</li>
+          <li><b>格式边界说明</b>：内置播放器基于 Chromium，只解 MP4 / M4V / WebM 容器。MKV、AVI、TS 会转成"复制流地址"面板，粘到 VLC / PotPlayer / MPV 的网络串流里同样边下边播——不假装能播。</li>
+          <li><b>自动检查更新</b>：启动 6 秒后静默比对版本清单，按单调递增的构建号判新旧。发现新版弹窗，确认后在应用内下载、校验 MD5、解压并自动替换重启，全程不需要去官网翻。</li>
+          <li><b>Win7 分支补齐</b>：兼容版此前收不到更新，现在同一套逻辑接上（频道走 <code>windows7</code>，并显式打开 TLS1.2——Win7 默认不启用，不打开连不上版本服务器）。</li>
+          <li><b>体积</b>：28.8 MB（解压 59 MB），内核 55.7 MB。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.2.4</span>
+          <span class="tl-date">2026-12-21</span>
+          <span class="tl-tag">最近观看 · 源状态</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>即播页新增「最近观看」</b>：在线播放自动记录进度，最多保留 12 条，卡片底部有进度线并给出「12:34 / 45:10」这类精确时间；点一下从上次位置续播（不足 4 秒不折腾，直接从头播，避免闪黑帧），长按移除单条，右上角一键清空。</li>
+          <li><b>只记录在线片源</b>：本地 BT 的播放地址由内核每次启动现生成，存下来重启必然打不开，留着只是一条点不动的死链；本地文件继续放在下方「可播文件」里实时列出。</li>
+          <li><b>在线片源带海报进历史</b>：搜索结果点播时把封面一并带进播放页，最近观看里能直接认出是哪部片。</li>
+          <li><b>补量改为按需翻页</b>：无条件翻第 2 页虽然让「繁花」从 221 条涨到 387 条（+75%），但增量大头是同一部剧的不同清晰度，用户并不会多看到一部片，却要付双倍延迟、还把 PHP 进程池打满引发 502。改为「总结果少于 40 条且该源首页抓满」才翻页后，常规查询回到 <b>1.2–1.7 秒</b>，502 消失。</li>
+          <li><b>源状态语义修正</b>：<code>ok</code> 原先用命中数判定，把「这个源没有这部片」误算成「源挂了」。改为只表示可达（JSON 解析成功且含片单），命中数单独计数。搜「周星驰」由显示 2/14 修正为 <b>13/14</b>。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.2.3</span>
+          <span class="tl-date">2026-12-21</span>
+          <span class="tl-tag">在线即看</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>搜索页双模式</b>：同一输入框、同一份历史，「磁力下载」拿资源存档，「在线即看」直接播放，切换不丢关键词。</li>
+          <li><b>接入 14 个影视采集源</b>：走 <code>/api/vod.php</code> 并发查询，合并去重后展示，接口带 10 分钟缓存与 40 次/分钟限流；列表标出可达源数，搜不到时能分清是片库没有还是源挂了。</li>
+          <li><b>修复点开黑屏</b>：<code>network_security_config</code> 原先只放行 127.0.0.1 的明文请求，而采集站的 m3u8 与海报大量走 http，结果是播放页黑屏、海报全白且不报错。改为整体放行明文并保留系统证书锚。</li>
+          <li><b>补齐 HLS 模块</b>：<code>media3-exoplayer</code> 的 AAR 只含核心（824 个类里 HLS 相关 0 个），不加 <code>media3-exoplayer-hls</code> 就是永久黑屏。已补入并在 dex 中验证。</li>
+          <li><b>m3u8 地址解析重写</b>：真实播放串是「线路$$$备注$地址」的多层结构，原逻辑会把下一段线路连标签一起粘进播放地址。改为正则直接扫裸地址，并对拿不到可播地址的条目直接丢弃，不允许「看得见点不动」。抽检 8 个词 64 条，可播 55 条 = <b>85.9%</b>。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.2.2-beta</span>
+          <span class="tl-date">2026-12-21</span>
+          <span class="tl-tag">自动更新 · 搜索相关性</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>应用内自动更新</b>：App 启动时静默比对 <code>/api/version.json</code>，按单调递增的 <code>code</code> 判新旧（不比字符串，避免 1.10 与 1.9 比错）。发现新版本直接弹窗，确认后 App 内下载，校验 MD5 通过才拉起系统安装器，装完自动覆盖；同一个版本只提示一次，不反复打扰。</li>
+          <li><b>版本清单统一</b>：Windows、Win7、Android、浏览器扩展四端共用一份 <code>version.json</code>，体积与 MD5 由发版脚本从真实产物读取生成，不再手工维护，杜绝「官网写的校验值和包对不上」。</li>
+          <li><b>搜索相关性重写</b>：此前索引站只做子串匹配，搜「狂飙」会一并返回同名的拳击节目。现在加入本地评分——片名必须连续出现，按「是否领衔标题」「年份区间是否吻合」「词距是否紧凑」打分，低分整条丢弃。实测「狂飙」候选 39 条、剔除同名异物后返回 12 条正片并按集数排列。</li>
+          <li><b>集数解析修正</b>：<code>DTS-HD MA 5 1</code> 的声道号曾被误认为「第 5 集」，导致同剧集数排序错乱。</li>
+          <li><b>要求变更</b>：安装包最低系统从 Android 8.0 修正为 <b>Android 7.0（API 24）</b>，与工程实际 minSdk 一致。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.3</span>
+          <span class="tl-date">2026-12-21</span>
+          <span class="tl-tag">启动修复</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>修复安装后打不开</b>：v1.0.1 起外壳按 <code>zaixia-core.exe</code> 找内核，发布包内却仍是 <code>jidu.exe</code>，双击只会弹「未找到内核文件」，主界面永远出不来。现在编译产物、运行目录、打包白名单、发版校验四处统一为 <code>zaixia-core.exe</code>，并加了防止再次错位的校验项。</li>
+          <li><b>搜索输入法误触发</b>：中文拼音还在输入法组合区时按回车，会拿半截拼音去检索；自动检索还会抢先收走键盘。桌面端与安卓端同步修正，组合态下回车不再触发，自动检索不再抢焦点。</li>
+          <li><b>窄窗口顶栏</b>：窗口缩到外壳最小尺寸 980×620 时，顶栏「找资源 / 插件 / 新建任务」被挤出视口。821–1080px 区间现在自动收成纯图标，按钮始终完整可点。</li>
+          <li><b>体积</b>：Win10/11 版 28.8 MB（解压 59 MB）；Win7 分支 13.3 MB（解压 30 MB）。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.2</span>
+          <span class="tl-date">2026-12-21</span>
+          <span class="tl-tag">桌面端资源搜索</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>找资源</b>：顶栏新增聚合检索入口，同时查询公共磁力索引与动漫 RSS 源，结果按做种数分档着色，单条直接入队，与安卓端搜索页同源同规则。</li>
+          <li><b>中文片名映射</b>：中文关键词先经内置别名表、维基跨语言链接、Wikidata 三级映射再检索，绕开索引源直接忽略中文词的问题。</li>
+          <li><b>Win7 分支同步</b>：Win7 兼容版内核与前端同版跟进，该功能在 Win7分支同样可用。</li>
+          <li><b>体积</b>：Win10/11 版 28.8 MB（解压 59 MB）；Win7 分支 13.3 MB（解压 30 MB）。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.1</span>
+          <span class="tl-date">2026-12-21</span>
+          <span class="tl-tag">进程名与包体清理</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>内核进程改名</b>：主进程由内部代号 <code>jidu.exe</code> 更名为 <code>zaixia-core.exe</code>，任务管理器与杀软列表中的进程名与产品名一致，不再残留旧代号。</li>
+          <li><b>包体裁剪</b>：剔除扩展目录内的源码、构建产物、测试用例、演示 GIF 等开发文件，只保留运行时必需的 manifest 与脚本入口；扩展文件数 88 → 10。</li>
+          <li><b>内部标识统一</b>：日志文件 <code>zaixia.log</code>、主题存储键、两个自研扩展 identity（<code>Holin@zaixia-github-accelerator</code> / <code>Holin@zaixia-lanzou</code>）、用户手册中的路径与图示全部改名，界面上不再出现旧代号。</li>
+          <li><b>体积</b>：Win10/11 版 28.8 MB → 26.6 MB，解压后 59 MB → 56 MB；Win7 分支 13.3 MB → 11.0 MB，解压后 40 MB → 27 MB。</li>
+          <li><b>启动校验</b>：改名后实测外壳正常拉起内核、监听本地端口、任务队列与实时通道连通。</li>
+          <li><b>Win7 分支启动修复</b>：能力表下发后替换设置项容器时误删了同容器内的按钮节点，导致控件绑定抛错、启动流程中断，界面停在「实时通道连接中」。改为只更新文案并禁用控件、保留节点结构，同时给控件绑定加兜底；修复后 Win7 分支启动即出空态、存储容量与速率，实时通道正常连上。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.0</span>
+          <span class="tl-date">2026-12-16</span>
+          <span class="tl-tag">首个公开版</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>调度层</b>：五类传输栈归入单一任务队列，URL scheme 自动识别并路由，无需预选协议。</li>
+          <li><b>BitTorrent</b>：DHT / PEX 开启，7 组 tracker 订阅源合并；6881 固定监听，启动自动申请 UPnP 映射并回显映射条数与外部地址；实测单任务 475 peer / 5 活跃 / 4 做种。</li>
+          <li><b>ED2K</b>：emule-security 与 peerates 双订阅源，6 小时检查、24 小时轮换，拉取失败保留旧列表。</li>
+          <li><b>直链</b>：32 路分片、Range 续传、四类自定义请求头、代理三态。</li>
+          <li><b>扩展</b>：MV3 扩展嗅探页面资源并接管浏览器下载；客户端六插件预装（夸克 / 百度 / 蓝奏云 / GitHub / 抖音 / GitHub 加速）。</li>
+          <li><b>桌面</b>：196×54 悬浮胶囊（双击还原、右键暂停全部）、关闭行为三档、HKCU 自启、剪贴板 1.2s 轮询、四套主题。</li>
+          <li><b>Win7 分支</b>：内核降级 gopeed v1.5.2 + Go 1.20，外壳 .NET Framework 4.8 + WebView2 109。BT 层补 peer 统计导出。缺 ED2K、限速、上传速率三项，界面显式标注不提供。</li>
+        </ul>
+      </li>
+      <li class="tl-item tl-next">
+        <div class="tl-head">
+          <span class="tl-ver">next</span>
+          <span class="tl-date">规划中</span>
+          <span class="tl-tag">未定档</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>Win7 限速</b>：HTTP 与 BT 读取层各挂令牌桶，点亮设置页两个占位输入框；可行性已验证，待实现与压测。</li>
+          <li><b>队列编排</b>：多链接批量入队、拖拽调优先级、按分类目录分别设定并发上限。</li>
+        </ul>
+      </li>
+    </ol>
+
+    <p style="text-align:center;margin:48px 0 0">
+      <a class="btn btn-ghost btn-sm" href="/#download">下载当前版本</a>
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-left">
+      <img src="../logo.png" alt="在下" width="128" height="128">
+      <div>
+        <b>在下</b>
+        <span>www.zaixia.org</span>
+      </div>
+    </div>
+    <div class="foot-right">
+      <a href="/#download">下载</a>
+      <a href="/#features">功能</a>
+      <a href="/#spec">规格</a>
+      <a href="/#plugins">插件与扩展</a>
+      <a href="/#faq">常见问题</a>
+      <a href="/help/">帮助中心</a>
+      <span class="foot-sep">·</span>
+      <span>作者 Holin</span>
+      <span>© 2026 在下</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "在下 · 下载接管",
+  "version": "1.0.0",
+  "description": "把浏览器里的下载直接交给「在下」：右键发送、网页资源嗅探、浏览器下载自动接管。作者：Holin",
+  "minimum_chrome_version": "102",
+  "permissions": [
+    "contextMenus",
+    "downloads",
+    "storage",
+    "tabs",
+    "notifications",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "在下",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

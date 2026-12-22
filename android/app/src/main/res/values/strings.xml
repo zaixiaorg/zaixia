@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">在下</string>
+    <string name="app_slogan">把下载交给在下</string>
+
+    <string name="tab_download">下载</string>
+    <string name="tab_search">搜索</string>
+    <string name="tab_play">即播</string>
+    <string name="tab_mine">我的</string>
+
+    <string name="hint_input">粘贴链接 / 磁力 / ed2k</string>
+    <string name="btn_paste">粘贴</string>
+    <string name="btn_start">开始下载</string>
+
+    <string name="empty_title">还没有任务</string>
+    <string name="empty_desc">复制一个链接，回到这里点粘贴</string>
+
+    <string name="state_ready">排队中</string>
+    <string name="state_running">下载中</string>
+    <string name="state_pause">已暂停</string>
+    <string name="state_wait">等待中</string>
+    <string name="state_error">出错</string>
+    <string name="state_done">已完成</string>
+
+    <string name="core_starting">内核启动中…</string>
+    <string name="core_failed">内核启动失败</string>
+    <string name="core_ready">内核运行中</string>
+
+    <string name="play_unsupported">这个文件播放器解不了，换个播放器试试</string>
+
+    <!-- 搜索 -->
+    <string name="search_hint">搜片名、剧名、软件、游戏</string>
+    <string name="search_action">搜索</string>
+    <string name="search_take">下载</string>
+    <string name="search_history">最近搜索</string>
+    <string name="search_clear_history">清空</string>
+    <string name="search_hot">热门资源</string>
+    <string name="search_tips">输入中文即可，会自动映射成外文原名再检索；直接输英文或番号命中更准。点结果加入下载，BT 资源元数据就绪后可直接边下边播。</string>
+    <string name="search_empty_title">没找到相关资源</string>
+    <string name="search_empty_desc">换个关键词试试，或者用作品的外文原名、年份、季数，命中率会高很多。</string>
+    <string name="search_added">已加入下载</string>
+    <string name="search_failed">搜索失败</string>
+    <string name="search_copy_done">磁力链接已复制</string>
+    <string name="search_view">查看</string>
+    <string name="search_retry">重试</string>
+    <string name="search_checking">搜索中…</string>
+
+    <!-- 在线即看（作者：Holin） -->
+    <string name="seg_bt">磁力下载</string>
+    <string name="seg_vod">在线即看</string>
+    <string name="seg_nav">资源库</string>
+    <string name="nav_loading">正在拉取站点目录…</string>
+    <string name="nav_loading_desc">后台每天巡检站点存活，只拉目录、不拉内容，几百 KB。</string>
+    <string name="out_title">站外直达</string>
+    <string name="out_hint">点一下在本页打开，磁力链接点了直接进下载</string>
+    <string name="vod_empty_title">这个片名没找到能播的源</string>
+    <string name="vod_empty_desc">在线片库以国内外影视剧为主，冷门片、综艺单集、纪录片经常没有。换片名再试，或者切到「磁力下载」找种子。</string>
+    <string name="vod_checking">在线片库匹配中…</string>
+    <string name="vod_copy_done">播放地址已复制</string>
+    <string name="vod_sources">%1$d/%2$d 源在线</string>
+
+    <!-- 即播页（作者：Holin） -->
+    <string name="play_desc">任务里的视频不用等下完，点开就能看</string>
+    <string name="watch_recent">最近观看</string>
+    <string name="watch_clear">清空</string>
+    <string name="watch_removed">已从最近观看移除</string>
+    <string name="watch_clear_done">最近观看已清空</string>
+    <string name="play_tasks">可播文件</string>
+    <string name="play_empty_title">暂无视频</string>
+    <string name="play_empty_desc">添加一个视频任务，这里就会出现</string>
+    <string name="dl_empty_desc">复制一个链接，回到这里点粘贴</string>
+</resources>

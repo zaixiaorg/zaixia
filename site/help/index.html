@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帮助中心｜使用指南、搜索与在线即看、更新与排障_在下 Zaixia</title>
+<meta name="description" content="在下 Zaixia 帮助中心：Windows 与 Android 安装、磁力与网盘下载、边下边播、在线即看（14 个采集源）、最近观看续播、自动更新与常见故障排查，按当前版本 1.1.3 / 1.3.6 编写。">
+<meta name="keywords" content="在下帮助,Zaixia教程,下载器使用指南,磁力下载教程,边下边播怎么用,在线即看,安卓下载器,下载器常见问题,Holin">
+<meta name="author" content="Holin">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#2563EB">
+<link rel="canonical" href="https://www.zaixia.org/help/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="../style.css?v=1221e">
+<meta property="og:site_name" content="在下 Zaixia">
+<meta property="og:title" content="帮助中心｜在下 Zaixia">
+<meta property="og:description" content="按当前版本编写的使用指南：安装、下载、边下边播、在线即看、更新与排障。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.zaixia.org/help/">
+<meta property="og:image" content="https://www.zaixia.org/main.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"首页","item":"https://www.zaixia.org/"},
+{"@type":"ListItem","position":2,"name":"帮助中心","item":"https://www.zaixia.org/help/"}]}
+</script>
+<style>
+/* 帮助页专用样式：只在本页生效，不动共享 style.css，避免其他页面缓存错位 */
+.help-nav{position:sticky;top:64px;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--line)}
+.help-nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:9px 0;scrollbar-width:none}
+.help-nav .wrap::-webkit-scrollbar{display:none}
+.help-nav a{flex:none;font-size:13px;color:var(--muted);padding:6px 11px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.help-nav a:hover{color:var(--blue);border-color:#C3D3EE;background:var(--blue-l)}
+.help-step{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:8px;align-items:stretch}
+@media(max-width:760px){.help-step{grid-template-columns:1fr}}
+.hstep{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px 22px;display:flex;flex-direction:column;transition:box-shadow .18s,border-color .18s}
+.hstep:hover{box-shadow:0 8px 22px rgba(37,99,235,.08);border-color:#C7D7F5}
+.hstep .hd{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.hstep b{display:flex;flex:none;width:26px;height:26px;border-radius:9px;background:var(--blue);color:#fff;font:700 13px/1 var(--font);align-items:center;justify-content:center}
+.hstep h3{font-size:17px;font-weight:700;margin:0;line-height:1.2;letter-spacing:.02em}
+.hstep p{font-size:14px;color:var(--muted);line-height:1.85;margin:0}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.75}
+.tbl th{background:var(--soft);font-size:13px;color:var(--ink-2);font-weight:700;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:600;white-space:nowrap}
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius)}
+.h2sub{font-size:19px;margin:38px 0 14px;padding-left:12px;border-left:3px solid var(--blue);line-height:1.3}
+.h2sub:first-child{margin-top:0}
+.kbd{font-family:var(--mono);font-size:12.5px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.note-box{background:var(--blue-l);border:1px solid #D5E3FB;border-radius:12px;padding:14px 18px;font-size:14px;color:var(--blue-d);line-height:1.8;margin-top:16px}
+.warn-box{background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:14px 18px;font-size:14px;color:#8A4B12;line-height:1.8;margin-top:16px}
+ul.dot{list-style:none;margin-top:10px}
+ul.dot li{position:relative;padding-left:16px;font-size:14.5px;color:var(--muted);line-height:1.85;margin-bottom:6px}
+ul.dot li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:#B9C7DC}
+ul.dot li b{color:var(--ink-2)}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="/">
+      <img src="../logo.png" alt="在下" width="128" height="128">
+      <span>在下</span>
+    </a>
+    <nav>
+      <a href="/#features">功能</a>
+      <a href="/#spec">规格</a>
+      <a href="/#speed">速度</a>
+      <a href="/#shots">界面</a>
+      <a href="/#plugins">插件</a>
+      <a href="/#faq">问答</a>
+      <a href="/help/">帮助</a>
+      <a href="/feedback/">留言</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="/#download">下载</a>
+  </div>
+</header>
+
+<nav class="help-nav" aria-label="本页导航">
+  <div class="wrap">
+    <a href="#start">30 秒上手</a>
+    <a href="#win">Windows</a>
+    <a href="#android">Android</a>
+    <a href="#vod">在线即看</a>
+    <a href="#update">更新与升级</a>
+    <a href="#trouble">排障速查</a>
+    <a href="#limits">已知边界</a>
+  </div>
+</nav>
+
+<section class="section" style="padding-top:52px">
+  <div class="wrap">
+    <div class="sec-head">
+      <h1>帮助中心</h1>
+      <p>按当前版本编写：Windows <b>1.1.3</b>（Win7 分支 1.0.5）· Android <b>1.3.6</b> · 浏览器扩展 <b>1.0.0</b>。只写已经做进包里的功能，没做的不编。</p>
+    </div>
+
+    <div class="help-step">
+      <div class="hstep">
+        <div class="hd"><b>1</b><h3>装</h3></div>
+        <p>Windows 解压即用（.NET 8 + WebView2），安卓装 arm64 的 APK（Android 7.0+）。不用注册账号，没有会员。</p>
+      </div>
+      <div class="hstep">
+        <div class="hd"><b>2</b><h3>粘</h3></div>
+        <p>复制磁力链、种子、直链、网盘分享或短视频链接，切回在下自动识别类型，也能直接粘贴新建任务。</p>
+      </div>
+      <div class="hstep">
+        <div class="hd"><b>3</b><h3>看</h3></div>
+        <p>视频任务不用等下完，两端都支持边下边播；只想在线看一遍，走「搜索 → 在线即看」。</p>
+      </div>
+    </div>
+
+    <div class="note-box">不知道该点哪里时，先看下面第三节的四个页签说明；手机端的日常路径基本是「搜索 → 在线即看 → 最近观看接着看」。</div>
+  </div>
+</section>
+
+<section class="section section-soft" id="win">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Windows 版</h2>
+      <p>免安装、不写注册表、不装服务、无计划任务，删掉目录即完成卸载。</p>
+    </div>
+
+    <h3 class="h2sub">安装与依赖</h3>
+    <ul class="dot">
+      <li><b>Windows 11 / 10（1607 及以上）</b>：下载 <span class="kbd">Zaixia-1.1.3-win64.zip</span>（29.5 MB），解压到任意目录双击运行。依赖 .NET 8 桌面运行时与 WebView2 Runtime，缺失时程序会给出下载指引。</li>
+      <li><b>Windows 7 SP1</b>：下载 <span class="kbd">Zaixia-1.0.5-win7-x64.zip</span>（13.7 MB）独立分支，依赖 .NET Framework 4.8 + WebView2 109。该分支不提供 ED2K、全局限速、上传速率统计三项，界面上直接标注，不留点不动的控件。</li>
+      <li><b>不用装</b>：程序目录内的配置与下载记录就是全部状态，换机器时整个目录拷走即可。校验值见 <a href="/verify/" style="color:var(--blue)">MD5 校验页</a>。</li>
+    </ul>
+
+    <h3 class="h2sub">四件日常操作</h3>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <tr><th>想做的事</th><th>怎么操作</th><th>细节</th></tr>
+        <tr><td>新建任务</td><td>粘贴链接 / 拖入 .torrent / 点「+」</td><td>剪贴板 1.2 秒轮询，识别到链接会提示，不认识的类型会留在剪贴板不动</td></tr>
+        <tr><td>边下边播</td><td>任务行右侧「播放」</td><td>只对含视频轨的种子/直链出现；播放器读的是正在写入的分片，下完的部分可拖进度</td></tr>
+        <tr><td>关掉界面继续下</td><td>关闭按钮 → 驻留悬浮胶囊 / 收进托盘</td><td>悬浮胶囊 196×54，实时速率常驻，双击还原；彻底退出要经托盘菜单，有任务时会二次确认</td></tr>
+        <tr><td>让浏览器交给在下</td><td>装扩展 → 打开接管开关</td><td>命中可下载资源自动转发；客户端没开时先探活，失败就回退浏览器原生下载，不会让下载卡死</td></tr>
+      </table>
+    </div>
+
+    <div class="warn-box"><b>代理</b>：设置里三态可选——不使用 / 跟随系统 / 自定义（http、https、socks5）。BT 与 ED2K 的连通性受端口影响，改完代理建议重启一次任务，避免旧连接挂在老出口上。</div>
+  </div>
+</section>
+
+<section class="section" id="android">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Android 版</h2>
+      <p>当前 1.3.6，仅 arm64（Android 7.0+），内核是交叉编译进包的原生 Go 二进制，界面为原生 Android 实现。</p>
+    </div>
+
+    <h3 class="h2sub">安装</h3>
+    <ul class="dot">
+      <li>下载 <span class="kbd">Zaixia-1.3.6-arm64.apk</span>（30.7 MB）。系统提示「未知来源」时允许一次即可，来源是官网直链。</li>
+      <li>只提供 <b>arm64-v8a</b>：2018 年以后的手机基本都是 arm64；极老的 32 位机型装不上，属于有意为之，不额外维护一套 32 位包。</li>
+      <li>下载落盘在 App 私有目录，卸载即清理，不会在公共相册/下载目录留垃圾。</li>
+    </ul>
+
+    <h3 class="h2sub">四个页签分别在管什么</h3>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <tr><th>页签</th><th>负责</th><th>关键操作</th></tr>
+        <tr><td>下载</td><td>任务列表、进度、速度、暂停/继续/删除</td><td>任务行可进「边下边播」，切后台或锁屏不中断（前台服务保活，通知栏实时显示进度与速度）</td></tr>
+        <tr><td>搜索</td><td>磁力资源与在线影视，两种模式共用一个输入框和历史</td><td>输入停稳后才检索，不会没打完就跳结果；结果卡片整张可点</td></tr>
+        <tr><td>即播</td><td>上面「最近观看」＋下面「可播文件」</td><td>最近观看点一下接着上次进度播；可播文件是不用等下完就能播的任务视频轨</td></tr>
+        <tr><td>我的</td><td>版本、更新、设置、关于</td><td>手动检查更新；更新只在有新版时弹窗，并列出这次改了什么</td></tr>
+      </table>
+    </div>
+
+    <h3 class="h2sub">播放器手势</h3>
+    <ul class="dot">
+      <li><b>双击</b>画面：暂停 / 继续。</li>
+      <li><b>左右滑</b>：快进快退，松手生效。</li>
+      <li><b>左半屏上下滑</b>：亮度；<b>右半屏上下滑</b>：音量。</li>
+      <li>支持<b>画中画</b>，退到桌面继续看；播放器基于 ExoPlayer（media3 1.4.1），含 HLS 模块。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-soft" id="vod">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>搜索与在线即看</h2>
+      <p>搜索页有两个模式，同一个词可以「下下来」也可以「直接看」。</p>
+    </div>
+
+    <h3 class="h2sub">两个模式的区别</h3>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <tr><th>模式</th><th>你得到什么</th><th>什么时候用</th></tr>
+        <tr><td>磁力下载</td><td>磁力/种子条目，点「下载」建任务，可边下边播</td><td>想存到本地、要 4K 原盘、需要长期保留</td></tr>
+        <tr><td>在线即看</td><td>采集源里的片源直链，点开就播，不占存储</td><td>只想看一遍、手机上没空间、临时找片</td></tr>
+      </table>
+    </div>
+
+    <h3 class="h2sub">「14 个源」和那个 n/14 是什么意思</h3>
+    <ul class="dot">
+      <li>在线即看同时并行查询 <b>14 个影视采集源</b>，每个源回来的条目合并去重后再展示。</li>
+      <li>列表上方显示 <b>可达源数 / 总源数</b>：它表示「这个源现在能正常返回片单」，<b>不代表它一定有这部片</b>。搜演员名时看到 13/14 是正常的——少的那一个只是没收录这个演员的片，不是挂了。</li>
+      <li>结果偏少时会自动补翻第 2 页；结果本来就多的词不翻，省掉一次等待。</li>
+      <li>接口本身带缓存（10 分钟），同一个词再搜是秒回；限流 40 次/分钟/IP。</li>
+      <li><b>结果会存进站内片库</b>：每次搜到的片源（片名、年份、地区、类型、海报、播放地址）都落到服务器本地库。之后某个源抽风、下架、或整条线路挂了，站里已有的历史命中还能拿出来兜底，不再是「源一挂就什么都搜不到」。同一个词被重复搜索时也不会重复打上游。</li>
+    </ul>
+
+    <div class="warn-box">
+      <b>关于「点开黑屏 / 提示源失效」</b>：采集站的播放直链有生命周期，会过期。按当前实测口径，抽检 64 条片源可播 <b>55 条（85.9%）</b>，剩下约 14% 是会失效的死链。遇到这种情况，回搜索列表换一张同名的卡（不同源、不同清晰度）基本都能播——这不是网络问题，换源就行。
+    </div>
+
+    <h3 class="h2sub">最近观看</h3>
+    <ul class="dot">
+      <li>在线播放会自动记录进度，最多保留 <b>12 条</b>，超出挤掉最旧的；同一部片按地址去重。</li>
+      <li>卡片底部有进度线，文案给到「12:34 / 45:10」这种精确值，播完的标「已看完」。</li>
+      <li><b>长按</b>单张卡片可移除，区块右上角「清空」一次清干净。</li>
+      <li>只记录在线片源：本地 BT 的播放地址是内核每次启动现生成的，记下来重启就打不开，所以本地文件继续放在下方「可播文件」里，不用第二份记录。</li>
+    </ul>
+
+    <h3 class="h2sub">站外直达：本站没搜到，一个词去别的站搜</h3>
+    <ul class="dot">
+      <li>磁力下载搜完一个词，结果<strong>正上方</strong>会出现一排站名，标题是「去站外搜「你的词」」。点任何一个，用系统默认浏览器打开那个站<strong>已经搜好这个词</strong>的结果页，不用自己复制粘贴。</li>
+      <li>桌面端与安卓端都有；搜不到结果的空页面也照样给这条，不至于空手。</li>
+      <li>一共 <b>9 个站</b>：U3C3、磁力搜索神器、BT搜索、BT之家、老王磁力、磁力星、磁力影音、磁力岛、BT电影天堂。数量少不是漏做——拿 36 个磁力站 × 8 种搜索地址形态发了 288 次真实请求，只有这 9 个真的能带词进结果页；其余站搜索走前端渲染或要过人机校验，硬拼地址点开就是错页，所以只留在资源库里从首页进。</li>
+      <li>最后一个入口「资源库全部 ›」不跳站，是在客户端里切到资源库页签，那里是后台每天巡检过的 72 个站。</li>
+      <li>直达一律交给系统浏览器，客户端不代理、不缓存别人的页面；内容合法性与本站无关，请勿用于商业传播。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="update">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>更新与升级</h2>
+      <p>三端共用一份版本清单，启动自动比对，有新版才提示。</p>
+    </div>
+
+    <h3 class="h2sub">自动检查怎么工作</h3>
+    <ul class="dot">
+      <li>客户端启动时读取 <span class="kbd">https://www.zaixia.org/api/version.json</span>，比对版本号（code），只有更高才提示。</li>
+      <li><b>没有新版时完全不打扰</b>：不弹窗、不在界面挂红点、不推「已是最新版本」这种无用提示。</li>
+      <li><b>安卓端可以直接在 App 内升级</b>：确认后在应用内下载安装包，<b>校验 MD5 通过才拉起系统安装器</b>，装完覆盖安装；同一个版本只提示一次，不反复弹。</li>
+      <li>有新版的弹窗里会列出<b>这次具体改了什么</b>，而不是让你自己去翻更新日志；更新说明与官网 <a href="/changelog/" style="color:var(--blue)">版本历史</a> 同源。</li>
+      <li>Windows 与 Win7 是两个分支，各自对应自己的包；安卓按 <span class="kbd">android</span> 字段比对。</li>
+    </ul>
+
+    <h3 class="h2sub">手动升级</h3>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <tr><th>平台</th><th>升级方式</th><th>注意</th></tr>
+        <tr><td>Windows</td><td>下载新 zip 解压覆盖同目录</td><td>配置与任务记录在程序目录内，覆盖不会丢；正在下载的任务建议先暂停</td></tr>
+        <tr><td>Android</td><td>装新 APK 覆盖安装</td><td>签名一致可直接覆盖，任务与观看记录保留；不要先卸载，卸载会清掉私有目录</td></tr>
+        <tr><td>浏览器扩展</td><td>替换 crx / 重新加载解压目录</td><td>Chrome 官方版只接受 ZIP 开发者模式加载</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="trouble">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>排障速查</h2>
+      <p>按现象查，先给最可能的原因，再给处理动作。</p>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <tr><th>现象</th><th>最可能的原因</th><th>怎么处理</th></tr>
+        <tr><td>磁力一直 0 KB/s</td><td>没有做种，或本机被 NAT 挡住、端口不可达</td><td>看任务行「连到 N / M 源」：N 为 0 是没人做种，换资源；N 有数但速度低，做端口映射或换个时段</td></tr>
+        <tr><td>在线片点开黑屏</td><td>该源播放直链已过期（约 14% 概率）</td><td>回列表换一张同名卡，换源即播；连着几张都黑再怀疑网络</td></tr>
+        <tr><td>搜出来没有想看的片</td><td>14 个采集源都没收录，不是搜索坏了</td><td>换简称、换英文名、去掉季集号再搜；仍没有就换「磁力下载」模式找资源</td></tr>
+        <tr><td>搜演员名显示 13/14 源</td><td>正常现象：那个源没收录这位演员</td><td>不用处理，n/14 表示可达性，不代表命中</td></tr>
+        <tr><td>Windows 双击没反应</td><td>缺 .NET 8 桌面运行时或 WebView2</td><td>按提示装运行时；Win7 换 Win7 分支包（.NET Framework 4.8）</td></tr>
+        <tr><td>Win7 找不到 ED2K / 限速</td><td>该分支确实不提供</td><td>属既定边界，界面上有标注；需要这三项请用 Windows 10/11 包</td></tr>
+        <tr><td>安卓装不上</td><td>机型是 32 位，或系统低于 Android 7.0</td><td>本包只发 arm64；32 位老机型不支持</td></tr>
+        <tr><td>安卓后台下载断了</td><td>被系统省电策略清理</td><td>把在下加入电池优化白名单；应用已带前台服务保活</td></tr>
+        <tr><td>网盘链接没反应</td><td>插件未启用，或分享需要提取码/登录态</td><td>插件市场确认插件已启用；投递完整链接（含提取码）</td></tr>
+        <tr><td>扩展装了不接管</td><td>客户端没运行，或接管开关没开</td><td>先启动在下，再打开扩展的接管开关；探活失败时扩展会回退给浏览器</td></tr>
+        <tr><td>杀软报毒</td><td>免安装包 + 未签名 exe 的常见误报</td><td>核对 <a href="/verify/" style="color:var(--blue)">MD5</a> 一致即可信任，加入信任区</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="limits">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>已知边界</h2>
+      <p>写清楚做不到的部分，比承诺一堆再解释为什么没做到有用。</p>
+    </div>
+    <ul class="dot">
+      <li><b>在线片源会过期</b>：采集站直链有生命周期，实测可播率 85.9%，没有永久有效的在线地址；要长期保留请走下载。</li>
+      <li><b>冷门片命中有限</b>：在线即看依赖 14 个采集源的片库，未收录的片搜不到，这不是关键词问题。</li>
+      <li><b>不做网页版播放</b>：在线即看只在客户端内提供。</li>
+      <li><b>安卓仅有 arm64 包</b>，且不提供桌面端的悬浮小窗与开机自启。</li>
+      <li><b>Win7 分支</b>不含 ED2K、全局限速、上传速率统计。</li>
+      <li><b>不提供迅雷私有协议与云端离线库</b>；冷门资源的命中依赖公共 DHT 与 tracker。</li>
+    </ul>
+
+    <div class="note-box">
+      还没解决的、或者你认为该有的功能，直接去 <a href="/feedback/" style="color:var(--blue);font-weight:600">留言页</a> 提。描述里带上：平台与版本号（如 Android 1.3.6）、具体链接类型、看到的现象。带这三样基本能一次定位。
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-left">
+      <img src="../logo.png" alt="在下" width="128" height="128">
+      <div>
+        <b>在下</b>
+        <span>www.zaixia.org</span>
+      </div>
+    </div>
+    <div class="foot-right">
+      <a href="/#download">下载</a>
+      <a href="/#features">功能</a>
+      <a href="/#spec">规格</a>
+      <a href="/changelog/">版本历史</a>
+      <a href="/help/">帮助中心</a>
+      <a href="/verify/">校验值</a>
+      <span class="foot-sep">·</span>
+      <span>作者 Holin</span>
+      <span>© 2026 在下</span>
+      <span>更新于 <time datetime="2026-12-21">2026-12-21</time></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

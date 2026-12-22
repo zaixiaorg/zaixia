@@ -1,0 +1,210 @@
+<div align="center">
+
+<img src="https://www.zaixia.org/assets/screenshot/logo.png" width="96" alt="Zaixia">
+
+# 在下 · Zaixia
+
+**一个把「下载」这件事做完整的开源多协议下载器**
+
+Windows 桌面端 · Android 客户端 · 浏览器扩展 · 官网与内容管理系统
+
+[官网](https://www.zaixia.org) · [下载](https://www.zaixia.org/download/) · [更新日志](https://www.zaixia.org/changelog/) · [帮助中心](https://www.zaixia.org/help/)
+
+<p>
+  <a href="https://github.com/zaixiaorg/zaixia/releases/latest"><img src="https://img.shields.io/github/v/release/zaixiaorg/zaixia?label=release&color=2563EB" alt="release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2563EB" alt="license"></a>
+  <a href="https://github.com/zaixiaorg/zaixia/stargazers"><img src="https://img.shields.io/github/stars/zaixiaorg/zaixia?color=2563EB" alt="stars"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Chrome-2563EB" alt="platform">
+</p>
+</div>
+
+---
+
+## 这是什么
+
+在下一开始只是「给自己用的下载器」，后来棱角磨平了就成了现在这样：**一个不设速度上限、不塞广告、不做会员的多协议下载工具**，配一套自己的官网和内容后台。
+
+市面上不缺下载器，缺的是两个东西：**速度不被故意卡住**，以及**搜索资源时能一步到位**。在下的取舍就围绕这两点：
+
+- 下载不做任何人为限速，能跑多快取决于你的带宽和种子的健康度；
+- 找资源不用来回跳站点，磁力检索、在线即看、资源库三个入口就在搜索页里。
+
+项目由四部分组成，全部在本仓库：
+
+| 模块 | 技术栈 | 说明 |
+|---|---|---|
+| `desktop/` | C# / .NET 8 + WebView2 | Windows 桌面壳：窗口、悬浮小窗、托盘、自动更新 |
+| `android/` | Java 17 + Media3 | Android 客户端：原生界面、边下边播、一键搜索 |
+| `extension/` | Manifest V3 | 浏览器扩展：链接嗅探与下载接管 |
+| `site/` | 静态 HTML + PHP 8 | 官网页面 + 内容后台（文章、数据大屏、素材库、推送） |
+
+> 下载内核（BT/DHT/ED2K/HTTP 并发）不在本仓库内单独维护，它以预编译二进制形式随安装包分发，源码来自 [Gopeed](https://github.com/GopeedLab/gopeed) 并按本项目需要做过改造。因此**本仓库整体遵循 GPL-3.0**，详见 [LICENSE](LICENSE)。
+
+## 功能
+
+**下载**
+
+- 多协议：HTTP / HTTPS、BitTorrent、磁力链接、云盘分享链接
+- 多任务并发、分片下载、断点续传、失败自动重试
+- 任务级限速开关（默认不限速）、做种管理、tracker 批量导入
+- 下载完成可「边下边播」，安卓端直接拉起播放器看未下完的视频
+
+**找资源**
+
+- 一键搜索：磁力聚合检索（BitSearch / Knaben 多源聚合）
+- 「磁力下载 / 在线即看 / 资源库」三个页签，同一份结果三种用法
+- 站外直达：内置常用磁力站入口，点一下用系统浏览器打开，本站不代理别人的页面
+- 资源库：入库资源带健康度（做种数、是否可播），失效自动标记
+
+**桌面体验**
+
+- 悬浮小窗：右上角常驻，显示实时速度与进度
+- 浏览器接管：点磁力/直链自动交给在下，不用复制粘贴
+- 自动更新：增量校验 + 静默替换，更新完不再重复提示
+
+**内容站点**
+
+- 官网：产品页、下载页、帮助中心、更新日志、博客长尾文章
+- 后台：文章管理、App 数据大屏（在线/地域/机型/版本/事件）、素材库（RSS 采集 + 相关性过滤）、定向推送、留言、友链
+
+## 界面
+
+| Windows 桌面端 | Android 客户端 |
+|---|---|
+| <img src="https://www.zaixia.org/assets/screenshot/desktop.png" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png" width="220"> |
+
+后台数据大屏（设备、地域、事件、版本分布一屏看完）：
+
+<img src="https://www.zaixia.org/assets/screenshot/admin-dashboard.png" width="860">
+
+## 快速开始
+
+不想编译，直接用现成安装包：
+
+- **Windows 10 / 11（x64）**： [Zaixia-1.1.3-win64.zip](https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip)
+- **Windows 7 SP1（x64）**： [Zaixia-1.0.5-win7-x64.zip](https://www.zaixia.org/download/Zaixia-1.0.5-win7-x64.zip)
+- **Android 7.0+（arm64）**： [Zaixia-1.3.6-arm64.apk](https://www.zaixia.org/download/Zaixia-1.3.6-arm64.apk)
+- **Chrome / Edge 88+ 扩展**： [Zaixia-BrowserExt-1.0.0.crx](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx)
+
+版本清单接口（客户端自动更新用）：`https://www.zaixia.org/api/version.json`
+
+## 从源码构建
+
+### Windows 桌面壳
+
+需要 .NET 8 SDK、WebView2 Runtime（Win10/11 自带）。
+
+```powershell
+cd desktop
+dotnet build -c Release
+# 产物：bin\Release\net8.0-windows\Zaixia.exe
+```
+
+壳只负责窗口与更新，下载内核需要放在同目录的 `zaixia-core.exe`（见下方「内核」）。
+
+### Android 客户端
+
+需要 JDK 17、Android SDK 35、Gradle 8.7。
+
+```bash
+cd android
+./gradlew assembleRelease
+# 产物：app/build/outputs/apk/release/app-release.apk
+```
+
+发布签名走环境变量，密钥文件不进仓库：
+
+```bash
+export ZX_KEYSTORE=/path/to/keystore.jks
+export ZX_STORE_PASS=****** ZX_KEY_ALIAS=****** ZX_KEY_PASS=******
+```
+
+调试编译不需要签名配置；跑 x86_64 模拟器时加 `-Pabis=x86_64` 单独出一份测试包（正式包只发 arm64，内核 56MB，多一个 ABI 就翻倍）。
+
+### 内核
+
+`android/core/` 与桌面端同目录的 `zaixia-core.exe` / `zaixia-core` 都是同一个 Go 内核的产物，源码基于 [Gopeed](https://github.com/GopeedLab/gopeed)。自行编译：
+
+```bash
+git clone https://github.com/GopeedLab/gopeed.git
+cd gopeed
+go build -tags ... -o zaixia-core
+```
+
+内核通过本地 HTTP + WebSocket 提供任务接口，壳与客户端都只连 `127.0.0.1`，不监听公网。
+
+### 站点与后台
+
+纯静态页 + PHP 8，无框架、无 Composer 依赖，扔到任意支持 PHP 的虚拟主机即可：
+
+```
+site/                  # 站点根目录
+├── index.html         # 首页（静态，友链由后台写入标记区）
+├── help/ download/ changelog/ blog/   # 内容页
+├── admin/             # 后台入口（部署后请改成你自己的随机目录名）
+└── api/               # version.json、埋点上报、搜索聚合
+```
+
+- 后台首次访问按提示设置管理员账号，数据落在 SQLite（`/tmp/zaixia-data`，可改）。
+- 采集与体检走 URL 触发的计划任务：`admin/cron.php?k=<后台生成的密钥>`，因为多数虚拟主机禁用了 `exec`。
+- **部署前务必**把 `site/admin/` 改成随机目录名（例如 `zx-a1b2c3`），这是第一层防护，密码是第二层。
+
+## 目录结构
+
+```
+zaixia/
+├── desktop/               # Windows 桌面壳（C# / WPF + WebView2）
+│   ├── Program.cs         # 入口、单实例、命令行参数
+│   ├── ShellForm.cs       # 主窗口、导航拦截、截图与调试参数
+│   ├── FloatForm.cs       # 悬浮小窗
+│   ├── LibWebForm.cs      # 资源库窗口
+│   ├── Updater.cs         # 自动更新
+│   └── Backend.cs         # 内核进程拉起与健康检查
+├── android/               # Android 客户端（Java）
+│   ├── app/src/main/java/com/holin/zaixia/
+│   │   ├── core/          # 内核进程管理、任务、搜索聚合
+│   │   ├── ui/            # 原生界面（下载、搜索、即播、我的）
+│   │   ├── player/        # ExoPlayer 边下边播
+│   │   └── util/          # 埋点、存储、网络
+│   └── core/              # 内核二进制落位目录（构建时放入）
+├── extension/             # 浏览器扩展（MV3）
+├── site/                  # 官网 + 后台
+│   ├── admin/             # 后台（PHP，单文件路由 + inc/ 面板）
+│   ├── api/               # 公开接口
+│   └── assets/            # 样式、图标、地图数据
+├── docs/                  # 架构、构建、部署文档
+└── assets/screenshot/     # 截图
+```
+
+## 设计取舍
+
+几个刻意的决定，写在前面省得被问：
+
+1. **不做速度上限**。会员限速是行业惯例，但这个项目不靠它挣钱，所以不设。
+2. **不碰隐私数据**。只采集设备型号、系统版本、匿名设备号、粗粒度地域（IP 库本地解析，不外发第三方），不采集通讯录、相册、位置、剪贴板。埋点可在客户端关闭。
+3. **搜索结果不做导流**。「地址发布页」「收藏不迷路」这类条目在服务端就被过滤掉，不占结果位。
+4. **后台用单文件路由 + 面板分离**。虚拟主机上没有 Composer、没有 `exec`，能跑起来的方案就是最简方案。
+5. **安装包不进 Git**。二进制走 Releases 与官网直链，仓库只留源码。
+
+## 参与
+
+- 提 Issue 请写清楚：平台、版本号（设置页可复制）、复现步骤、期望结果。
+- 提 PR 请一个 PR 只做一件事，涉及界面的附截图。
+- 安全问题请勿公开提 Issue，发邮件到 `security@zaixia.org`。
+
+## 协议与致谢
+
+- 本项目遵循 **GNU General Public License v3.0**。下游分发（含修改后再发布）必须同样开源，这是内核继承来的约束，不是可选项。
+- 内核基于 [Gopeed](https://github.com/GopeedLab/gopeed)（GPL-3.0）改造，感谢原作者。
+- 地图数据来自 [ECharts](https://echarts.apache.org/) 官方 GeoJSON，地理库为纯真 IP 库（离线解析）。
+- 图标与界面视觉：Holin。
+
+## 免责声明
+
+本项目仅提供下载传输能力，不存储、不索引、不分发任何受版权保护的内容。资源检索结果来自第三方公开索引，使用者应自行确保下载行为符合所在地法律法规与版权要求。因使用本软件产生的任何后果由使用者自行承担。
+
+<div align="center">
+
+**在下 · Zaixia** — 由 [Holin](https://github.com/zaixiaorg) 维护
+
+</div>

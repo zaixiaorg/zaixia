@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  明文放行说明（作者：Holin）
+  1) 本机内核 127.0.0.1 是确定的，必须放行；
+  2) 在线影视走采集站，播放地址和海报分散在几十个第三方域名上，其中相当一部分还是 http。
+     服务端随时换域，逐个域名白名单维护不住，所以 base-config 整体放行明文。
+  3) 不放行的实际后果：m3u8 清单拿不到、海报全白，用户体感就是"点了没反应"。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

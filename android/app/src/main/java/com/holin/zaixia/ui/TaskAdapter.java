@@ -1,0 +1,167 @@
+package com.holin.zaixia.ui;
+
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.holin.zaixia.R;
+import com.holin.zaixia.core.TaskItem;
+import com.holin.zaixia.util.Fmt;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 任务卡。一块卡上要同时说清三件事：叫什么、到哪了、现在能不能看。
+ * 作者：Holin
+ */
+public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.VH> {
+
+    public interface Listener {
+        void onPlay(TaskItem t, TaskItem.VFile f);
+
+        void onToggle(TaskItem t);
+
+        void onDelete(TaskItem t);
+    }
+
+    private final List<TaskItem> data = new ArrayList<>();
+    private final Listener listener;
+
+    public TaskAdapter(Listener l) {
+        this.listener = l;
+    }
+
+    public void submit(List<TaskItem> list) {
+        data.clear();
+        if (list != null) data.addAll(list);
+        notifyDataSetChanged();
+    }
+
+    @NonNull
+    @Override
+    public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View v = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_task, parent, false);
+        return new VH(v);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull VH h, int pos) {
+        TaskItem t = data.get(pos);
+        Context c = h.itemView.getContext();
+
+        h.name.setText(t.name);
+        h.state.setText(stateText(t));
+
+        int color = stateColor(c, t);
+        h.state.setTextColor(color);
+        h.state.setBackgroundTintList(ColorStateList.valueOf(withAlpha(color, 0.10f)));
+
+        h.bar.setProgress(t.permille());
+        h.bar.setProgressTintList(ColorStateList.valueOf(color));
+        h.bar.setVisibility(t.isDone() ? View.GONE : View.VISIBLE);
+
+        h.sub.setText(subText(t));
+
+        // 播放：有视频轨才给，完成态也能播
+        TaskItem.VFile v = t.mainVideo();
+        if (v != null) {
+            h.play.setVisibility(View.VISIBLE);
+            h.play.setText(t.isDone() ? "播放" : "边下边播");
+            h.play.setOnClickListener(x -> listener.onPlay(t, v));
+        } else {
+            h.play.setVisibility(View.GONE);
+        }
+
+        if (t.isDone()) {
+            h.toggle.setVisibility(View.GONE);
+        } else {
+            h.toggle.setVisibility(View.VISIBLE);
+            h.toggle.setText(t.isPaused() || t.isError() ? "继续" : "暂停");
+            h.toggle.setOnClickListener(x -> listener.onToggle(t));
+        }
+
+        h.delete.setOnClickListener(x -> listener.onDelete(t));
+    }
+
+    @Override
+    public int getItemCount() {
+        return data.size();
+    }
+
+    private static String stateText(TaskItem t) {
+        switch (t.status) {
+            case "running":
+                return "下载中";
+            case "wait":
+                return "等待中";
+            case "ready":
+                return "解析中";
+            case "pause":
+                return "已暂停";
+            case "error":
+                return "出错";
+            case "done":
+                return "已完成";
+            default:
+                return t.status;
+        }
+    }
+
+    private static int stateColor(Context c, TaskItem t) {
+        if (t.isDone()) return ContextCompat.getColor(c, R.color.ok);
+        if (t.isError()) return ContextCompat.getColor(c, R.color.warn);
+        if (t.isPaused()) return ContextCompat.getColor(c, R.color.ink2);
+        return ContextCompat.getColor(c, R.color.blue);
+    }
+
+    private static String subText(TaskItem t) {
+        String total = t.size > 0 ? Fmt.size(t.size) : "大小待定";
+        if (t.isError()) {
+            return t.errorText.isEmpty() ? "下载出错，点继续重试" : t.errorText;
+        }
+        if (t.isDone()) {
+            return "已完成 · " + total;
+        }
+        if (t.isPaused()) {
+            return "已暂停 · " + Fmt.size(t.downloaded) + " / " + total;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(Fmt.size(t.downloaded)).append(" / ").append(total);
+        String sp = Fmt.speed(t.speed);
+        if (!sp.isEmpty()) sb.append(" · ").append(sp);
+        String eta = Fmt.eta(t.size, t.downloaded, t.speed);
+        if (!eta.isEmpty()) sb.append(" · 剩 ").append(eta);
+        return sb.toString();
+    }
+
+    private static int withAlpha(int color, float alpha) {
+        return Color.argb((int) (alpha * 255), Color.red(color), Color.green(color), Color.blue(color));
+    }
+
+    static class VH extends RecyclerView.ViewHolder {
+        final TextView name, state, sub, play, toggle, delete;
+        final ProgressBar bar;
+
+        VH(@NonNull View v) {
+            super(v);
+            name = v.findViewById(R.id.tvName);
+            state = v.findViewById(R.id.tvState);
+            sub = v.findViewById(R.id.tvSub);
+            play = v.findViewById(R.id.btnPlay);
+            toggle = v.findViewById(R.id.btnToggle);
+            delete = v.findViewById(R.id.btnDelete);
+            bar = v.findViewById(R.id.bar);
+        }
+    }
+}

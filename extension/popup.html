@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon32.png" alt="">
+    <div class="titles">
+      <b>在下</b>
+      <span id="state">检测中…</span>
+    </div>
+    <div id="dot" class="dot"></div>
+  </header>
+
+  <section class="stats">
+    <div><span id="speed">—</span><small>当前速度</small></div>
+    <div><span id="running">—</span><small>下载中</small></div>
+    <div><span id="total">—</span><small>任务总数</small></div>
+  </section>
+
+  <section class="push">
+    <input id="url" type="text" placeholder="粘贴链接 / 磁力 / 分享链接">
+    <button id="go">下载</button>
+  </section>
+
+  <section class="found">
+    <div class="cap">
+      <span>本页可下载</span>
+      <button id="clear" class="mini">清空</button>
+    </div>
+    <ul id="list"></ul>
+    <div id="empty" class="empty">这一页还没嗅探到文件。播放视频或点开下载页后会自动出现。</div>
+    <button id="all" class="wide">全部交给在下</button>
+  </section>
+
+  <section class="switches">
+    <label><input id="takeover" type="checkbox"><span>接管浏览器下载</span><i>符合条件的文件由「在下」接手</i></label>
+    <label><input id="sniff" type="checkbox"><span>网页资源嗅探</span><i>发现可下载文件时在图标上计数</i></label>
+  </section>
+
+  <footer>
+    <span>在下 v1.0.0 · www.zaixia.org</span>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+# 在下 Zaixia · https://www.zaixia.org
+# 页面全部开放；只有安装包本体不参与索引（避免二进制文件占用抓取配额）
+
+User-agent: *
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+# ---- 生成式引擎 / AI 助手（允许抓取正文，用于回答下载器相关问题）----
+User-agent: GPTBot
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: Bytespider
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: CCBot
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+Sitemap: https://www.zaixia.org/sitemap.xml
+Sitemap: https://www.zaixia.org/llms.txt

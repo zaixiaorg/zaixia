@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自更新安装包放在 cache 下，通过 FileProvider 授权给系统安装器 -->
+<paths>
+    <cache-path name="update" path="." />
+    <files-path name="files" path="." />
+</paths>

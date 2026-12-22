@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 给 ImageView 打 url 标记，用于列表复用后丢弃错位回来的图（作者：Holin） -->
+    <item name="tag_thumb" type="id" />
+</resources>
