@@ -831,3 +831,93 @@ footer {
   font-size: 14px;
   letter-spacing: 0;
 }
+
+/* ---- 校验值页布局重排（2026-12-24）-------------------------------------
+   症状：标题居中，下面 vhash/vcode/vnote 限宽 800 却靠左，1120 的容器里
+   右侧空出近 320px，整页重心向左偏；每行「文件名 + 平台 + MD5」也没有
+   统一列，MD5 起始位置随文件名长短漂移，看着零散。
+   做法：内容统一居中到 860 栏，每行改成「左信息 / 右 MD5」两列，MD5 右
+   对齐成一条竖线，行间加细分割线；移动端改单列堆叠。 */
+.section.verify { padding: 56px 0 64px; }
+.verify .sec-head { max-width: 760px; margin-bottom: 38px; }
+.verify .vhash,
+.verify .vcode,
+.verify .vnote,
+.verify .vsub,
+.verify .vback {
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.verify .vhash { padding: 6px 18px 8px; }
+.verify .vhash .dl-hash-cap { padding-bottom: 10px; }
+.verify .vhash div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 22px;
+  padding: 9px 0;
+  border-top: 1px solid #ECF2FB;
+}
+.verify .vhash .dl-hash-cap + div { border-top: 0; }
+.verify .vhash b { min-width: 0; font-size: 12.5px; word-break: break-all; }
+.verify .vhash b i { margin-left: 10px; font-size: 11.5px; }
+.verify .vhash code { justify-self: end; }
+.verify .vsub { margin: 40px auto 14px; }
+.verify .vback { margin-top: 34px; }
+
+@media (max-width: 720px) {
+  .verify .vhash div {
+    grid-template-columns: 1fr;
+    row-gap: 3px;
+    padding: 8px 0;
+  }
+  .verify .vhash code { justify-self: start; }
+  .verify .vhash b i { display: block; margin: 3px 0 0; }
+  .verify .vsub { margin-top: 32px; }
+}
+
+/* ---- 顶栏导航在窄屏可横向滑动（2026-12-24）-----------------------------
+   原来 9 个导航项在 390/360 宽度下直接溢出，被 header 的层级裁掉，
+   「帮助」「留言」根本点不到。窄屏改成一条可滑的导航带，右侧下载按钮
+   固定不被挤压。 */
+@media (max-width: 1080px) {
+  .nav { gap: 12px; }
+  .nav nav {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    gap: 18px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav nav::-webkit-scrollbar { display: none; }
+  .nav nav a { white-space: nowrap; flex: none; }
+  .nav > .btn { flex: none; }
+}
+
+/* 手机宽度下不再让导航去"滑"，直接掉到第二行铺满换行：9 项一次全看见，
+   不必指望用户发现第一行还能横滑。 */
+@media (max-width: 720px) {
+  .nav {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    padding: 9px 0 3px;
+  }
+  .nav nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    padding: 2px 0 4px;
+    gap: 4px 12px;
+    overflow: visible;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .nav nav a { padding: 4px 0; font-size: 13px; letter-spacing: -.01em; }
+  .brand { margin-right: auto; }
+}
+

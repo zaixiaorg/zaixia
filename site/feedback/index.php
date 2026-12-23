@@ -91,7 +91,7 @@ if ($list === '') {
 <link rel="canonical" href="https://www.zaixia.org/feedback/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/style.css?v=1217e">
+<link rel="stylesheet" href="/style.css?v=20261224a">
 <meta property="og:site_name" content="在下 Zaixia">
 <meta property="og:title" content="留言板｜在下 Zaixia">
 <meta property="og:description" content="问题反馈、功能建议、使用疑问，直接写，作者会看。">
