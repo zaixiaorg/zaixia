@@ -17,7 +17,9 @@ H = {'Authorization': 'Bearer ' + PAT, 'Accept': 'application/vnd.github+json',
      'X-GitHub-Api-Version': '2022-11-28'}
 
 REL = [
-    ('v1.0.7', 'v1.0.7 · Win7 1.0.7', '''## 下载
+    ('v1.0.7', 'v1.0.7 · Win7 1.0.7', '''> 这是 **Windows 7 兼容分支** 的版本。桌面版最新是 [v1.1.6](https://github.com/zaixiaorg/zaixia/releases/tag/v1.1.6)，安卓最新 [v1.3.11](https://github.com/zaixiaorg/zaixia/releases/tag/v1.3.11)，Linux 最新 [v1.1.5](https://github.com/zaixiaorg/zaixia/releases/tag/v1.1.5-linux)。每个端一个独立 tag，GitHub 标的「Latest」只代表最近发布的那一端。
+
+## 下载
 
 | 端 | 文件 | 大小 | MD5 |
 |---|---|---|---|

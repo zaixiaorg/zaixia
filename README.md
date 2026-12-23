@@ -117,7 +117,7 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 不想编译，直接用现成安装包。两条下载通道任选，文件完全一致：
 
-- **[GitHub Releases](https://github.com/zaixiaorg/zaixia/releases/latest)**：海外与直链友好的首选
+- **[GitHub Releases](https://github.com/zaixiaorg/zaixia/releases)**：海外与直链友好的首选。每个端一个独立 tag，GitHub 页面上标的「Latest」只代表最近发布的那一端，按下面表格里的文件名进对应 Release
 - **[官网下载页](https://www.zaixia.org/download/)**：国内访问更快
 
 | 端 | 文件 | GitHub 下载 | 官网下载 |
