@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/GopeedLab/gopeed/pkg/base"
@@ -30,8 +31,12 @@ import (
 // 可达性——只要落地成功过一次，之后每次启动都能用最新那份。
 
 // 订阅源按顺序尝试，第一个成功落地的就用它。
-// 两个源都是 eMule 社区常见公开源，实测国内直连可达（1~2 秒）。
+//
+// 第一位是自家中转：国内网络对 emule-security / peerates 的可达性差异太大，
+// 移动、校园网、公司网经常直接连不上，而这件事不该由用户所在网络决定。
+// 中转由本站取一次、缓存 12 小时，客户端只认本站；下面两条原站留作兜底。
 var ed2kMetSources = []string{
+	"https://www.zaixia.org/api/relay.php?f=server_met",
 	"https://upd.emule-security.org/server.met",
 	"https://edk.peerates.net/server.met",
 }
@@ -42,6 +47,7 @@ var ed2kMetSources = []string{
 // 基本拿不到 peer。gopeed 上游默认把 nodesDat 指到外网，国内时通时不通，一旦拉
 // 不到整个 Kad 就是空的。和 server.met 一样落地到本地，再让内核读本地文件。
 var ed2kNodesSources = []string{
+	"https://www.zaixia.org/api/relay.php?f=nodes_dat",
 	"https://upd.emule-security.org/nodes.dat",
 	"https://edk.peerates.net/nodes.dat",
 }
@@ -357,9 +363,21 @@ func (a *app) ensureED2KNodes() {
 	a.refreshED2KNodes()
 }
 
+// ed2kRefreshing 标记是否已有一次手动刷新在跑，避免连点叠出多次拉取。
+var ed2kRefreshing atomic.Bool
+
 // handleED2KServers：GET 查状态，POST 立即刷新。
+//
+// POST 不再同步等网络：拉 server.met 加 nodes.dat 最坏要 2×12s，同步返回会让
+// 界面转圈十几秒，看起来像卡死。已经有本地副本时先回旧状态（带 refreshing），
+// 刷新在后台跑；只有全新安装、手上什么都没有时才同步等这一次。
 func (a *app) handleED2KServers(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
+		if st := a.readED2KState(); st.Count > 0 && st.UpdatedAt > 0 {
+			a.startED2KRefreshAsync()
+			writeJSON(w, 200, map[string]any{"code": 0, "data": a.ed2kPayload(st), "refreshing": true})
+			return
+		}
 		st := a.refreshED2KServers()
 		a.refreshED2KNodes()
 		a.syncED2KConfig()
@@ -368,7 +386,20 @@ func (a *app) handleED2KServers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st := a.readED2KState()
-	writeJSON(w, 200, map[string]any{"code": 0, "data": a.ed2kPayload(st)})
+	writeJSON(w, 200, map[string]any{"code": 0, "data": a.ed2kPayload(st), "refreshing": ed2kRefreshing.Load()})
+}
+
+// startED2KRefreshAsync 起一次后台刷新；已有刷新在跑时直接返回。
+func (a *app) startED2KRefreshAsync() {
+	if !ed2kRefreshing.CompareAndSwap(false, true) {
+		return
+	}
+	go func() {
+		defer ed2kRefreshing.Store(false)
+		a.refreshED2KServers()
+		a.refreshED2KNodes()
+		a.syncED2KConfig()
+	}()
 }
 
 // ed2kPayload 在服务器状态上补 Kad 与端口信息，前端一屏能看全。

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "https://www.zaixia.org",
-  "generated": "2026-12-23T21:30:00+08:00",
+  "generated": "2026-12-23T14:20:00+08:00",
   "author": "Holin",
   "note": "各端最新版本清单。客户端按 code 单调比对，不要按字符串比较版本号。",
   "platforms": {
@@ -11,9 +11,9 @@
       "code": 10103,
       "file": "Zaixia-1.1.3-win64.zip",
       "url": "https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip",
-      "size": 30958289,
-      "md5": "c6431dbbc33375d2d30c39644279ecba",
-      "sha256": "7f64354a7d1f9330760c94c4f13679cfa965e1bbfb924523e1fca0f8e1857024",
+      "size": 30959277,
+      "md5": "350fb7adb570aaed197062c97838bbab",
+      "sha256": "7d22805626dc8a352f15ae41b68628d869be8182253fe71a4b42546b46cf0e0b",
       "abi": "x64",
       "min_os": "Windows 10 / 11",
       "force": false,
@@ -21,7 +21,8 @@
         "修掉装完新版还在提示「发现新版本」：构建号改成跟着版本号自动算，不再出现版本改了号没改的情况",
         "找资源弹层新增「今日热门」：每天从当季热映/热剧和热搜里筛作品名，点一下直接搜",
         "热词只收能搜到资源的内容，社会新闻标题不再混进推荐位",
-        "内核同步更新：ED2K 补上 Kad 节点订阅（nodes.dat），UPnP 端口映射按路由器逐套参数退让，部分设备不再报 402"
+        "内核同步更新：ED2K 补上 Kad 节点订阅（nodes.dat），UPnP 端口映射按路由器逐套参数退让，部分设备不再报 402",
+        "订阅走自家中转：ED2K 服务器表、Kad 节点表、BT Tracker 列表统一由 zaixia.org 取一次并缓存 12 小时，不再取决于 emule-security / jsDelivr / GitHub 在你所在网络能不能打开"
       ]
     },
     "windows7": {
@@ -47,8 +48,8 @@
       "code": 20,
       "file": "Zaixia-1.3.7-arm64.apk",
       "url": "https://www.zaixia.org/download/Zaixia-1.3.7-arm64.apk",
-      "size": 32988570,
-      "md5": "613b82930db7f40f0f68ad9519ed80cd",
+      "size": 32987746,
+      "md5": "90d6e354bfd72aa61f0d2fde8311a17e",
       "abi": "arm64-v8a",
       "min_os": "Android 7.0",
       "min_sdk": 24,
@@ -59,9 +60,10 @@
         "修掉 .torrent 链接被当普通文件下回来的老问题，现在自动转成 BT 任务下种子里的内容",
         "内核同步更新：ED2K 补 Kad 节点订阅，UPnP 映射更兼容；包体因此增加约 1 MB",
         "修掉手机上「除了 IP 直连什么都下不动」的老毛病：内核改用带 C 运行时的构建，域名解析恢复正常——此前安卓上没有 DNS 配置文件，内核查不到任何域名，任务只会一直转圈",
-        "我的页新增「电驴网络体检」：服务器数、节点表、Kad 在线节点、监听端口，点一下全摊开"
+        "我的页新增「电驴网络体检」：服务器数、节点表、Kad 在线节点、监听端口，点一下全摊开",
+        "订阅走自家中转：ED2K 服务器表、Kad 节点表、BT Tracker 列表统一由 zaixia.org 取一次并缓存 12 小时，不再取决于 emule-security / jsDelivr / GitHub 在你所在网络能不能打开"
       ],
-      "sha256": "15d96a2944a657a70dfbfe5a9ee0762754c28031bfed6923076579d75f0a4dff"
+      "sha256": "053b826488b194de80901b0e10b68af8892379bc87e1b58408556d64a116adf7"
     },
     "extension": {
       "name": "在下 浏览器扩展",
@@ -82,9 +84,9 @@
       "code": 10103,
       "file": "zaixia-linux-amd64.tar.gz",
       "url": "https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz",
-      "size": 25417201,
-      "md5": "23db0560dcdf6055fd8df512149636e3",
-      "sha256": "af56cf1b7414ffc3e84cdff84e40cce4cf4fe94b6005e03b5f3cfc25dd1289bb",
+      "size": 25417486,
+      "md5": "a4505c0ccb042fc86f201aae0baf65a4",
+      "sha256": "d869816b1349bc12dbe0f4a7ece652d8a4ac4aa3864d4f2700595d579e25d1d9",
       "abi": "x86_64",
       "min_os": "Linux 3.10+",
       "force": false,
@@ -92,7 +94,8 @@
         "首个 Linux 内核版：静态编译，解压执行 start.sh，浏览器打开 http://127.0.0.1:18930",
         "与 Windows 端同源界面、同一套协议栈；托盘、悬浮胶囊、开机自启等系统集成仅 Windows 提供",
         "内核内置 10 条公共 Tracker：磁力只有 infohash 时也会自动补上，弱网环境不再卡在 0 B",
-        "内核同步更新：ED2K 补 Kad 节点、UPnP 四套参数，与 Windows 端同一份内核"
+        "内核同步更新：ED2K 补 Kad 节点、UPnP 四套参数，与 Windows 端同一份内核",
+        "订阅走自家中转：ED2K 服务器表、Kad 节点表、BT Tracker 列表统一由 zaixia.org 取一次并缓存 12 小时，不再取决于 emule-security / jsDelivr / GitHub 在你所在网络能不能打开"
       ]
     }
   }

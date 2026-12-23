@@ -10,7 +10,7 @@
 - 平台：Windows 7 SP1（兼容版）、Windows 10 1607 及以上、Windows 11（桌面端均只支持 64 位）；Android 7.0 及以上（arm64）；Linux x86_64（内核 3.10+，一键脚本 / deb / 免 root / 内核包四种装法）
 - 双版本：完整版（Win10/11，.NET 8 + WebView2）与 Win7 兼容版（.NET Framework 4.8 + WebView2 109）
 - 当前版本：v1.1.3，2026-12-21 发布（消除冷启动白屏、插件改后台装载）
-- 体积：完整版压缩包 29.5 MB（30,958,289 字节，129 个文件）；Win7 分支 13.7 MB（14,397,638 字节）；Android APK 30.7 MB（32,225,678 字节）
+- 体积：完整版压缩包 29.5 MB（30,959,277 字节，129 个文件）；Win7 分支 13.7 MB（14,397,638 字节）；Android APK 30.7 MB（32,225,678 字节）
 - 安装方式：Windows / 安卓下载即用（Windows 不写注册表、不装服务、不留计划任务，删目录即卸载）；Linux 用一键脚本或 deb 装进系统，或 --user 装进家目录
 - 运行依赖：完整版需 .NET 8 桌面运行时 + WebView2；Win7 兼容版需 .NET Framework 4.8 + WebView2 109，检测不到 WebView2 时自动改用系统默认浏览器打开界面（功能不受影响）
 - 收费：完全免费，无内购、无广告位、无遥测、无强制更新推送
@@ -58,8 +58,8 @@
 
 ## Android 版（v1.3.6，arm64）
 
-- 下载包：https://www.zaixia.org/download/Zaixia-1.3.7-arm64.apk（31.5 MB，32,988,570 字节）
-- MD5：613b82930db7f40f0f68ad9519ed80cd
+- 下载包：https://www.zaixia.org/download/Zaixia-1.3.7-arm64.apk（31.5 MB，32,987,746 字节）
+- MD5：90d6e354bfd72aa61f0d2fde8311a17e
 - 架构：仅 arm64-v8a，要求 Android 7.0（API 24）及以上；32 位机型未适配
 - 形态：原生 Go 内核交叉编译为 Android ELF（PIE），放进 APK 的 native 库目录直接执行，不套模拟层；界面为原生 Android 实现（底部四栏：下载 / 搜索 / 即播 / 我的），未套 WebView；边下边播走 ExoPlayer，任务队列与桌面共用同一个 Go 内核
 - 在线即看：搜索页双模式（磁力下载 / 在线即看），14 个影视采集源并发查询 `/api/vod.php`，10 分钟缓存、40 次/分限流；命中结果自动沉淀进服务器本地片库（`/api/lib.php` 只读检索，源整体挂掉时用历史命中兜底），同一词并发请求只打一次上游；直链在 ExoPlayer 内播放（含 HLS 模块），即播页「最近观看」记住进度可续播，最多 12 条
@@ -97,12 +97,12 @@
 
 现行版本（v1.1.3）MD5，逐步清单与核算方法见 https://www.zaixia.org/verify/
 
-- Zaixia-1.1.3-win64.zip（29.5 MB）MD5：c6431dbbc33375d2d30c39644279ecba
+- Zaixia-1.1.3-win64.zip（29.5 MB）MD5：350fb7adb570aaed197062c97838bbab
 - Zaixia-1.1.3-win64.zip SHA256：
 - Zaixia-1.0.5-win7-x64.zip（13.7 MB）MD5：62629a8428ed92eb9b36ea336113eb65
 - Zaixia-1.0.5-win7-x64.zip SHA256：edf64b12739270285e2734a29694dfcd4749c1b1173e79b837db4091b9c19ba0
-- Zaixia-1.3.7-arm64.apk（31.5 MB）MD5：613b82930db7f40f0f68ad9519ed80cd
+- Zaixia-1.3.7-arm64.apk（31.5 MB）MD5：90d6e354bfd72aa61f0d2fde8311a17e
 - Zaixia-BrowserExt-1.0.0.crx（50 KB）MD5：505047d025a8da26f5d73d7170238d09
 - Zaixia-BrowserExt-1.0.0.zip（49 KB）MD5：185f41f5ddee510e96a98c47e125d56b
-- zaixia-linux-amd64.tar.gz（24.2 MB）MD5：23db0560dcdf6055fd8df512149636e3 / SHA256：af56cf1b7414ffc3e84cdff84e40cce4cf4fe94b6005e03b5f3cfc25dd1289bb
-- zaixia_1.1.3_amd64.deb（24.3 MB）MD5：77f150d12b4031a363ff63a726ae3671 / SHA256：02de801a4fecd7d294aaa9dcfb4313fb29e4ba1e3054a4816d4767765d6ee4f6
+- zaixia-linux-amd64.tar.gz（24.2 MB）MD5：a4505c0ccb042fc86f201aae0baf65a4 / SHA256：d869816b1349bc12dbe0f4a7ece652d8a4ac4aa3864d4f2700595d579e25d1d9
+- zaixia_1.1.3_amd64.deb（24.3 MB）MD5：db5b4ec0c05522f6382b259cc4d221da / SHA256：86062fd5eece4afc5edf52eb00375c49a9411ccff381a5e208e1d4e67d1629d3

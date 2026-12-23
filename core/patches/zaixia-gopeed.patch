@@ -1,0 +1,729 @@
+diff --git a/internal/fetcher/fetcher.go b/internal/fetcher/fetcher.go
+index d1e3a8b..87c1e56 100644
+--- a/internal/fetcher/fetcher.go
++++ b/internal/fetcher/fetcher.go
+@@ -2,6 +2,7 @@ package fetcher
+ 
+ import (
+ 	"context"
++	"io"
+ 	"path"
+ 	"strings"
+ 
+@@ -64,6 +65,26 @@ type PathValidator interface {
+ 	ValidatePath(downloadDir string) error
+ }
+ 
++// Streamer is an optional interface for fetchers whose data can be consumed
++// while the download is still running. A read blocks until the requested range
++// is actually available, so media playback can start on the first pieces
++// instead of waiting for the whole file.
++type Streamer interface {
++	// OpenStream opens path (relative to the task root) for random access.
++	// readahead is a hint on how many bytes ahead of the read position should
++	// be fetched with priority; zero means the protocol default.
++	// It returns the stream and the full size of the file.
++	OpenStream(path string, readahead int64) (StreamReader, int64, error)
++}
++
++// StreamReader is a seekable view over a single file of a running task.
++type StreamReader interface {
++	io.ReadSeekCloser
++	// Completed reports how many bytes of this file are already on disk,
++	// counted from the start of the file. It drives the playback buffer bar.
++	Completed() int64
++}
++
+ // FetcherMeta defines the meta information of a fetcher.
+ type FetcherMeta struct {
+ 	Req  *base.Request  `json:"req"`
+diff --git a/internal/fetcher/jobs.go b/internal/fetcher/jobs.go
+index aaea88f..001ea8c 100644
+--- a/internal/fetcher/jobs.go
++++ b/internal/fetcher/jobs.go
+@@ -17,6 +17,11 @@ const (
+ var ErrJobSkipped = errors.New("protocol job skipped")
+ var ErrConfigChanged = errors.New("protocol configuration changed during execution")
+ 
++// ErrJobPartial 表示任务跑完了、主要目标也达成了，只是有次要来源失败。
++// 典型场景：tracker 订阅有 9 条，7 条拿到列表，1 条镜像在用户网络下不解析。
++// 这种情况对上层应该算成功——界面报「更新失败」纯属误导。
++var ErrJobPartial = errors.New("protocol job partially failed")
++
+ // ConfigState embeds the common backend-owned state section in a protocol config.
+ // Public config PUTs always retain this section from the latest stored config.
+ type ConfigState[T any] struct {
+diff --git a/internal/protocol/bt/fetcher.go b/internal/protocol/bt/fetcher.go
+index 0553f90..34df3d4 100644
+--- a/internal/protocol/bt/fetcher.go
++++ b/internal/protocol/bt/fetcher.go
+@@ -19,6 +19,7 @@ import (
+ 
+ 	"github.com/GopeedLab/gopeed/internal/controller"
+ 	"github.com/GopeedLab/gopeed/internal/fetcher"
++	"github.com/GopeedLab/gopeed/internal/ratelimit"
+ 	"github.com/GopeedLab/gopeed/pkg/base"
+ 	"github.com/GopeedLab/gopeed/pkg/protocol/bt"
+ 	"github.com/GopeedLab/gopeed/pkg/util"
+@@ -80,12 +81,34 @@ func (f *Fetcher) initClient() (err error) {
+ 	cfg.Seed = true
+ 	cfg.Bep20 = fmt.Sprintf("-GP%s-", parseBep20())
+ 	cfg.ExtendedHandshakeClientVersion = fmt.Sprintf("Gopeed %s", base.Version)
+-	cfg.ListenPort = f.config.ListenPort
++	// A random listen port changes on every launch, so any router/UPnP mapping
++	// created last time is useless and inbound peers are lost. Fall back to the
++	// conventional 6881 when the config leaves the port unset.
++	listenPort := f.config.ListenPort
++	if listenPort <= 0 {
++		listenPort = 6881
++	}
++	cfg.ListenPort = listenPort
+ 	cfg.NoDHT = f.config.DisableDHT
+ 	cfg.DisablePEX = f.config.DisablePEX
++	// Defaults（50 已建 / 25 半开）对国内家宽的热种偏保守：peer 池还没打满就
++	// 停手，速度全靠少数几个大源。放宽到 100/50 让慢速 seeder 也能并进来。
++	cfg.EstablishedConnsPerTorrent = 100
++	cfg.HalfOpenConnsPerTorrent = 50
++	cfg.TorrentPeersHighWater = 800
++	// 4s handshake timeout drops peers on lossy cross-border links; 6s keeps more.
++	cfg.HandshakesTimeout = 6 * time.Second
+ 	cfg.HTTPProxy = f.ctl.GetProxy(f.meta.Req.Proxy)
+ 	dnsResolver := &DnsCacheResolver{RefreshTimeout: 5 * time.Minute}
+ 	cfg.TrackerDialContext = dnsResolver.DialContext
++	// The torrent client takes one limiter for the whole client and cannot swap
++	// it later, so the stricter of the task cap and the global cap is used at
++	// client creation time.
++	var taskLimit int64
++	if f.meta != nil && f.meta.Opts != nil {
++		taskLimit = f.meta.Opts.SpeedLimit
++	}
++	cfg.DownloadRateLimiter = ratelimit.Effective(ratelimit.New(taskLimit))
+ 	client, err = torrent.NewClient(cfg)
+ 	if err != nil {
+ 		return
+@@ -360,8 +383,10 @@ func buildBTPeers(t *torrent.Torrent) []*base.PeerStats {
+ 		peers = append(peers, &base.PeerStats{
+ 			Address:       safeBTPeerAddress(connection),
+ 			Client:        btPeerClient(connection),
+-			DownloadSpeed: int64(peerStats.DownloadRate),
+-			UploadSpeed:   int64(peerStats.LastWriteUploadRate),
++			// anacrolix uses -1 for "not measured yet". Passing that through
++			// leaks math.MinInt64 into the API and the UI prints it verbatim.
++			DownloadSpeed: max(0, int64(peerStats.DownloadRate)),
++			UploadSpeed:   max(0, int64(peerStats.LastWriteUploadRate)),
+ 			PieceCount:    peerStats.RemotePieceCount,
+ 			Completion:    btPeerCompletion(peerStats.RemotePieceCount, totalPieces),
+ 			Relevance:     btPeerRelevance(connection.PeerPieces(), missingWantedPieces),
+@@ -1081,7 +1106,7 @@ func (fm *FetcherManager) DefaultConfig() any {
+ 			TrackerSources:              map[string][]string{},
+ 			TrackerSubscriptionStatuses: map[string]trackerSubscriptionStatus{},
+ 		}},
+-		ListenPort: 0,
++		ListenPort: 6881,
+ 		SeedKeep:   false,
+ 		SeedRatio:  1.0,
+ 		SeedTime:   120 * 60,
+diff --git a/internal/protocol/bt/trackers.go b/internal/protocol/bt/trackers.go
+index 1c2ee12..bd2c812 100644
+--- a/internal/protocol/bt/trackers.go
++++ b/internal/protocol/bt/trackers.go
+@@ -16,18 +16,70 @@ import (
+ 	"github.com/GopeedLab/gopeed/internal/fetcher"
+ )
+ 
++// 默认订阅走自家中转 + jsDelivr / ghfast 镜像：raw.githubusercontent.com 在国内
++// 常年不可达，jsDelivr、ghfast 也时通时不通，订阅拉不到就等于 tracker 列表停在
++// 旧版本，找 peer 全靠 DHT，BT 速度被砍掉一大截。
++// 第一位是 https://www.zaixia.org/api/relay.php：本站取一次、缓存 12 小时，
++// 于是「能不能拉到」不再取决于用户处在哪个运营商、哪个省。其余保留做兜底。
+ var defaultTrackerSubscribeURLs = []string{
+-	"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all.txt",
+-	"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all_http.txt",
+-	"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all_https.txt",
+-	"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all_ip.txt",
+-	"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all_udp.txt",
+-	"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_all_ws.txt",
+-	"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt",
+-	"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best_ip.txt",
+-	"https://raw.githubusercontent.com/XIU2/TrackersListCollection/master/all.txt",
++	"https://www.zaixia.org/api/relay.php?f=tr_best_xiu2",
++	"https://www.zaixia.org/api/relay.php?f=tr_all_udp_ngosang",
++	"https://cdn.jsdelivr.net/gh/XIU2/TrackersListCollection@master/best.txt",
++	"https://cdn.jsdelivr.net/gh/XIU2/TrackersListCollection@master/all.txt",
++	"https://cdn.jsdelivr.net/gh/XIU2/TrackersListCollection@master/http.txt",
++	"https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_best.txt",
++	"https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_all_udp.txt",
++	"https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_all_http.txt",
++	"https://ghfast.top/https://raw.githubusercontent.com/XIU2/TrackersListCollection/master/best.txt",
++}
++
++// relaySubscribeURLs 是必须排在最前面的两条自家中转订阅。
++var relaySubscribeURLs = []string{
++	"https://www.zaixia.org/api/relay.php?f=tr_best_xiu2",
++	"https://www.zaixia.org/api/relay.php?f=tr_all_udp_ngosang",
++}
++
++// legacyDefaultSubscribeURLs 是旧版本写进 storage 的默认集合。老用户升级后
++// 配置里存的仍然是这一份，新默认不会生效——于是「加了中转」只对全新安装有效。
++// 这里认这批老地址，命中够多就认为这条配置是我们自己的默认值，允许补中转。
++var legacyDefaultSubscribeURLs = []string{
++	"https://cdn.jsdelivr.net/gh/XIU2/TrackersListCollection@master/best.txt",
++	"https://cdn.jsdelivr.net/gh/XIU2/TrackersListCollection@master/all.txt",
++	"https://cdn.jsdelivr.net/gh/XIU2/TrackersListCollection@master/http.txt",
++	"https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_best.txt",
++	"https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_all_udp.txt",
++	"https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_all_http.txt",
++	"https://ghfast.top/https://raw.githubusercontent.com/XIU2/TrackersListCollection/master/best.txt",
+ 	"https://raw.githubusercontent.com/XIU2/TrackersListCollection/master/best.txt",
+-	"https://raw.githubusercontent.com/XIU2/TrackersListCollection/master/http.txt",
++	"https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt",
++}
++
++// ensureRelaySubscriptions 把自家中转补到订阅列表最前面，幂等。
++// 只在「看得出是旧默认列表」时动手：用户自己配的列表一条不改，显式清空的也
++// 保持清空（空列表直接返回），最多在旧默认列表前面插两条，原有条目全部保留。
++func (c *config) ensureRelaySubscriptions() {
++	if len(c.TrackerSubscribeURLs) == 0 {
++		return
++	}
++	missing := make([]string, 0, len(relaySubscribeURLs))
++	for _, want := range relaySubscribeURLs {
++		if !slices.Contains(c.TrackerSubscribeURLs, want) {
++			missing = append(missing, want)
++		}
++	}
++	if len(missing) == 0 {
++		return
++	}
++	legacyHits := 0
++	for _, source := range c.TrackerSubscribeURLs {
++		if slices.Contains(legacyDefaultSubscribeURLs, source) {
++			legacyHits++
++		}
++	}
++	if legacyHits < 3 {
++		return
++	}
++	c.TrackerSubscribeURLs = append(missing, c.TrackerSubscribeURLs...)
+ }
+ 
+ func validTracker(raw string) bool {
+@@ -76,6 +128,8 @@ func (fm *FetcherManager) NormalizeConfig(raw json.RawMessage) (any, error) {
+ 		return nil, errors.New("too many tracker subscriptions")
+ 	}
+ 	c.TrackerSubscribeURLs = uniqueTrackers(c.TrackerSubscribeURLs)
++	// 存量配置补齐自家中转（幂等，每次启动跑一遍即可落库）。
++	c.ensureRelaySubscriptions()
+ 	for _, source := range c.TrackerSubscribeURLs {
+ 		u, err := url.Parse(source)
+ 		if err != nil || u == nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" || u.User != nil {
+@@ -212,7 +266,16 @@ func (fm *FetcherManager) updateTrackers(ctx context.Context, host fetcher.Proto
+ 		return err
+ 	}
+ 	fm.applyTrackers(current.effectiveTrackers())
+-	return errors.Join(failures...)
++	joined := errors.Join(failures...)
++	if joined == nil {
++		return nil
++	}
++	if len(fetched) > 0 {
++		// 有源成功就不算整体失败：兜底镜像（ghfast / raw.githubusercontent）在
++		// 部分运营商下压根不解析，报「更新失败」会让人以为订阅全废。
++		return fmt.Errorf("%w: %w", fetcher.ErrJobPartial, joined)
++	}
++	return joined
+ }
+ func (fm *FetcherManager) applyTrackers(trackers []string) {
+ 	lock.Lock()
+diff --git a/internal/protocol/bt/trackers_test.go b/internal/protocol/bt/trackers_test.go
+index 1822cc3..d617209 100644
+--- a/internal/protocol/bt/trackers_test.go
++++ b/internal/protocol/bt/trackers_test.go
+@@ -215,3 +215,40 @@ func TestTrackerRefreshTimeoutPersistsCompletedAttemptStatus(t *testing.T) {
+ 		t.Fatalf("timeout status lost: %+v", status)
+ 	}
+ }
++
++// 存量配置迁移：旧默认列表要补上自家中转，用户自配列表与显式清空都不动。
++func TestRelaySubscriptionsMigratedFromLegacyDefaults(t *testing.T) {
++	legacy := []string{
++		"https://cdn.jsdelivr.net/gh/XIU2/TrackersListCollection@master/best.txt",
++		"https://cdn.jsdelivr.net/gh/XIU2/TrackersListCollection@master/all.txt",
++		"https://cdn.jsdelivr.net/gh/XIU2/TrackersListCollection@master/http.txt",
++		"https://ghfast.top/https://raw.githubusercontent.com/XIU2/TrackersListCollection/master/best.txt",
++	}
++	cfg := &config{TrackerSubscribeURLs: append([]string{}, legacy...)}
++	cfg.ensureRelaySubscriptions()
++	if len(cfg.TrackerSubscribeURLs) != len(legacy)+len(relaySubscribeURLs) {
++		t.Fatalf("legacy list not migrated: %v", cfg.TrackerSubscribeURLs)
++	}
++	for i, want := range relaySubscribeURLs {
++		if cfg.TrackerSubscribeURLs[i] != want {
++			t.Fatalf("relay not first at %d: %v", i, cfg.TrackerSubscribeURLs)
++		}
++	}
++	// 幂等：再跑一遍长度不变。
++	cfg.ensureRelaySubscriptions()
++	if len(cfg.TrackerSubscribeURLs) != len(legacy)+len(relaySubscribeURLs) {
++		t.Fatalf("not idempotent: %v", cfg.TrackerSubscribeURLs)
++	}
++	// 用户自配列表不动。
++	custom := &config{TrackerSubscribeURLs: []string{"https://my.example/list"}}
++	custom.ensureRelaySubscriptions()
++	if len(custom.TrackerSubscribeURLs) != 1 || custom.TrackerSubscribeURLs[0] != "https://my.example/list" {
++		t.Fatalf("custom list touched: %v", custom.TrackerSubscribeURLs)
++	}
++	// 显式清空保持空。
++	empty := &config{}
++	empty.ensureRelaySubscriptions()
++	if len(empty.TrackerSubscribeURLs) != 0 {
++		t.Fatalf("explicit empty refilled: %v", empty.TrackerSubscribeURLs)
++	}
++}
+diff --git a/internal/protocol/ed2k/fetcher.go b/internal/protocol/ed2k/fetcher.go
+index 7912472..6980ace 100644
+--- a/internal/protocol/ed2k/fetcher.go
++++ b/internal/protocol/ed2k/fetcher.go
+@@ -420,8 +420,8 @@ func (fm *FetcherManager) AutoRename() bool {
+ 
+ func (fm *FetcherManager) DefaultConfig() any {
+ 	return &config{
+-		ListenPort: 0,
+-		UDPPort:    0,
++		ListenPort: 4662,
++		UDPPort:    4672,
+ 		ServerAddr: defaultServerList,
+ 		ServerMet:  defaultServerMet,
+ 		NodesDat:   defaultNodesDat,
+@@ -517,8 +517,18 @@ func (fm *FetcherManager) initClient(cfg *config) (*goed2k.Client, error) {
+ 	}
+ 
+ 	settings := goed2k.NewSettings()
+-	settings.ListenPort = cfg.ListenPort
+-	settings.UDPPort = cfg.UDPPort
++	// ED2K 的可用源数量直接取决于服务器人气以及本机是不是 High ID。端口留 0
++	// 就是每次随机，UPnP 映射跟着变，永远拿不到 High ID，只能排在别人队列
++	// 尾巴上慢慢等。固定成 eMule 惯例端口。
++	listenPort, udpPort := cfg.ListenPort, cfg.UDPPort
++	if listenPort <= 0 {
++		listenPort = 4662
++	}
++	if udpPort <= 0 {
++		udpPort = 4672
++	}
++	settings.ListenPort = listenPort
++	settings.UDPPort = udpPort
+ 	settings.EnableDHT = true
+ 	settings.EnableUPnP = true
+ 	settings.ReconnectToServer = true
+@@ -532,6 +542,23 @@ func (fm *FetcherManager) initClient(cfg *config) (*goed2k.Client, error) {
+ 		return nil, err
+ 	}
+ 	fm.client = client
++	// 把 Kad 运行态交给宿主读：界面上的 ED2K 体检面板要显示节点数与 Low ID
++	// 状态，只有这里能拿到真实的 DHTStatus。
++	ped2k.SetStatusProvider(func() *ped2k.DHTStatus {
++		c := fm.currentClient()
++		if c == nil {
++			return nil
++		}
++		st := c.DHTStatus()
++		return &ped2k.DHTStatus{
++			Bootstrapped: st.Bootstrapped,
++			Firewalled:   st.Firewalled,
++			LiveNodes:    st.LiveNodes,
++			KnownNodes:   st.KnownNodes,
++			ListenPort:   st.ListenPort,
++			StoragePoint: st.StoragePoint,
++		}
++	})
+ 	// Bootstrap is best-effort: downloads can still proceed later even if
+ 	// server list or DHT initialization fails during startup.
+ 	bootstrapClient(client, cfg)
+diff --git a/internal/protocol/http/fetcher.go b/internal/protocol/http/fetcher.go
+index ca77384..7395e72 100644
+--- a/internal/protocol/http/fetcher.go
++++ b/internal/protocol/http/fetcher.go
+@@ -22,9 +22,11 @@ import (
+ 	"github.com/GopeedLab/gopeed/internal/controller"
+ 	"github.com/GopeedLab/gopeed/internal/fetcher"
+ 	"github.com/GopeedLab/gopeed/internal/httpclient"
++	"github.com/GopeedLab/gopeed/internal/ratelimit"
+ 	"github.com/GopeedLab/gopeed/pkg/base"
+ 	fhttp "github.com/GopeedLab/gopeed/pkg/protocol/http"
+ 	"github.com/xiaoqidun/setft"
++	"golang.org/x/time/rate"
+ )
+ 
+ const (
+@@ -335,6 +337,13 @@ type Fetcher struct {
+ 	primaryReadyOnce sync.Once
+ 	primaryReadyCh   chan struct{}
+ 
++	// taskLimiter caps this task when Options.SpeedLimit is set; the global
++	// cap is consulted separately on every write. Prefetch runs during Resolve,
++	// before the options are final, so reads go through ensureTaskLimiter
++	// instead of touching this field directly.
++	taskLimiter *rate.Limiter
++	limiterMu   sync.Mutex
++
+ 	// checksumFailed marks that the last completed download failed
+ 	// checksum verification, so the next retry must force a full
+ 	// re-download instead of skipping connections that already
+@@ -745,6 +754,9 @@ func (f *Fetcher) asyncPrefetch() {
+ 
+ 		n, err := reader.Read(buf)
+ 		if n > 0 {
++			// Prefetch reads the response body straight off the socket, so this
++			// is network traffic and has to pass the limiter as well.
++			ratelimit.Wait(f.ensureTaskLimiter(), n)
+ 			_, writeErr := tmpFile.Write(buf[:n])
+ 			if writeErr != nil {
+ 				f.prefetchErr = writeErr
+@@ -887,10 +899,35 @@ func (f *Fetcher) initOptions() error {
+ 	if err := extra.Checksum.Validate(); err != nil {
+ 		return err
+ 	}
++	// The task level cap is fixed for this start cycle; the global cap is read
++	// live on every write, so changing it in settings applies without a restart.
++	f.ensureTaskLimiter()
+ 
+ 	return nil
+ }
+ 
++// ensureTaskLimiter returns the limiter of this task, building it from the
++// current options when possible. Prefetch starts during Resolve, before
++// initOptions has run, so relying on a field set in initOptions alone would let
++// the prefetch pass download at full speed and defeat a per task cap.
++func (f *Fetcher) ensureTaskLimiter() *rate.Limiter {
++	var v int64
++	if f.meta != nil && f.meta.Opts != nil {
++		v = f.meta.Opts.SpeedLimit
++	}
++	f.limiterMu.Lock()
++	defer f.limiterMu.Unlock()
++	if v <= 0 {
++		f.taskLimiter = nil
++		return nil
++	}
++	if f.taskLimiter != nil && int64(f.taskLimiter.Limit()) == v {
++		return f.taskLimiter
++	}
++	f.taskLimiter = ratelimit.New(v)
++	return f.taskLimiter
++}
++
+ func (f *Fetcher) Start() (err error) {
+ 	defer func() { err = fetcher.WithCommonErrorCode(err) }()
+ 	if err := f.initOptions(); err != nil {
+@@ -1765,6 +1802,10 @@ func (f *Fetcher) downloadChunkOnce(conn *connection, client *http.Client, buf [
+ 				writeOffset = conn.Chunk.Begin + conn.Chunk.Downloaded
+ 				f.connMu.Unlock()
+ 
++				// Throttle before taking the file lock so limiters of parallel
++				// connections do not serialize on fileMu.
++				ratelimit.Wait(f.ensureTaskLimiter(), len(data))
++
+ 				f.fileMu.Lock()
+ 				if f.file != nil {
+ 					_, writeErr := f.file.WriteAt(data, writeOffset)
+@@ -2141,6 +2182,8 @@ func (f *Fetcher) readResolveResp(conn *connection, resp *http.Response, cancel
+ 			writeOffset := conn.Chunk.Downloaded
+ 			f.connMu.Unlock()
+ 
++			ratelimit.Wait(f.ensureTaskLimiter(), n)
++
+ 			f.fileMu.Lock()
+ 			if f.file != nil {
+ 				_, writeErr := f.file.WriteAt(buf[:n], writeOffset)
+diff --git a/pkg/api/events.go b/pkg/api/events.go
+index ac97344..b142d5e 100644
+--- a/pkg/api/events.go
++++ b/pkg/api/events.go
+@@ -21,11 +21,24 @@ const (
+ 	TaskEventDelete
+ )
+ 
++// TaskEvent 是推送给前端的事件载荷。
++//
++// 【修复】原实现只带 type/taskId/name/error，前端接到进度事件后仍必须再发一次
++// 状态请求才能拿到数字，N 个任务时等于 N 倍请求放大。这里把进度快照直接内联，
++// 前端单次事件即可完成渲染。
+ type TaskEvent struct {
+ 	Type   string `json:"type"`
+ 	TaskID string `json:"taskId"`
+ 	Name   string `json:"name,omitempty"`
+ 	Error  string `json:"error,omitempty"`
++
++	Status      string  `json:"status,omitempty"`
++	Downloaded  int64   `json:"downloaded,omitempty"`
++	Total       int64   `json:"total,omitempty"`
++	Speed       int64   `json:"speed,omitempty"`
++	Uploaded    int64   `json:"uploaded,omitempty"`
++	UploadSpeed int64   `json:"uploadSpeed,omitempty"`
++	Percent     float64 `json:"percent,omitempty"`
+ }
+ 
+ type TaskEventListener func(payload string)
+@@ -91,6 +104,23 @@ func (s *Service) emitTaskEvent(event *download.Event) {
+ 	if event.Err != nil {
+ 		payload.Error = event.Err.Error()
+ 	}
++	// 【扩展】随事件内联进度快照，前端零额外请求即可刷新。
++	payload.Status = string(event.Task.Status)
++	if p := event.Task.Progress; p != nil {
++		payload.Downloaded = p.Downloaded
++		payload.Speed = p.Speed
++		payload.Uploaded = p.Uploaded
++		payload.UploadSpeed = p.UploadSpeed
++		if event.Task.Meta != nil && event.Task.Meta.Res != nil {
++			payload.Total = event.Task.Meta.Res.Size
++		}
++		if payload.Total > 0 {
++			payload.Percent = float64(p.Downloaded) / float64(payload.Total) * 100
++			if payload.Percent > 100 {
++				payload.Percent = 100
++			}
++		}
++	}
+ 	data, err := json.Marshal(payload)
+ 	if err != nil {
+ 		return
+diff --git a/pkg/api/service.go b/pkg/api/service.go
+index 4c8856a..796272b 100644
+--- a/pkg/api/service.go
++++ b/pkg/api/service.go
+@@ -301,6 +301,12 @@ func (s *Service) getStats(ctx *Context) *Response {
+ 	}
+ 	stats, err := s.Downloader.Stats(taskID)
+ 	if err != nil {
++		// 【修复】原实现经由 writeError 返回 HTTP 500 + 裸文本，
++		// 破坏了统一 {code,msg,data} 契约，前端 JSON 解析必然抛异常。
++		// 这里与其它端点保持一致：HTTP 200 + 错误码 + JSON。
++		if err == download.ErrTaskNotFound {
++			return taskNotFoundResponse()
++		}
+ 		return newErrorResponse(err.Error())
+ 	}
+ 	return newOKResponse(stats)
+diff --git a/pkg/base/model.go b/pkg/base/model.go
+index eb55f8b..3f4c845 100644
+--- a/pkg/base/model.go
++++ b/pkg/base/model.go
+@@ -151,6 +151,9 @@ type Options struct {
+ 	SkipAutoCategorize bool `json:"skipAutoCategorize,omitempty"`
+ 	// Select file indexes to download
+ 	SelectFiles []int `json:"selectFiles"`
++	// SpeedLimit caps this task's download speed in bytes per second.
++	// Zero means the task follows the global limit only.
++	SpeedLimit int64 `json:"speedLimit,omitempty"`
+ 	// Extra info for specific fetcher
+ 	Extra any `json:"extra"`
+ }
+@@ -267,16 +270,25 @@ func (cfg *DownloaderStoreConfig) Init() *DownloaderStoreConfig {
+ 	// Seed the built-in categories for deployments that never run the flutter
+ 	// startup flow, e.g. headless api servers.
+ 	if len(cfg.Categories) == 0 && cfg.DownloadDir != "" {
+-		cfg.Categories = []*DownloadCategory{
+-			builtinSeedCategory("categoryMusic", "Music", cfg.DownloadDir),
+-			builtinSeedCategory("categoryVideo", "Video", cfg.DownloadDir),
+-			builtinSeedCategory("categoryDocument", "Document", cfg.DownloadDir),
+-			builtinSeedCategory("categoryProgram", "Program", cfg.DownloadDir),
+-		}
++		cfg.Categories = SeedBuiltinCategories(cfg.DownloadDir)
+ 	}
+ 	return cfg
+ }
+ 
++// SeedBuiltinCategories returns the four built-in categories rooted at
++// downloadDir. Init only seeds them when DownloadDir is already known, but an
++// embedder usually sets DownloadDir after Setup has run, so PutConfig calls
++// this again once the directory is configured. Exported so embedders can seed
++// categories on their own config before the downloader is created.
++func SeedBuiltinCategories(downloadDir string) []*DownloadCategory {
++	return []*DownloadCategory{
++		builtinSeedCategory("categoryMusic", "Music", downloadDir),
++		builtinSeedCategory("categoryVideo", "Video", downloadDir),
++		builtinSeedCategory("categoryDocument", "Document", downloadDir),
++		builtinSeedCategory("categoryProgram", "Program", downloadDir),
++	}
++}
++
+ // builtinCategoryExtensions mirrors the flutter side
+ // kDefaultCategoryExtensions, keep both maps in sync.
+ var builtinCategoryExtensions = map[string][]string{
+diff --git a/pkg/download/downloader.go b/pkg/download/downloader.go
+index e1828e7..46d0bba 100644
+--- a/pkg/download/downloader.go
++++ b/pkg/download/downloader.go
+@@ -1811,6 +1811,34 @@ func (d *Downloader) GetTask(id string) *Task {
+ 	return nil
+ }
+ 
++// ErrStreamUnsupported is returned when a task's protocol cannot serve a file
++// while it is still downloading.
++var ErrStreamUnsupported = errors.New("stream not supported by this protocol")
++
++// StreamTask opens a seekable stream over one file of a task. While the task is
++// still downloading the data comes straight from the protocol reader, which
++// blocks until the requested range is available, so a player can start on the
++// first pieces instead of waiting for the whole file. Finished tasks report
++// os.ErrNotExist so the caller falls back to reading from disk.
++func (d *Downloader) StreamTask(id, path string, readahead int64) (fetcher.StreamReader, int64, error) {
++	task := d.GetTask(id)
++	if task == nil {
++		return nil, 0, os.ErrNotExist
++	}
++	task.statusLock.Lock()
++	f := task.fetcher
++	status := task.Status
++	task.statusLock.Unlock()
++	if f == nil || status == base.DownloadStatusDone || status == base.DownloadStatusPause {
++		return nil, 0, os.ErrNotExist
++	}
++	streamer, ok := f.(fetcher.Streamer)
++	if !ok {
++		return nil, 0, ErrStreamUnsupported
++	}
++	return streamer.OpenStream(path, readahead)
++}
++
+ func (d *Downloader) GetTasks() []*Task {
+ 	d.lock.Lock()
+ 	defer d.lock.Unlock()
+@@ -1912,6 +1940,13 @@ func (d *Downloader) PutConfig(v *base.DownloaderStoreConfig) error {
+ 	if next.ProtocolConfig == nil {
+ 		next.ProtocolConfig = map[string]any{}
+ 	}
++	// Setup runs Init before the embedder has a chance to set DownloadDir, so a
++	// headless deployment that never runs the flutter startup flow would end up
++	// with no categories at all and auto categorize could never match anything.
++	// Seed them here, once the directory is finally known.
++	if len(next.Categories) == 0 && next.DownloadDir != "" {
++		next.Categories = base.SeedBuiltinCategories(next.DownloadDir)
++	}
+ 	for name := range next.ProtocolConfig {
+ 		if _, err := d.protocolManager(name); err != nil {
+ 			d.configLock.Unlock()
+diff --git a/pkg/download/protocol_jobs.go b/pkg/download/protocol_jobs.go
+index d0edb40..8aab0b7 100644
+--- a/pkg/download/protocol_jobs.go
++++ b/pkg/download/protocol_jobs.go
+@@ -199,10 +199,15 @@ func (s *protocolScheduler) execute(key string, entry *registeredJob, run *proto
+ 		err = ctx.Err()
+ 	}
+ 	entry.mu.Lock()
++	// 部分成功按成功排期：主目标已达成，不该因为一条兜底源失效就进退避重试。
++	partial := errors.Is(err, fetcher.ErrJobPartial)
+ 	switch {
+-	case err == nil:
++	case err == nil || partial:
+ 		entry.state.LastSuccess = time.Now().UTC()
+ 		entry.state.Failures = 0
++		if partial {
++			err = nil
++		}
+ 	case errors.Is(err, fetcher.ErrJobSkipped), errors.Is(err, fetcher.ErrConfigChanged), errors.Is(err, context.Canceled):
+ 	default:
+ 		entry.state.Failures++
+@@ -225,7 +230,7 @@ func (s *protocolScheduler) execute(key string, entry *registeredJob, run *proto
+ 	entry.active = nil
+ 	close(run.done)
+ 	entry.mu.Unlock()
+-	if err != nil && !errors.Is(err, fetcher.ErrJobSkipped) && !errors.Is(err, context.Canceled) {
++	if err != nil && !errors.Is(err, fetcher.ErrJobSkipped) && !errors.Is(err, context.Canceled) && !errors.Is(err, fetcher.ErrJobPartial) {
+ 		s.d.Logger.Warn().Err(err).Str("job", key).Str("source", string(source)).Msg("protocol job failed")
+ 	}
+ 	if source == fetcher.TriggerManual {
+@@ -246,5 +251,10 @@ func (d *Downloader) TriggerProtocolJob(ctx context.Context, protocol, name stri
+ 	if errors.Is(err, fetcher.ErrJobSkipped) {
+ 		return nil
+ 	}
++	// 部分成功（ErrJobPartial）对调用方按成功处理，具体哪条源失败看配置里的
++	// tracker 订阅状态；否则界面会因为一个失效镜像显示「更新失败」。
++	if errors.Is(err, fetcher.ErrJobPartial) {
++		return nil
++	}
+ 	return err
+ }
+diff --git a/pkg/rest/server.go b/pkg/rest/server.go
+index 32b9b46..2b99bbc 100644
+--- a/pkg/rest/server.go
++++ b/pkg/rest/server.go
+@@ -468,9 +468,76 @@ func (e *taskFileSystem) Open(name string) (http.File, error) {
+ 	if task == nil {
+ 		return nil, os.ErrNotExist
+ 	}
++	// While the task is still downloading, serve the live protocol stream so the
++	// file can be played or previewed before it has fully landed. Finished and
++	// paused tasks fall through to the file on disk, which then holds every byte
++	// written so far.
++	if stream, size, streamErr := Downloader.StreamTask(identity, path, 0); streamErr == nil {
++		return newStreamFile(stream, filepath.Base(path), size), nil
++	}
+ 	return os.Open(filepath.Join(task.Meta.RootDirPath(), path))
+ }
+ 
++// taskStream mirrors the parts of fetcher.StreamReader this package needs. It is
++// declared locally so the REST layer keeps no compile-time dependency on the
++// protocol interfaces.
++type taskStream interface {
++	io.ReadSeekCloser
++	Completed() int64
++}
++
++// streamFile exposes a live task stream as an http.File, so http.FileServer
++// keeps doing what it already does well: Range, HEAD, If-Range and conditional
++// requests. A read blocks until the requested range is on the wire, which is
++// what turns a downloading file into a playable one.
++type streamFile struct {
++	stream taskStream
++	name   string
++	size   int64
++	once   sync.Once
++	err    error
++}
++
++func newStreamFile(stream taskStream, name string, size int64) *streamFile {
++	return &streamFile{stream: stream, name: name, size: size}
++}
++
++func (f *streamFile) Read(p []byte) (int, error) {
++	return f.stream.Read(p)
++}
++
++func (f *streamFile) Seek(offset int64, whence int) (int64, error) {
++	return f.stream.Seek(offset, whence)
++}
++
++func (f *streamFile) Close() error {
++	f.once.Do(func() { f.err = f.stream.Close() })
++	return f.err
++}
++
++func (f *streamFile) Readdir(int) ([]os.FileInfo, error) {
++	return nil, errors.New("not a directory")
++}
++
++func (f *streamFile) Stat() (os.FileInfo, error) {
++	return streamFileInfo{name: f.name, size: f.size}, nil
++}
++
++// streamFileInfo reports the full size of the file being downloaded, so
++// http.ServeContent can answer Range requests with the correct total length
++// before a single byte of the tail exists on disk.
++type streamFileInfo struct {
++	name string
++	size int64
++}
++
++func (i streamFileInfo) Name() string       { return i.name }
++func (i streamFileInfo) Size() int64        { return i.size }
++func (i streamFileInfo) Mode() os.FileMode  { return 0444 }
++func (i streamFileInfo) ModTime() time.Time { return time.Time{} }
++func (i streamFileInfo) IsDir() bool        { return false }
++func (i streamFileInfo) Sys() any           { return nil }
++
+ // handle extension file resource
+ type extensionFileSystem struct {
+ }
