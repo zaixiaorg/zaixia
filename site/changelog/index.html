@@ -74,6 +74,20 @@
       </li>
       <li class="tl-item">
         <div class="tl-head">
+          <span class="tl-ver">v1.3.10</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">1.3.9 内核起不来：打包方式用错，已修好并真机级验证</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>症状</b>：1.3.9 装完，「我的」页停在「内核启动中…」不动，下载、搜索建任务全部无效。</li>
+          <li><b>原因</b>：这一版内核被编成了共享库（c-shared），入口地址 0、也没有 /system/bin/linker64 解释器，安卓 exec 直接拒绝启动，App 只能一直等端口。1.3.6 / 1.3.8 能起，是因为那时编的是可执行 PIE。1.3.10 改回 PIE（入口非 0 + 带解释器），并在打包脚本里加了 ELF 校验，编错直接报错不出包。</li>
+          <li><b>起不来会说明原因</b>：拉起前先校验内核是不是可执行 PIE；启动异常、进程提前退出、60 秒未监听，都会写进「我的」页那行状态，点一下可看完整原因；内核输出落到 App 私有目录 core-boot.log，不再只剩一句「启动中」。</li>
+          <li><b>本轮实测</b>：Android 14 / x86_64 干净安装，内核 1.5 秒就绪，真实 HTTP 任务下完并校验落地 477.4 KB；同一套源码编出的 arm64 包已过 ELF 校验（入口 0x1D81160 + linker64）。</li>
+          <li><b>体积</b>：32.0 MB（33,584,986 字节），仅 arm64，code 23。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
           <span class="tl-ver">v1.3.9</span>
           <span class="tl-date">2026-12-23</span>
           <span class="tl-tag">安卓端也算得对档位了：链路类型改由系统接口上报</span>

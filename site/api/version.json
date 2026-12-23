@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "https://www.zaixia.org",
-  "generated": "2026-12-23T17:56:43+08:00",
+  "generated": "2026-12-23T21:18:50+08:00",
   "author": "Holin",
   "note": "各端最新版本清单。客户端按 code 单调比对，不要按字符串比较版本号。",
   "platforms": {
@@ -42,22 +42,22 @@
     },
     "android": {
       "name": "在下 Android",
-      "version": "1.3.9",
-      "code": 22,
-      "file": "Zaixia-1.3.9-arm64.apk",
-      "url": "https://www.zaixia.org/download/Zaixia-1.3.9-arm64.apk",
-      "size": 33596962,
-      "md5": "ea1ae2fa61b2afa5268b81e2d38a82cd",
+      "version": "1.3.10",
+      "code": 23,
+      "file": "Zaixia-1.3.10-arm64.apk",
+      "url": "https://www.zaixia.org/download/Zaixia-1.3.10-arm64.apk",
+      "size": 33584986,
+      "md5": "56ae2208f56291dca6fa37d955066a31",
       "abi": "arm64-v8a",
       "min_os": "Android 7.0",
       "min_sdk": 24,
       "force": false,
       "notes": [
-        "「我的」页新增「网络档位」：右侧显示当前档位（自动 / 保守 / 标准 / 激进），点开能锁档",
-        "修复：安卓限制读网卡名，内核拿到的链路类型永远是 unknown，档位判断等于失效；改由 App 用系统接口判定后回传内核",
-        "Wi-Fi 与移动网之间切换会自动重报链路，档位跟着变",
-        "内核与桌面版 1.1.5 同一份，含删除任务不再卡界面、参数大小写兼容等修复",
-        "内核：内置内核不再把版本号报成 dev，与 App 版本号对齐（1.3.9）"
+        "修复 1.3.9 内核起不来：上一版内核被编成共享库（入口 0、无 linker64），安卓拒绝执行，界面一直停在「内核启动中…」；本版改回可执行 PIE，打包脚本同时加了 ELF 校验，编错不出包",
+        "起不来会说明原因：启动前先校验内核是否可执行；启动异常、进程提前退出、60 秒未监听都会写进「我的」页那行状态，点一下看完整原因",
+        "内核输出落到 App 私有目录 core-boot.log（超 256 KB 自动重写），反馈问题附上那行原因即可定位",
+        "已用 Android 14 / x86_64 干净安装实测：内核 1.5 秒就绪，真实 HTTP 任务下完并校验落地",
+        "只发 arm64，覆盖安装 1.3.9 即可，任务列表保留"
       ]
     },
     "linux": {

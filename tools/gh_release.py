@@ -20,7 +20,7 @@ REL = [
 
 | 端 | 文件 | 大小 | MD5 |
 |---|---|---|---|
-| Windows 10 / 11 x64 | `Zaixia-1.1.5-win64.zip` | 30,971,312 B | `58db91c6d4eabba54605b485bf01fda9` |
+| Windows 10 / 11 x64 | `Zaixia-1.1.5-win64.zip` | 30,968,236 B | `c5d393216912467671b7194ef6d6c93c` |
 | Windows 7 SP1 x64 | `Zaixia-1.0.6-win7-x64.zip` | 14,433,119 B | `a492eeaa373ce1aab6ddee6ecf69c2f3` |
 | Chrome / Edge 扩展 | `Zaixia-BrowserExt-1.0.0.crx` | 50,807 B | `505047d025a8da26f5d73d7170238d09` |
 
@@ -60,7 +60,7 @@ certutil -hashfile Zaixia-1.1.5-win64.zip MD5
 
 | 端 | 文件 | 大小 | MD5 |
 |---|---|---|---|
-| Android 7.0+ arm64 | `Zaixia-1.3.9-arm64.apk` | 33,504,982 B | `ca70098e2077001542f88762dcd3201e` |
+| Android 7.0+ arm64 | `Zaixia-1.3.9-arm64.apk` | 33,596,962 B | `ea1ae2fa61b2afa5268b81e2d38a82cd` |
 
 versionCode 22，覆盖安装即升级，任务与观看记录保留。
 
@@ -92,8 +92,8 @@ certutil -hashfile Zaixia-1.3.9-arm64.apk MD5
 
 | 端 | 文件 | 大小 | MD5 |
 |---|---|---|---|
-| Debian / Ubuntu | `zaixia_1.1.4_amd64.deb` | 25,466,302 B | `279f90cecde1a75906dfa9be534a8aa0` |
-| 通用 tar.gz | `zaixia-linux-amd64.tar.gz` | 25,433,360 B | `35ad66132633692390322053d6d714b5` |
+| Debian / Ubuntu | `zaixia_1.1.4_amd64.deb` | 25,465,510 B | `0dda01239a5f9acf937e92e3a2a7c608` |
+| 通用 tar.gz | `zaixia-linux-amd64.tar.gz` | 25,432,603 B | `fc64967e1b803ac9231bad5c46a38442` |
 
 ## 这版做了什么
 

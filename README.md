@@ -27,6 +27,8 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 **1.1.5 · 2026-12-23（桌面）**：连接数与并发不再是一套固定值。启动探一次链路类型（有线 / Wi-Fi / 移动网）和延迟，落进保守 8 / 标准 16 / 激进 32 三档，设置里能手动锁；探测目标从 TCP 53 换成 443，53 端口被运营商封掉会把正常网络误判成受限；用户手改过的连接数不再被自动定档覆盖。同日热修：内置内核此前把 /api/v1/info 的版本报成 dev，改成编译期注入 + 启动参数双通道，壳拉起或直接双击内核都回 1.1.5。
 
+**1.3.10 · 2026-12-23（安卓）**：修 1.3.9「内核启动中…」一直转圈。根因不在内核逻辑，在打包方式——那一版用 `-buildmode=c-shared` 编成了共享库（`Entry 0x0`、没有 `PT_INTERP`），安卓 exec 直接拒绝，Java 侧只轮询端口、把异常吞掉，界面就只能一直等。1.3.10 改回可执行 PIE（`Entry 0x1D81160` + `/system/bin/linker64`），并在 `tools/build_core_android.ps1` 里加了 ELF 校验，编错直接不出包；App 侧增加拉起前 ELF 自检、进程早退检测与失败原因回显（`Core.lastError()`），内核输出落 `files/core-boot.log`。已在 Android 14 / x86_64 干净安装实测：内核 1.5 秒就绪、真实 HTTP 任务下完并校验落地。
+
 **1.3.9 · 2026-12-23（安卓）**：修掉一个真缺陷——安卓给应用进程的权限读不到网卡名，内核拿到的链路类型永远是 `unknown`，档位判断等于没生效。现在由 App 用系统接口判定链路后回传内核；「我的」页新增「网络档位」入口，换网自动重算。同日热修：内置内核不再报 dev，与 App 的 1.3.9 对齐。
 
 **1.1.4 · 2026-12-23（Linux）**：tar.gz 补上 `start.sh`——README 一直让执行这个文件，包里以前没有。内核与桌面同源，档位自适应同样生效，deb 依赖只有 `ca-certificates`。同日热修：/api/v1/info 报 1.1.4，install.sh 里的校验值同步更新。
@@ -114,7 +116,7 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 | --- | --- | --- | --- |
 | Windows 10 / 11（x64） | Zaixia-1.1.5-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-1.1.5-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.5-win64.zip) |
 | Windows 7 SP1（x64） | Zaixia-1.0.6-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-1.0.6-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.6-win7-x64.zip) |
-| Android 7.0+（arm64） | Zaixia-1.3.9-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.9/Zaixia-1.3.9-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.9-arm64.apk) |
+| Android 7.0+（arm64） | Zaixia-1.3.10-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.10/Zaixia-1.3.10-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.10-arm64.apk) |
 | Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-BrowserExt-1.0.0.crx) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |
 | Linux x86_64（deb 包） | zaixia_1.1.4_amd64.deb | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.4/zaixia_1.1.4_amd64.deb) | [官网](https://www.zaixia.org/download/zaixia_1.1.4_amd64.deb) |
 | Linux x86_64（内核包） | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.4/zaixia-linux-amd64.tar.gz) | [官网](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |
@@ -137,7 +139,27 @@ dotnet build -c Release
 
 ### Android 客户端
 
-需要 JDK 17、Android SDK 35、Gradle 8.7。
+需要 JDK 17、Android SDK 35、NDK 27、Gradle 8.7。
+
+内核必须先编好并放进 `app/src/main/jniLibs/arm64-v8a/libzaixia-core.so`。**这里有一个踩过的坑**：内核是当可执行文件用 `ProcessBuilder` 拉起来的，不是 JNI 库，所以必须用 `-buildmode=pie` 编译：
+
+```bash
+# F:\ai\tools\build_core_android.ps1 做的就是这件事（arm64 / x86_64 换 -Abi 即可）
+GOOS=android GOARCH=arm64 CGO_ENABLED=1 \
+CC=$NDK/aarch64-linux-android24-clang CXX=$NDK/aarch64-linux-android24-clang++ \
+CGO_LDFLAGS="-landroid -llog" \
+go build -buildmode=pie -trimpath -ldflags "-s -w -X main.buildVer=1.3.10" \
+  -o app/src/main/jniLibs/arm64-v8a/libzaixia-core.so .
+```
+
+编完必须校验，否则出来的包一定起不来：
+
+```bash
+llvm-readelf -h libzaixia-core.so | grep 'Entry point'   # 必须是 0x...，不能是 0x0
+llvm-readelf -l libzaixia-core.so | grep interpreter     # 必须出现 /system/bin/linker64
+```
+
+`-buildmode=c-shared` 产出的是共享库（Entry=0、无 INTERP），安卓 exec 会 ENOEXEC，表现为界面一直「内核启动中…」。`extractNativeLibs` 与 `useLegacyPackaging` 也必须为 true，内核才会被真实解压到 `nativeLibraryDir` 并带上执行位。
 
 ```bash
 cd android

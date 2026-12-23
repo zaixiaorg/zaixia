@@ -102,7 +102,7 @@ ul.dot li b{color:var(--ink-2)}
   <div class="wrap">
     <div class="sec-head">
       <h1>帮助中心</h1>
-      <p>按当前版本编写：Windows <b>1.1.5</b>（Win7 分支 1.0.6）· Android <b>1.3.9</b> · Linux <b>1.1.4</b> · 浏览器扩展 <b>1.0.0</b>。只写已经做进包里的功能，没做的不编。</p>
+      <p>按当前版本编写：Windows <b>1.1.5</b>（Win7 分支 1.0.6）· Android <b>1.3.10</b> · Linux <b>1.1.4</b> · 浏览器扩展 <b>1.0.0</b>。只写已经做进包里的功能，没做的不编。</p>
     </div>
 
     <div class="help-step">
@@ -157,14 +157,22 @@ ul.dot li b{color:var(--ink-2)}
   <div class="wrap">
     <div class="sec-head">
       <h2>Android 版</h2>
-      <p>当前 1.3.7，仅 arm64（Android 7.0+），内核是交叉编译进包的原生 Go 二进制，界面为原生 Android 实现。</p>
+      <p>当前 1.3.10，仅 arm64（Android 7.0+），内核是交叉编译进包的原生 Go 二进制，界面为原生 Android 实现。</p>
     </div>
 
     <h3 class="h2sub">安装</h3>
     <ul class="dot">
-      <li>下载 <span class="kbd">Zaixia-1.3.9-arm64.apk</span>（32.0 MB）。系统提示「未知来源」时允许一次即可，来源是官网直链。</li>
+      <li>下载 <span class="kbd">Zaixia-1.3.10-arm64.apk</span>（32.0 MB）。系统提示「未知来源」时允许一次即可，来源是官网直链。</li>
       <li>只提供 <b>arm64-v8a</b>：2018 年以后的手机基本都是 arm64；极老的 32 位机型装不上，属于有意为之，不额外维护一套 32 位包。</li>
       <li>下载落盘在 App 私有目录，卸载即清理，不会在公共相册/下载目录留垃圾。</li>
+    </ul>
+
+    <h3 class="h2sub">「我的」页内核状态与排错</h3>
+    <ul class="dot">
+      <li>正常时那行显示 <b>内核运行中</b>；刚启动的几秒是「内核启动中… Ns」，超过 20 秒还没起来会自动变成可点击的重试。</li>
+      <li>起不来时显示具体原因，例如「内核起不来：内核是共享库不是可执行文件」「内核进程已退出（exit=1）」「内核 60 秒未监听端口」。点那一行会弹出完整原因，再点一次即重试。</li>
+      <li>内核自己的输出落在 App 私有目录 <span class="kbd">files/core-boot.log</span>（每次启动追加一段，超过 256 KB 自动重写），反馈问题时连同这行原因一起给就够定位。</li>
+      <li>1.3.9 的「内核启动中…」一直不动是打包方式错误导致的，1.3.10 已修；装着 1.3.9 的直接覆盖安装 1.3.10 即可，任务列表保留。</li>
     </ul>
 
     <h3 class="h2sub">四个页签分别在管什么</h3>

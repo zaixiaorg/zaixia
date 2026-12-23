@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import time
 import uuid
 
 import requests
@@ -81,6 +82,27 @@ def load_session():
     return s
 
 
+def upload_part(s, tok, part_dir, filename, data, tries=6):
+    """单个分片上传，带重试。
+
+    面板在 8 MB 分片上偶尔会 RST 连接（ConnectionResetError 10054），
+    一次抖动就把整个 33 MB 的发版打断，前面传的全白费。这里退避重试。
+    """
+    last = None
+    for i in range(tries):
+        try:
+            return s.post(ROOT + '/files', params={'action': 'UploadFile'},
+                          data={'path': part_dir},
+                          files={'zunfile': (filename, io.BytesIO(data))},
+                          headers={'x-http-token': tok}, timeout=600)
+        except Exception as e:  # noqa: BLE001 - 网络错误种类多，统一退避
+            last = e
+            wait = min(30, 2 * (i + 1))
+            print('RETRY %s #%d %s (wait %ds)' % (filename, i + 1, type(e).__name__, wait))
+            time.sleep(wait)
+    raise last
+
+
 def main():
     local, remote_dir, remote_name = sys.argv[1], sys.argv[2], sys.argv[3]
     uid = uuid.uuid4().hex[:10]
@@ -101,25 +123,17 @@ def main():
     idx = 0
     for off in range(0, len(blob), CHUNK):
         piece = blob[off:off + CHUNK]
-        r = s.post(ROOT + '/files', params={'action': 'UploadFile'},
-                   data={'path': part_dir},
-                   files={'zunfile': ('_zp%s_%02d' % (uid, idx), io.BytesIO(piece))},
-                   headers={'x-http-token': tok}, timeout=600)
+        r = upload_part(s, tok, part_dir, '_zp%s_%02d' % (uid, idx), piece)
         print('PART %02d %8d -> %s %s' % (idx, len(piece), r.status_code, (r.text or '')[:100]))
         if r.status_code != 200:
             return 4
         idx += 1
 
-    r = s.post(ROOT + '/files', params={'action': 'UploadFile'},
-               data={'path': part_dir},
-               files={'zunfile': ('_zp%s_EXPECT.txt' % uid, io.BytesIO(local_md5.encode()))},
-               headers={'x-http-token': tok}, timeout=120)
+    r = upload_part(s, tok, part_dir, '_zp%s_EXPECT.txt' % uid, local_md5.encode())
     print('EXPECT', r.status_code, (r.text or '')[:100])
 
-    r = s.post(ROOT + '/files', params={'action': 'UploadFile'},
-               data={'path': WEBROOT},
-               files={'zunfile': ('merge_zx.php', io.BytesIO((MERGE_PHP % {'key': KEY, 'name': remote_name, 'uid': uid}).encode('utf-8')))},
-               headers={'x-http-token': tok}, timeout=120)
+    r = upload_part(s, tok, WEBROOT, 'merge_zx.php',
+                    (MERGE_PHP % {'key': KEY, 'name': remote_name, 'uid': uid}).encode('utf-8'))
     print('MERGE_PHP', r.status_code, (r.text or '')[:100])
 
     r = requests.get(SITE + '/merge_zx.php', params={'key': KEY}, timeout=600, verify=False)

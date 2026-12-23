@@ -10,8 +10,8 @@ android {
         applicationId = "com.holin.zaixia"
         minSdk = 24
         targetSdk = 34
-        versionCode = 22
-        versionName = "1.3.9"
+        versionCode = 23
+        versionName = "1.3.10"
         ndk {
             // 正式包只发 arm64（内核 56MB，多一个 ABI 就翻倍）。
             // 本地跑模拟器验证时用 -Pabis=x86_64 单独出一份测试包，正式包不受影响。

@@ -39,11 +39,30 @@ public final class Core {
     private Process proc;
     private volatile boolean ready = false;
 
+    /** 内核最近 40 行输出（stdout+stderr 合并），起不来时用来定位，别再让用户干等。 */
+    private final java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>();
+    /** 最近一次启动失败的原因，界面直接展示。 */
+    private volatile String lastError = null;
+
     private Core() {
     }
 
     public boolean isReady() {
         return ready;
+    }
+
+    /** 最近一次启动失败的原因；成功时为 null。 */
+    public String lastError() {
+        return lastError;
+    }
+
+    /** 内核输出尾部，用于"诊断信息"展示。 */
+    public String tailText() {
+        synchronized (tail) {
+            StringBuilder sb = new StringBuilder();
+            for (String s : tail) sb.append(s).append('\n');
+            return sb.toString().trim();
+        }
     }
 
     public String base() {
@@ -67,28 +86,72 @@ public final class Core {
             startProcess(ctx);
         } catch (Throwable t) {
             Log.e(TAG, "内核启动失败", t);
+            fail("启动失败：" + brief(t));
             return false;
         }
         // 冷启动到监听端口，实测 1~4 秒；给到 60 秒是照顾低端机首次解压
         for (int i = 0; i < 120; i++) {
             if (probe()) {
                 ready = true;
+                lastError = null;
                 Log.i(TAG, "内核就绪，用时约 " + (i * 500) + "ms");
                 return true;
+            }
+            // 进程已经退出就别再空转 60 秒了，直接把退出码和 stderr 抛给界面
+            if (proc != null && !proc.isAlive() && i > 2) {
+                fail("内核进程已退出（exit=" + exitCode() + "）" + tailBrief());
+                return false;
             }
             try {
                 Thread.sleep(500);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+                fail("启动被中断");
                 return false;
             }
         }
         Log.e(TAG, "内核 60 秒未就绪");
+        fail("内核 60 秒未监听端口" + tailBrief());
         return false;
+    }
+
+    private int exitCode() {
+        try {
+            return proc == null ? -1 : proc.exitValue();
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private String tailBrief() {
+        String t = tailText();
+        if (t.isEmpty()) return "";
+        String[] lines = t.split("\n");
+        StringBuilder sb = new StringBuilder("；输出：");
+        int from = Math.max(0, lines.length - 3);
+        for (int i = from; i < lines.length; i++) {
+            if (i > from) sb.append(" | ");
+            String s = lines[i].trim();
+            if (s.length() > 120) s = s.substring(0, 120) + "…";
+            sb.append(s);
+        }
+        return sb.toString();
+    }
+
+    private void fail(String why) {
+        lastError = why;
+        Log.e(TAG, why);
+    }
+
+    private static String brief(Throwable t) {
+        String m = t.getMessage();
+        if (m == null || m.isEmpty()) m = t.getClass().getSimpleName();
+        return m.length() > 160 ? m.substring(0, 160) + "…" : m;
     }
 
     private void startProcess(Context ctx) throws Exception {
         File bin = resolveBinary(ctx);
+        assertExecutable(bin);
 
         File storage = new File(ctx.getFilesDir(), "storage");
         if (!storage.exists() && !storage.mkdirs()) {
@@ -122,15 +185,47 @@ public final class Core {
         pb.redirectErrorStream(true);
         proc = pb.start();
 
+        final File logFile = new File(ctx.getFilesDir(), "core-boot.log");
         final Process p = proc;
         Thread t = new Thread(() -> {
+            OutputStream fileOut = null;
+            try {
+                if (logFile.length() > 256 * 1024) {
+                    //noinspection ResultOfMethodCallIgnored
+                    logFile.delete();
+                }
+                fileOut = new java.io.FileOutputStream(logFile, true);
+                fileOut.write(("\n===== " + new java.text.SimpleDateFormat("MM-dd HH:mm:ss",
+                        java.util.Locale.US).format(new java.util.Date()) + " v" + version() + " =====\n")
+                        .getBytes(StandardCharsets.UTF_8));
+            } catch (Exception ignored) {
+            }
             try (InputStream in = p.getInputStream()) {
                 byte[] buf = new byte[4096];
                 int n;
                 while ((n = in.read(buf)) > 0) {
-                    Log.i(TAG, new String(buf, 0, n, StandardCharsets.UTF_8).trim());
+                    String s = new String(buf, 0, n, StandardCharsets.UTF_8).trim();
+                    if (s.isEmpty()) continue;
+                    Log.i(TAG, s);
+                    synchronized (tail) {
+                        tail.addLast(s);
+                        while (tail.size() > 40) tail.removeFirst();
+                    }
+                    if (fileOut != null) {
+                        try {
+                            fileOut.write((s + "\n").getBytes(StandardCharsets.UTF_8));
+                        } catch (Exception ignored) {
+                        }
+                    }
                 }
             } catch (Exception ignored) {
+            } finally {
+                if (fileOut != null) {
+                    try {
+                        fileOut.close();
+                    } catch (Exception ignored) {
+                    }
+                }
             }
         }, "zaixia-core-log");
         t.setDaemon(true);
@@ -178,8 +273,70 @@ public final class Core {
         return copy;
     }
 
-    private static void copyFile(File from, File to) throws Exception {
-        try (InputStream in = new java.io.FileInputStream(from);
+    /**
+     * 内核必须是"可执行的 PIE"：e_entry != 0 且带 PT_INTERP。
+     *
+     * 用 -buildmode=c-shared 编出来的 .so 两条都不满足，exec 会直接失败，
+     * 而界面只会一直显示"内核启动中…"，线上极难定位。所以拉起进程前先自检一次，
+     * 把"打包模式错了"变成一句人话。作者：Holin
+     */
+    private static void assertExecutable(File f) throws Exception {
+        byte[] h = new byte[64];
+        int read;
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            read = in.read(h);
+        }
+        if (read < 64) {
+            throw new RuntimeException("内核文件不完整（头只有 " + read + " 字节）");
+        }
+        if (h[0] != 0x7f || h[1] != 'E' || h[2] != 'L' || h[3] != 'F') {
+            throw new RuntimeException("内核不是 ELF 文件，安装包可能被改坏");
+        }
+        boolean is64 = h[4] == 2;
+        long entry = is64 ? le(h, 24, 8) : le(h, 24, 4);
+        long phoff = is64 ? le(h, 32, 8) : le(h, 28, 4);
+        int phentsize = (int) (is64 ? le(h, 54, 2) : le(h, 42, 2));
+        int phnum = (int) (is64 ? le(h, 56, 2) : le(h, 44, 2));
+        if (entry == 0) {
+            throw new RuntimeException("内核是共享库不是可执行文件（Entry=0），需用 -buildmode=pie 重编");
+        }
+        if (phnum <= 0 || phentsize <= 0) {
+            throw new RuntimeException("内核 ELF 头异常（phnum=" + phnum + "）");
+        }
+        byte[] ph = new byte[phentsize * phnum];
+        try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r")) {
+            raf.seek(phoff);
+            raf.readFully(ph);
+        }
+        boolean hasInterp = false;
+        for (int i = 0; i < phnum; i++) {
+            if (le(ph, i * phentsize, 4) == 3) {   // PT_INTERP
+                hasInterp = true;
+                break;
+            }
+        }
+        if (!hasInterp) {
+            throw new RuntimeException("内核缺少 PT_INTERP，系统无法执行（打包模式错误）");
+        }
+    }
+
+    private static long le(byte[] b, int off, int len) {
+        long v = 0;
+        for (int i = len - 1; i >= 0; i--) {
+            v = (v << 8) | (b[off + i] & 0xFF);
+        }
+        return v;
+    }
+
+    private static String version() {
+        try {
+            return com.holin.zaixia.BuildConfig.VERSION_NAME;
+        } catch (Throwable t) {
+            return "?";
+        }
+    }
+
+    private static void copyFile(File from, File to) throws Exception {        try (InputStream in = new java.io.FileInputStream(from);
              OutputStream out = new java.io.FileOutputStream(to)) {
             byte[] buf = new byte[1 << 16];
             int n;

@@ -319,9 +319,20 @@ public class MineFragment extends Fragment {
                 tvCore.setTextColor(ContextCompat.getColor(requireContext(), R.color.ink2));
                 tvCore.setOnClickListener(null);
             } else {
-                tvCore.setText("内核未就绪 · 点此重试");
+                // 起不来说明有具体原因（缺文件/无执行位/打包错误/端口被占），别再让用户干等一句话
+                String err = Core.get().lastError();
+                if (err == null) {
+                    tvCore.setText("内核未就绪 · 点此重试");
+                } else {
+                    String shortErr = err.length() > 30 ? err.substring(0, 30) + "…" : err;
+                    tvCore.setText("内核起不来：" + shortErr);
+                }
                 tvCore.setTextColor(ContextCompat.getColor(requireContext(), R.color.blue));
-                tvCore.setOnClickListener(x -> retryCore());
+                tvCore.setOnClickListener(x -> {
+                    String e = Core.get().lastError();
+                    if (e != null) toast(e);
+                    retryCore();
+                });
             }
         }
         dot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(

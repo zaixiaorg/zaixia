@@ -5,6 +5,39 @@
 
 ---
 
+## 1.3.10 — 2026-12-23（安卓：1.3.9 内核起不来的真正原因）
+
+### 现象与根因
+
+- 现象：真机装 1.3.9，「我的」页一直停在「内核启动中… Ns」，超过 20 秒变成「未就绪」，下载与搜索建任务全部无效。1.3.6 / 1.3.8 没有这个问题。
+- 定位方法：把三个版本的 APK 解开，用 `llvm-readelf` 对比内核 ELF 头。
+  - 1.3.6：`Entry point 0xA1EB0`，有 `PT_INTERP → /system/bin/linker64`
+  - 1.3.8：`Entry point 0x1D7E100`，有 `PT_INTERP`
+  - 1.3.9：`Entry point 0x0`，**没有 INTERP** —— 是 `-buildmode=c-shared` 编出来的共享库
+- 根因：1.3.9 的内核误用 `-buildmode=c-shared` 编译。共享库入口为 0、也没有动态链接器声明，`ProcessBuilder` exec 会被内核直接拒绝（ENOEXEC），而 Java 侧只轮询本地端口、把异常吞在 `Log.e` 里，界面就只能永远显示"启动中"。这不是内核逻辑问题，是打包方式错。
+- 为什么之前没发现：1.3.9 那次只做了编译与打包，没有真机/模拟器运行验证。1.3.7 曾在模拟器上做过 30 分钟挂机，但那时用的是 `-buildmode=pie` 的产物。
+
+### 改法
+
+- `tools/build_core_android.ps1`（新增）：固定 `-buildmode=pie`，`GOOS=android`，`CC/CXX` 指向 NDK 27 的 `*-linux-android24-clang(++)`，`CGO_LDFLAGS=-landroid -llog`，编完立刻用 `llvm-readelf` 校验 `Entry != 0` 且存在 `PT_INTERP`，不符合直接抛错不出包。arm64 / x86_64 同一脚本，只换 ABI。
+- `android/.../core/Core.java`：
+  - 拉起进程前 `assertExecutable()` 读 ELF program header，判定 `Entry != 0` 且有 `PT_INTERP`，否则报「内核是共享库不是可执行文件（Entry=0）」这类人话，而不是静默失败。
+  - 轮询期间监测子进程是否提前退出，退出则立刻上报 `exit=N` 与最后几行输出，不再空转 60 秒。
+  - 内核 stdout/stderr 落 `files/core-boot.log`（追加，超 256 KB 重写），保留最近 40 行在内存供界面展示。
+  - 新增 `lastError()` / `tailText()` 供界面读取。
+- `android/.../ui/MineFragment.java`：等待超时后状态行直接显示失败原因（截断 30 字），点一下 toast 完整原因并重试。
+
+### 验证（真实运行，不只是编译）
+
+- Android 14 / x86_64 模拟器干净安装 1.3.10：`ZaixiaCore` 日志 `内核就绪，用时约 1500ms`，`ps` 可见 `libzaixia-core.so` 子进程存活，`/api/v1/info` 正常。
+- 真实 HTTP 任务：建任务下载 `https://www.zaixia.org/assets/screenshot/homepage.png` → 界面「已完成 · 477.4 KB」，`adb shell ls` 落地 488,883 字节，与线上 md5 一致。
+- 链路判定：模拟器上报 `cellular`，档位自动落保守（HTTP 8 连接 / 3 并发），日志有完整决策行。
+- arm64 正式包：`Entry 0x1D81160` + `linker64`，APK 内解出的 so 已复验，线上包 md5 逐字节对齐。
+
+### 影响包
+
+- `Zaixia-1.3.10-arm64.apk` 33,584,986 字节 · MD5 `56ae2208f56291dca6fa37d955066a31` · code 23（仅 arm64，覆盖安装 1.3.9 保留任务）
+
 ## 1.1.5-热修 — 2026-12-23（内核版本号上报）
 
 - 现象：装的是 1.1.5 / 1.3.9 / 1.1.4，但内核 `/api/v1/info` 的 `version` 字段回的是 `dev`。自动更新比对、问题排查、后台埋点里的版本号全都对不上号。
@@ -28,7 +61,7 @@
 
 ### 版本
 
-- 安装包 30,971,312 字节，MD5 `58db91c6d4eabba54605b485bf01fda9`，code 10105。
+- 安装包 30,968,236 字节，MD5 `c5d393216912467671b7194ef6d6c93c`，code 10105。
 
 ---
 
