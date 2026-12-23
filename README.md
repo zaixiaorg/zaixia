@@ -10,14 +10,14 @@
 
 一个把「下载」这件事做完整的开源多协议下载器
 
-Windows 桌面端 · Android 客户端 · 浏览器扩展 · 官网与内容管理系统
+Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 官网与内容管理系统
 
 [官网](https://www.zaixia.org) · [下载](https://www.zaixia.org/download/) · [更新日志](https://www.zaixia.org/changelog/) · [帮助中心](https://www.zaixia.org/help/)
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2563EB" alt="license"></a>
   <a href="https://github.com/zaixiaorg/zaixia/stargazers"><img src="https://img.shields.io/github/stars/zaixiaorg/zaixia?color=2563EB" alt="stars"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Chrome-2563EB" alt="platform">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Linux%20%7C%20Chrome-2563EB" alt="platform">
 </p>
 </div>
 
@@ -58,6 +58,7 @@ Windows 桌面端 · Android 客户端 · 浏览器扩展 · 官网与内容管�
 - 「磁力下载 / 在线即看 / 资源库」三个页签，同一份结果三种用法
 - 站外直达：内置常用磁力站入口，点一下用系统浏览器打开，本站不代理别人的页面
 - 资源库：入库资源带健康度（做种数、是否可播），失效自动标记
+- 站内搜索热词：客户端搜索框的真实输入按近 7 天聚合（缓存 10 分钟），大屏热词榜与搜索推荐同一口径，不搬运外部榜单
 
 **桌面体验**
 
@@ -72,9 +73,15 @@ Windows 桌面端 · Android 客户端 · 浏览器扩展 · 官网与内容管�
 
 ## 界面
 
+官网首页只放结论——首屏定调、三条主卖点、下载入口、开源信任条；能力矩阵、规格、吞吐边界、界面、插件与技术问答在 [功能与规格](https://www.zaixia.org/features/) 页，首页只留导流入口。
+
 | Windows 桌面端 | Android 客户端 |
 |---|---|
 | <img src="https://www.zaixia.org/assets/screenshot/desktop.png" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png" width="220"> |
+
+官网首页（改版后只放结论，能力矩阵与规格细节在 [功能与规格](https://www.zaixia.org/features/) 页）：
+
+<img src="https://www.zaixia.org/assets/screenshot/homepage.png" width="860">
 
 后台数据大屏（设备、地域、事件、版本分布一屏看完）：
 
@@ -93,6 +100,7 @@ Windows 桌面端 · Android 客户端 · 浏览器扩展 · 官网与内容管�
 | Windows 7 SP1（x64） | Zaixia-1.0.5-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.0.5-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.5-win7-x64.zip) |
 | Android 7.0+（arm64） | Zaixia-1.3.6-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.3.6-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.6-arm64.apk) |
 | Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-BrowserExt-1.0.0.crx) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |
+| Linux x86_64（静态编译） | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/latest) | [官网](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |
 
 版本清单接口（客户端自动更新用）：`https://www.zaixia.org/api/version.json`
 
@@ -144,12 +152,26 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o zaixia-core.exe
 
 内核通过本地 HTTP + WebSocket 提供任务接口，壳与客户端都只连 `127.0.0.1`，不监听公网。
 
+### Linux 内核版
+
+同一份 `core/`，交叉编译即可，产物是单文件静态二进制——不依赖 glibc 特版本、不需要桌面环境：
+
+```bash
+cd core
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
+  -ldflags "-s -w -X github.com/GopeedLab/gopeed/pkg/base.Version=1.1.3" \
+  -o zaixia-linux-amd64 .
+```
+
+跑起来后浏览器打开 `http://127.0.0.1:18930`。发布包里附了 `start.sh`，可用 `PORT` / `ADDR` 环境变量改端口与监听地址。
+
 ### 站点与后台
 
 纯静态页 + PHP 8，无框架、无 Composer 依赖，扔到任意支持 PHP 的虚拟主机即可：
 
 ```
 site/                  # 站点根目录
+├── features/          # 功能与规格（首页拆出的详情页）
 ├── index.html         # 首页（静态，友链由后台写入标记区）
 ├── help/ download/ changelog/ blog/   # 内容页
 ├── admin/             # 后台入口（部署后请改成你自己的随机目录名）

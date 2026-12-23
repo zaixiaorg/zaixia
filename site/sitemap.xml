@@ -31,6 +31,12 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+<url>
+    <loc>https://www.zaixia.org/features/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <url>
     <loc>https://www.zaixia.org/changelog/</loc>
     <lastmod>2026-12-22</lastmod>

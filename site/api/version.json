@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "https://www.zaixia.org",
-  "generated": "2026-12-22T23:40:00+08:00",
+  "generated": "2026-12-23T00:35:00+08:00",
   "author": "Holin",
   "note": "各端最新版本清单。客户端按 code 单调比对，不要按字符串比较版本号。",
   "platforms": {
@@ -68,6 +68,23 @@
       "min_os": "Chrome / Edge 88+",
       "force": false,
       "notes": []
+    },
+    "linux": {
+      "name": "在下 Linux",
+      "version": "1.1.3",
+      "code": 10103,
+      "file": "zaixia-linux-amd64.tar.gz",
+      "url": "https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz",
+      "size": 25409989,
+      "md5": "e4fd6e61ac6d6b9e8b8b8535c5179e7c",
+      "sha256": "29bc54563f4218cce92bb913a6ed0d154beb71088148e85bfee8a430c698afb0",
+      "abi": "x86_64",
+      "min_os": "Linux 3.10+",
+      "force": false,
+      "notes": [
+        "首个 Linux 内核版：静态编译，解压执行 start.sh，浏览器打开 http://127.0.0.1:18930",
+        "与 Windows 端同源界面、同一套协议栈；托盘、悬浮胶囊、开机自启等系统集成仅 Windows 提供"
+      ]
     }
   }
 }

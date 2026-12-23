@@ -32,14 +32,19 @@ function sc_num(int $n): string
  */
 function sc_word_blocked(string $t): bool
 {
-    static $bad = [
-        '色情', '成人', '情色', '裸', '性爱', '做爱', '自慰', '口交', '淫', '嫖', '妓', '约炮',
-        '一夜情', '丝袜', '萝莉', '幼女', '强奸', '兽交', '乱伦', '三级片', '黄片',
-        '赌博', '百家乐', '博彩', '赌场', '六合彩', '时时彩', '足彩',
-        '冰毒', '大麻', '摇头丸', '麻古', 'k粉', '海洛因',
-        '枪支', '弹药', '炸药', '代开发票', '洗钱',
-        'porn', 'xxx', 'nsfw', 'hentai', 'onlyfans',
-    ];
+    static $bad = null;
+    if ($bad === null) {
+        $bad = ['色情', '成人', '赌博', '博彩', '冰毒', '枪支', '代开发票', 'porn', 'nsfw', 'onlyfans'];
+        // 与 api/hotwords.php 共用同一份词表：唯一事实来源在 api/word_blacklist.php
+        foreach ([dirname(__DIR__) . '/api/word_blacklist.php', __DIR__ . '/../../api/word_blacklist.php'] as $bf) {
+            if (is_file($bf)) {
+                $more = @include $bf;
+                if (is_array($more)) { $bad = array_merge($bad, $more); }
+                break;
+            }
+        }
+        $bad = array_values(array_unique(array_filter($bad, 'is_string')));
+    }
     $low = mb_strtolower($t);
     foreach ($bad as $b) {
         if ($b !== '' && mb_strpos($low, $b) !== false) {
@@ -177,7 +182,7 @@ $h .= '<style>
 /* v19b：地图不再用固定高度——固定高度在宽屏上会被拉成 3~4:1，
    世界地图本体约 1.9:1，硬撑就变形压扁。改成按宽度算高度的等比容器，
    并给一个最大宽，保证 1920 以上也不会越拉越扁 */
-.sc-map{aspect-ratio:2.1;height:auto;min-height:250px;max-height:660px}
+.sc-map{aspect-ratio:3;height:auto;min-height:240px;max-height:420px}
 #sc-map{max-width:1180px;margin-left:auto;margin-right:auto}
 .sc-h300{height:clamp(185px,19vh,235px)}
 .sc-h280{height:clamp(170px,17vh,210px)}
@@ -299,21 +304,10 @@ $h .= '<style>
     $h .= '<div class="sc-box sp4"><h4>系统语言 / 系统版本</h4><p>语言取启动时的 Locale</p><div id="sc-lang" class="sc-chart sc-h280"></div></div>';
     $h .= '</div>';
 
-    // ---------- 实时热榜数据（与 api/hotwords.php 共用同一份缓存文件） ----------
-    $HOT = [];
-    $hotRoot = rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
-    $hotCache = ($hotRoot !== '' ? $hotRoot : dirname(dirname(__DIR__))) . '/api/cache/hotwords.json';
-    if (is_file($hotCache) && (time() - (int)@filemtime($hotCache)) < 600) {
-        $hotTmp = json_decode((string)@file_get_contents($hotCache), true);
-        if (is_array($hotTmp) && !empty($hotTmp['lists'])) { $HOT = $hotTmp; }
-    }
-    if (!$HOT) {
-        // 缓存空或已过期：顺手拉一次接口让它自行刷新；3 秒拿不到就放弃，绝不拖慢大屏
-        $hotCtx = stream_context_create(['http' => ['timeout' => 3, 'header' => "User-Agent: ZaixiaDash/1.0\r\n"]]);
-        $hotRaw = @file_get_contents('https://www.zaixia.org/api/hotwords.php?raw=1', false, $hotCtx);
-        $hotTmp = $hotRaw !== false ? json_decode($hotRaw, true) : null;
-        if (is_array($hotTmp) && !empty($hotTmp['lists'])) { $HOT = $hotTmp; }
-    }
+    // ---------- 站内搜索热词 ----------
+    // 以前这块读的是外部榜单（微博/百度/知乎）的缓存，理由是"看看外面在聊什么"。
+    // 但那批词和下载这个动作基本无关：外面聊"某某回应"，用户点进来照样搜不到种子。
+    // 现在直接用埋点表里的搜索记录——用户打在搜索框里的字，就是他想要的原话。
 
     // ---------- 地区 + 城市 + 运营商 + 热词 ----------
     $h .= '<div class="sc-g12">';
@@ -343,29 +337,13 @@ $h .= '<style>
     }
     $h .= $ispRows !== '' ? $ispRows : '<div class="sc-empty">暂无（先跑一次全量重算）</div>';
     $h .= '</div></div>';
-    $h .= '<div class="sc-box sp3"><h4>实时热榜 Top 15</h4><p>微博 / 百度 / 知乎 · 每 10 分钟刷新</p><div class="sc-rank">';
-    // 三源各取 5 条：大屏要给人看的是"外面此刻在聊什么"，
-    // 与客户端搜索推荐共用同一次抓取、同一份缓存，不额外打源站
-    $hotRows = '';
-    $SRCMETA = ['weibo' => ['微博', '#E6162D'], 'baidu' => ['百度', '#2932E1'], 'zhihu' => ['知乎', '#0084FF']];
-    $hk = 0;
-    foreach ($SRCMETA as $sk => $sm) {
-        foreach (array_slice((array)($HOT['lists'][$sk] ?? []), 0, 5) as $hw) {
-            $ht = trim((string)$hw);
-            if ($ht === '') { continue; }
-            $hk++;
-            $hotRows .= '<div class="sc-r"><span class="sc-src" style="background:' . $sm[1] . '">' . $sm[0] . '</span>'
-                . '<span class="sc-rn" title="' . sc_h($ht) . '">' . sc_h(mb_substr($ht, 0, 22)) . (mb_strlen($ht) > 22 ? '…' : '') . '</span>'
-                . '<span class="sc-rv">' . $hk . '</span></div>';
-        }
-    }
-    $h .= $hotRows !== '' ? $hotRows : '<div class="sc-empty">热榜暂时取不到，10 分钟后自动重试</div>';
-    $h .= '</div>';
-
-    // 用户真实搜过的词仍有价值（能看出用户口味和热榜差多少），压成一行放在卡片底部
-    $wordList = [];
-    $wordSeen = [];
-    foreach ($o['hot_word'] as $w) {
+    $h .= '<div class="sc-box sp3"><h4>站内搜索热词 Top 15</h4><p>客户端搜索框真实输入 · 缓存 10 分钟</p><div class="sc-rank">';
+    // 口径与 api/hotwords.php 一致：埋点表 ev 里 t='search' 的词按出现次数排序。
+    // 站内词不再套"必须是影视/游戏"的过滤——用户打什么就是他想要什么。
+    $kwRows = '';
+    $kwSeen = [];
+    $kwCnt = 0;
+    foreach ((array)$o['hot_word'] as $w) {
         $t = trim((string)($w['w'] ?? ''));
         $t = (string)preg_replace('/\\\\u([0-9a-fA-F]{4})/', '', $t);
         $t = strip_tags($t);
@@ -373,17 +351,22 @@ $h .= '<style>
         if ($t === '' || mb_strlen($t) < 2 || mb_strlen($t) > 60) { continue; }
         if (preg_match('/[<>{}"\']/u', $t)) { continue; }
         if (sc_word_blocked($t)) { continue; }
-        if (isset($wordSeen[$t])) { continue; }
-        $wordSeen[$t] = 1;
         if (preg_match('/^(.)\1+$/u', $t)) { continue; }
         if (preg_match('/^(.{2,4})\1+$/u', $t, $m3)) { $t = $m3[1]; }
         $chars = preg_split('//u', $t, -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $uniq = count(array_unique($chars));
         if ($uniq <= 1 || ($uniq <= 2 && count($chars) > 8)) { continue; }
-        $wordList[] = mb_strlen($t) > 10 ? mb_substr($t, 0, 10) . '…' : $t;
-        if (count($wordList) >= 3) { break; }
+        if (isset($kwSeen[$t])) { continue; }
+        $kwSeen[$t] = 1;
+        $kwCnt++;
+        $kwRows .= '<div class="sc-r"><span class="sc-rk">' . $kwCnt . '</span>'
+            . '<span class="sc-rn" title="' . sc_h($t) . '">' . sc_h(mb_strlen($t) > 20 ? mb_substr($t, 0, 20) . '…' : $t) . '</span>'
+            . '<span class="sc-rv">' . (int)($w['n'] ?? 0) . ' 次</span></div>';
+        if ($kwCnt >= 15) { break; }
     }
-    $h .= '<div class="sc-hotfoot">用户搜索 Top3：' . ($wordList !== [] ? sc_h(implode(' · ', $wordList)) : '暂无') . '</div>';
+    $h .= $kwRows !== '' ? $kwRows : '<div class="sc-empty">还没有搜索数据，客户端用一次搜索框就会出现在这里</div>';
+    $h .= '</div>';
+    $h .= '<div class="sc-hotfoot">数据来自客户端搜索框采集，与搜索推荐同一口径，不再搬运外部榜单</div>';
     $h .= '</div>';
     $h .= '</div>';
 

@@ -10,14 +10,14 @@
 
 An open-source, multi-protocol downloader that takes the whole job seriously
 
-Windows desktop · Android app · browser extension · website & content admin
+Windows desktop · Android app · Linux build · browser extension · website & content admin
 
 [Website](https://www.zaixia.org) · [Download](https://www.zaixia.org/download/) · [Changelog](https://www.zaixia.org/changelog/) · [Help](https://www.zaixia.org/help/)
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2563EB" alt="license"></a>
   <a href="https://github.com/zaixiaorg/zaixia/stargazers"><img src="https://img.shields.io/github/stars/zaixiaorg/zaixia?color=2563EB" alt="stars"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Chrome-2563EB" alt="platform">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Linux%20%7C%20Chrome-2563EB" alt="platform">
 </p>
 </div>
 
@@ -58,6 +58,7 @@ The project has four parts, all in this repository:
 - Three tabs over the same result set: magnet download, watch online, resource library
 - External jump: built-in entries for common magnet sites, opened in your system browser — the site never proxies other people's pages
 - Resource library: entries carry health info (seeders, playable or not), dead links flagged automatically
+- In-site search hotwords: real queries typed into the client search box, aggregated over the last 7 days (10-minute cache). The dashboard ranking and the search suggestions share one source; no third-party charts are mirrored
 
 **Desktop experience**
 
@@ -72,9 +73,15 @@ The project has four parts, all in this repository:
 
 ## Screenshots
 
+The homepage is conclusion-first — positioning, three selling points, download entry, and an open-source trust bar. The capability matrix, specs, throughput, UI, plugins and FAQ now live on the [Features & Specs](https://www.zaixia.org/features/) page.
+
 | Windows desktop | Android app |
 |---|---|
 | <img src="https://www.zaixia.org/assets/screenshot/desktop.png" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png" width="220"> |
+
+Homepage (conclusion-first after the redesign; the full capability matrix and specs live on the [Features & Specs](https://www.zaixia.org/features/) page):
+
+<img src="https://www.zaixia.org/assets/screenshot/homepage.png" width="860">
 
 Admin dashboard (devices, geography, events, version spread on one screen):
 
@@ -93,6 +100,7 @@ If you do not want to build anything, grab a release. Two channels, identical fi
 | Windows 7 SP1 (x64) | Zaixia-1.0.5-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.0.5-win7-x64.zip) | [Site](https://www.zaixia.org/download/Zaixia-1.0.5-win7-x64.zip) |
 | Android 7.0+ (arm64) | Zaixia-1.3.6-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.3.6-arm64.apk) | [Site](https://www.zaixia.org/download/Zaixia-1.3.6-arm64.apk) |
 | Chrome / Edge 88+ | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-BrowserExt-1.0.0.crx) | [Site](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |
+| Linux x86_64 (static build) | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/latest) | [Site](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |
 
 Version manifest used by the auto-updater: `https://www.zaixia.org/api/version.json`
 
@@ -142,6 +150,19 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o zaixia-core.exe
 Details and `replace` handling: [`core/README.md`](core/README.md).
 
 The engine exposes its task API over local HTTP + WebSocket. Shells and clients only connect to `127.0.0.1`; nothing listens publicly.
+
+### Linux build
+
+Same `core/`, cross-compiled. The output is a single static binary — no specific glibc version, no desktop environment required:
+
+```bash
+cd core
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
+  -ldflags "-s -w -X github.com/GopeedLab/gopeed/pkg/base.Version=1.1.3" \
+  -o zaixia-linux-amd64 .
+```
+
+Then open `http://127.0.0.1:18930`. The release bundle ships `start.sh`; use `PORT` / `ADDR` to change the port and bind address.
 
 ### Website and admin
 
