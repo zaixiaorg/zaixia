@@ -1,11 +1,6 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌‌​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​​‌‌​‌‌‌​​‌​‌‌‌‌​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​​‌​‌‌‌‌​‌‌‌​‌​​​‌‌‌​‌​‌​‌‌​‌‌‌​​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​‌‌‌​​‌​‌‌‌​​‌‌​​‌‌‌​‌‌​‌‌‌‌‍
 package main
 
 import (
-	"log"
 	"strings"
 
 	"github.com/GopeedLab/gopeed/pkg/download"
@@ -28,7 +23,6 @@ const (
 	defaultBTListenPort  = 6881
 	defaultED2KTCPPort   = 4662
 	defaultED2KUDPPort   = 4672
-	defaultHTTPConns     = 32
 	legacyHTTPDefaultDef = 16
 )
 
@@ -74,21 +68,8 @@ func tuneNetwork(cfg *download.DownloaderStoreConfig) bool {
 		changed = true
 	}
 
-	// ---- HTTP：16 连接对多段直链/网盘回源偏保守，提到 32
-	httpc := section("http")
-	conns := asInt(httpc["connections"])
-	if conns == 0 || conns == legacyHTTPDefaultDef {
-		httpc["connections"] = defaultHTTPConns
-		changed = true
-	}
+	// ---- HTTP 连接数交给 netadapt.go 按链路类型定档，这里不再拍死 32
 
-	// ---- 启动续传：v1.5.2 没有 AutoStartTasks 开关，
-	// Setup() 里会按存储中的任务状态自动恢复，这里不需要干预。
-
-	if changed {
-		log.Printf("网络参数已调优：bt.port=%v ed2k=%v/%v http.conns=%v",
-			bt["listenPort"], ed2k["listenPort"], ed2k["udpPort"], httpc["connections"])
-	}
 	return changed
 }
 

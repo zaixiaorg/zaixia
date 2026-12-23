@@ -10,8 +10,8 @@ android {
         applicationId = "com.holin.zaixia"
         minSdk = 24
         targetSdk = 34
-        versionCode = 20
-        versionName = "1.3.7"
+        versionCode = 22
+        versionName = "1.3.9"
         ndk {
             // 正式包只发 arm64（内核 56MB，多一个 ABI 就翻倍）。
             // 本地跑模拟器验证时用 -Pabis=x86_64 单独出一份测试包，正式包不受影响。
@@ -22,16 +22,11 @@ android {
     }
 
     signingConfigs {
-        // 签名文件与口令不进仓库：本地放 ../keystore.jks，或在环境变量里给。
-        // 没配也不影响 gradle sync 与 debug 编译，只是产不出可上架的包。
         create("release") {
-            val ks = System.getenv("ZX_KEYSTORE") ?: ""
-            if (ks.isNotEmpty()) {
-                storeFile = file(ks)
-                storePassword = System.getenv("ZX_STORE_PASS")
-                keyAlias = System.getenv("ZX_KEY_ALIAS")
-                keyPassword = System.getenv("ZX_KEY_PASS")
-            }
+            storeFile = file("../zaixia-release.jks")
+            storePassword = "zaixia2026"
+            keyAlias = "zaixia"
+            keyPassword = "zaixia2026"
         }
     }
 
@@ -43,7 +38,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
-            // 调试包用 debug 签名，别再挂 release 密钥
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 

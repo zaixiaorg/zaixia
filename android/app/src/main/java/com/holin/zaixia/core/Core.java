@@ -110,6 +110,15 @@ public final class Core {
                 "-storage", storage.getAbsolutePath(),
                 "-download-dir", downloads.getAbsolutePath()
         );
+        // 内核链接了 libc++_shared.so（BT 的 uTP 是 C++ 实现）。
+        // link64 默认只在 /system/lib64 等系统目录找依赖，不会主动去 app 的
+        // nativeLibraryDir；不显式给路径就是 CANNOT LINK EXECUTABLE。
+        String libDir = bin.getParent();
+        if (libDir != null) {
+            String old = pb.environment().get("LD_LIBRARY_PATH");
+            pb.environment().put("LD_LIBRARY_PATH",
+                    old == null || old.isEmpty() ? libDir : libDir + ":" + old);
+        }
         pb.redirectErrorStream(true);
         proc = pb.start();
 
@@ -243,6 +252,18 @@ public final class Core {
             while ((n = src.read(buf)) > 0) bos.write(buf, 0, n);
             return bos.toString("UTF-8");
         }
+    }
+
+    /** 网络档位：返回内核探测结果与当前生效档位 */
+    public JSONObject netProfile() throws Exception {
+        return call("GET", "/api/app/netprofile", null).optJSONObject("data");
+    }
+
+    /** 锁定网络档位：auto / conservative / standard / aggressive */
+    public JSONObject setNetMode(String mode) throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("mode", mode);
+        return call("POST", "/api/app/netprofile", body).optJSONObject("data");
     }
 
     public List<TaskItem> tasks() throws Exception {

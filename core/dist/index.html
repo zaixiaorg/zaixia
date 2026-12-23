@@ -255,6 +255,16 @@
 
     <div class="set-group">网络与 BT</div>
     <div class="field">
+      <label>网络档位</label>
+      <div class="modeseg" id="set-netmode">
+        <button type="button" data-mode="auto">自动</button>
+        <button type="button" data-mode="conservative">保守</button>
+        <button type="button" data-mode="standard">标准</button>
+        <button type="button" data-mode="aggressive">激进</button>
+      </div>
+      <div class="desc" id="set-netmode-desc">启动时探测链路类型与延迟，自动决定连接数与并发任务数。当前：—</div>
+    </div>
+    <div class="field">
       <label>代理</label>
       <select id="set-proxy-mode">
         <option value="off">不使用代理</option>

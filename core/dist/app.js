@@ -1649,6 +1649,47 @@ function loadUPnP() {
   });
 }
 
+// 网络档位：把后端探测结果画到设置里
+const NET_MODE_CN = { auto: '自动', conservative: '保守', standard: '标准', aggressive: '激进' };
+const NET_LINK_CN = { ethernet: '有线', wifi: 'Wi-Fi', cellular: '移动网络', unknown: '未识别' };
+
+function paintNetProfile(p) {
+  const seg = $('#set-netmode');
+  if (!seg) return;
+  const mode = (p && p.mode) || 'auto';
+  seg.querySelectorAll('button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.mode === mode);
+  });
+  const desc = $('#set-netmode-desc');
+  if (!desc) return;
+  if (p && p.effective) {
+    desc.textContent = (p.note || '') +
+      ' · 生效 ' + (NET_MODE_CN[p.effective] || p.effective) +
+      ' · HTTP 连接 ' + p.httpConns + ' / 并发 ' + p.maxRunning +
+      ' · 探测 ' + p.reachable + '/' + p.targets + ' 可达';
+  }
+}
+
+async function pickNetMode(mode) {
+  try {
+    const data = await api('/api/app/netprofile', { method: 'POST', body: { mode } });
+    paintNetProfile(data);
+    if (data) {
+      $('#set-conn').value = data.httpConns;
+      $('#set-max').value = data.maxRunning;
+      if (state.config && state.config.protocolConfig) {
+        const pc = state.config.protocolConfig;
+        const key = pc.http ? 'http' : (pc.Http ? 'Http' : '');
+        if (key) pc[key].connections = data.httpConns;
+        state.config.maxRunning = data.maxRunning;
+      }
+    }
+    toast('已切到' + (NET_MODE_CN[mode] || mode) + '档');
+  } catch (e) {
+    toast('切档失败：' + e.message);
+  }
+}
+
 function openSettings() {
   const cfg = state.config || {};
   $('#set-dir').value = cfg.downloadDir || '';
@@ -1670,6 +1711,11 @@ function openSettings() {
   $('#set-seedkeep').checked = bt.seedKeep === true;
   $('#set-seedratio').value = bt.seedRatio || '';
   $('#set-seedtime').value = bt.seedTime ? Math.round(bt.seedTime / 60) : '';
+
+  // 网络档位：探测结果在后端，单独读
+  api('/api/app/netprofile').then((r) => {
+    paintNetProfile(r);
+  }).catch(() => {});
 
   // 系统：开机自启与通知开关都在后端，单独读
   api('/api/app/autostart').then((r) => {
@@ -2091,6 +2137,9 @@ function bind() {
   };
 
   $('#btn-settings').onclick = openSettings;
+  document.querySelectorAll('#set-netmode button').forEach((b) => {
+    b.onclick = () => pickNetMode(b.dataset.mode);
+  });
 
   // 关闭行为三档：点一下立刻落盘，不用等"保存"
   document.querySelectorAll('#set-close-mode button').forEach((b) => {

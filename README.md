@@ -25,11 +25,15 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 ## 最近更新
 
-**1.3.8 · 2026-12-23（安卓）**：补上内核缺的 C++ 运行库（此前部分机型内核直接起不来，界面一直转）；同步删除阻塞、选项别名两项内核修复，实测 6.5 GB 电驴任务删除 170 ms 返回。
+**1.1.5 · 2026-12-23（桌面）**：连接数与并发不再是一套固定值。启动探一次链路类型（有线 / Wi-Fi / 移动网）和延迟，落进保守 8 / 标准 16 / 激进 32 三档，设置里能手动锁；探测目标从 TCP 53 换成 443，53 端口被运营商封掉会把正常网络误判成受限；用户手改过的连接数不再被自动定档覆盖。
 
-**1.1.4 · 2026-12-23**：删大任务不再卡十几秒（6.5 GB 电驴任务实测 29 ms 返回、2 秒内消失）；建任务选项写错 `opt` 时不再静默丢设置；文件清理失败不再让任务「复活」。
+**1.3.9 · 2026-12-23（安卓）**：修掉一个真缺陷——安卓给应用进程的权限读不到网卡名，内核拿到的链路类型永远是 `unknown`，档位判断等于没生效。现在由 App 用系统接口判定链路后回传内核；「我的」页新增「网络档位」入口，换网自动重算。
 
-**1.1.3 · 2026-12-23**：订阅源与节点表改走自家中转（12 小时缓存、老配置自动迁移、单源失败不再整次报错）；安卓内核改 cgo 构建，修域名解析失败，磁力不再停在 0 B。
+**1.1.4 · 2026-12-23（Linux）**：tar.gz 补上 `start.sh`——README 一直让执行这个文件，包里以前没有。内核与桌面同源，档位自适应同样生效，deb 依赖只有 `ca-certificates`。
+
+**1.0.6 · 2026-12-23（Win7）**：Win7 分支（内核 gopeed v1.5.2 / Go 1.20）补齐同一套档位逻辑与手动锁档。
+
+**1.1.4 · 2026-12-23（桌面）**：删大任务不再卡十几秒（6.5 GB 电驴任务实测 29 ms 返回、2 秒内消失）；建任务选项写错 `opt` 时不再静默丢设置；文件清理失败不再让任务「复活」。
 
 完整逐条记录见 [CHANGELOG.md](CHANGELOG.md)，内核改造见 [core/patches](core/patches/)。
 
@@ -108,12 +112,12 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 | 端 | 文件 | GitHub 下载 | 官网下载 |
 | --- | --- | --- | --- |
-| Windows 10 / 11（x64） | Zaixia-1.1.3-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.1.3-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip) |
-| Windows 7 SP1（x64） | Zaixia-1.0.5-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.0.5-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.5-win7-x64.zip) |
-| Android 7.0+（arm64） | Zaixia-1.3.7-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.3.7-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.7-arm64.apk) |
-| Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-BrowserExt-1.0.0.crx) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |
-| Linux x86_64（deb 包） | zaixia_1.1.3_amd64.deb | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/zaixia_1.1.3_amd64.deb) | [官网](https://www.zaixia.org/download/zaixia_1.1.3_amd64.deb) |
-| Linux x86_64（内核包） | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/zaixia-linux-amd64.tar.gz) | [官网](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |
+| Windows 10 / 11（x64） | Zaixia-1.1.5-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-1.1.5-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.5-win64.zip) |
+| Windows 7 SP1（x64） | Zaixia-1.0.6-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-1.0.6-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.6-win7-x64.zip) |
+| Android 7.0+（arm64） | Zaixia-1.3.9-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.9/Zaixia-1.3.9-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.9-arm64.apk) |
+| Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-BrowserExt-1.0.0.crx) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |
+| Linux x86_64（deb 包） | zaixia_1.1.4_amd64.deb | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.4/zaixia_1.1.4_amd64.deb) | [官网](https://www.zaixia.org/download/zaixia_1.1.4_amd64.deb) |
+| Linux x86_64（内核包） | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.4/zaixia-linux-amd64.tar.gz) | [官网](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |
 
 版本清单接口（客户端自动更新用）：`https://www.zaixia.org/api/version.json`
 
@@ -174,7 +178,7 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o zaixia-core.exe
 curl -fsSL https://www.zaixia.org/download/install.sh | sudo bash
 
 # ② deb 包
-sudo apt install ./zaixia_1.1.3_amd64.deb
+sudo apt install ./zaixia_1.1.4_amd64.deb
 
 # ③ 没 sudo：装进 ~/.local
 bash install.sh --user
@@ -187,7 +191,7 @@ bash install.sh --user
 ```bash
 cd core
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
-  -ldflags "-s -w -X github.com/GopeedLab/gopeed/pkg/base.Version=1.1.3" \
+  -ldflags "-s -w -X github.com/GopeedLab/gopeed/pkg/base.Version=1.1.5" \
   -o zaixia-linux-amd64 .
 ```
 
@@ -236,7 +240,7 @@ zaixia/
 │   │   └── util/          # 埋点、存储、网络
 │   └── core/              # 内核二进制落位目录（构建时放入）
 ├── extension/             # 浏览器扩展（MV3）
-├── win7/                  # Windows 7 分支（1.0.5 线，.NET Framework 4.8）
+├── win7/                  # Windows 7 分支（1.0.6 线，.NET Framework 4.8）
 │   ├── core/              # Win7 内核源码
 │   └── desktop/           # Win7 桌面壳
 ├── site/                  # 官网 + 后台

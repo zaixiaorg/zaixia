@@ -14,6 +14,9 @@ import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,9 +30,12 @@ import com.holin.zaixia.BuildConfig;
 import com.holin.zaixia.MainActivity;
 import com.holin.zaixia.R;
 import com.holin.zaixia.core.Core;
+import com.holin.zaixia.core.NetInfo;
 import com.holin.zaixia.core.TaskItem;
 import com.holin.zaixia.core.Track;
 import com.holin.zaixia.core.Update;
+
+import org.json.JSONObject;
 
 import java.io.File;
 import java.util.List;
@@ -42,7 +48,7 @@ import java.util.concurrent.Executors;
  */
 public class MineFragment extends Fragment {
 
-    private TextView tvCore, tvVer, tvDir, tvUpd, tvTrack, tvDiag;
+    private TextView tvCore, tvVer, tvDir, tvUpd, tvTrack, tvDiag, tvNet;
     private View dot;
 
     /** 内核等了多久还没起来（毫秒时间戳）；0 表示已经就绪 */
@@ -85,6 +91,8 @@ public class MineFragment extends Fragment {
         }
 
         v.findViewById(R.id.rowBattery).setOnClickListener(x -> askIgnoreBattery());
+        v.findViewById(R.id.rowNet).setOnClickListener(x -> pickNetMode());
+        tvNet = v.findViewById(R.id.tvNet);
         v.findViewById(R.id.rowClear).setOnClickListener(x -> clearDone());
         v.findViewById(R.id.rowDiag).setOnClickListener(x -> showDiag());
         tvDiag = v.findViewById(R.id.tvDiag);
@@ -105,7 +113,148 @@ public class MineFragment extends Fragment {
 
         refreshUpdateBadge();
         refreshTrack();
+        refreshNet();
         updateState();
+    }
+
+    /** 网络档位：读内核探测结果，右侧显示当前档位。切页时由 Activity 调用 */
+    public void refreshNet() {
+        if (tvNet == null) return;
+        io.execute(() -> {
+            JSONObject p = null;
+            try {
+                // 进页面顺手把链路类型推一次，保证档位判断用的是当前网络
+                NetInfo.push(requireContext().getApplicationContext());
+                p = Core.get().netProfile();
+            } catch (Exception ignored) {
+            }
+            final JSONObject prof = p;
+            if (prof == null) return;
+            ui.post(() -> {
+                if (isAdded()) paintNet(prof);
+            });
+        });
+    }
+
+    private static String netModeCn(String m) {
+        if ("conservative".equals(m)) return "保守";
+        if ("standard".equals(m)) return "标准";
+        if ("aggressive".equals(m)) return "激进";
+        return "自动";
+    }
+
+    private void paintNet(JSONObject p) {
+        if (tvNet == null || p == null) return;
+        String mode = p.optString("mode", "auto");
+        String eff = p.optString("effective", "");
+        String label = netModeCn(mode);
+        if (!eff.isEmpty() && !eff.equals(mode)) label += " → " + netModeCn(eff);
+        tvNet.setText(label);
+        tvNet.setTextColor(ContextCompat.getColor(requireContext(), R.color.blue));
+    }
+
+    /** 手动锁定网络档位。自动档靠链路类型 + RTT 判定，锁死后不随网络变化 */
+    private void pickNetMode() {
+        if (!isAdded()) return;
+        io.execute(() -> {
+            JSONObject p = null;
+            String err = null;
+            try {
+                p = Core.get().netProfile();
+            } catch (Exception e) {
+                err = e.getMessage();
+            }
+            final JSONObject prof = p;
+            final String e2 = err;
+            ui.post(() -> {
+                if (!isAdded()) return;
+                if (prof == null) {
+                    toast("内核还没就绪：" + (e2 == null ? "稍后再试" : e2));
+                    return;
+                }
+                String mode = prof.optString("mode", "auto");
+                String note = prof.optString("note", "");
+                final String[] keys = {"auto", "conservative", "standard", "aggressive"};
+                String[] items = {
+                        "自动（按链路探测）",
+                        "保守（移动网、少连接）",
+                        "标准（家用宽带）",
+                        "激进（有线、放开并发）"};
+                int cur = 0;
+                for (int i = 0; i < keys.length; i++) {
+                    if (keys[i].equals(mode)) cur = i;
+                }
+                // 原生 AlertDialog 的标题是单行，副标题会被省略号吃掉；
+                // 单选列表又不能和 message 共存，所以这里自己拼内容：说明 + RadioGroup
+                Context ctx = requireContext();
+                float dp = getResources().getDisplayMetrics().density;
+                int p16 = (int) (16 * dp);
+                int p8 = (int) (8 * dp);
+
+                LinearLayout box = new LinearLayout(ctx);
+                box.setOrientation(LinearLayout.VERTICAL);
+                box.setPadding(p16, p8, p16, 0);
+
+                TextView tip = new TextView(ctx);
+                String tipText = "当前 " + netModeCn(mode)
+                        + (note.isEmpty() ? "" : " · " + note)
+                        + "\n拿不准就留自动，它会按链路类型和延迟自己定";
+                tip.setText(tipText);
+                tip.setTextSize(12.5f);
+                tip.setTextColor(ContextCompat.getColor(ctx, R.color.ink3));
+                tip.setLineSpacing(0, 1.2f);
+                tip.setPadding(0, 0, 0, p8);
+                box.addView(tip);
+
+                final RadioGroup rg = new RadioGroup(ctx);
+                for (int i = 0; i < items.length; i++) {
+                    RadioButton rb = new RadioButton(ctx);
+                    rb.setId(2000 + i);
+                    rb.setText(items[i]);
+                    rb.setTextSize(15f);
+                    rb.setTextColor(ContextCompat.getColor(ctx, R.color.ink));
+                    rb.setPadding(0, p8, 0, p8);
+                    rg.addView(rb);
+                }
+                rg.check(2000 + cur);
+                box.addView(rg);
+
+                new AlertDialog.Builder(ctx)
+                        .setTitle("网络档位")
+                        .setView(box)
+                        .setPositiveButton("确定", (dlg, w) -> {
+                            int id = rg.getCheckedRadioButtonId();
+                            if (id >= 2000 && id < 2000 + keys.length) applyNetMode(keys[id - 2000]);
+                        })
+                        .setNegativeButton("取消", null)
+                        .show();
+            });
+        });
+    }
+
+    private void applyNetMode(String mode) {
+        io.execute(() -> {
+            JSONObject p = null;
+            String err = null;
+            try {
+                p = Core.get().setNetMode(mode);
+            } catch (Exception e) {
+                err = e.getMessage();
+            }
+            final JSONObject prof = p;
+            final String e2 = err;
+            ui.post(() -> {
+                if (!isAdded()) return;
+                if (prof == null) {
+                    toast("切换失败：" + (e2 == null ? "内核无响应" : e2));
+                    return;
+                }
+                paintNet(prof);
+                toast("已切到" + netModeCn(prof.optString("mode"))
+                        + "：HTTP 连接 " + prof.optInt("httpConns")
+                        + " / 并发 " + prof.optInt("maxRunning"));
+            });
+        });
     }
 
     /** 统计开关：默认开，用户可以关，关掉即刻停发 */

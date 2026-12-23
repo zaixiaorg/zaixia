@@ -279,9 +279,9 @@ data.tar.gz       ./opt/zaixia/{内核,启动器,README,LICENSE}
 <p><b>两个必踩的坑</b>：①data.tar 里必须先写目录条目（<code>./opt/</code>、<code>./opt/zaixia/</code>…），少了会报 <code>unable to create ... No such file or directory</code>——dpkg 不替你补父目录；②<code>postrm</code> 要先 <code>pkill</code> 掉内核再删文件，进程还在写的时候删目录会留残渣。</p>
 </blockquote>
 <p>装完自检：</p>
-<pre><code class="language-bash">dpkg-deb -I zaixia_1.1.3_amd64.deb
-dpkg -c  zaixia_1.1.3_amd64.deb | grep '^d'
-sudo dpkg -i zaixia_1.1.3_amd64.deb && zaixia
+<pre><code class="language-bash">dpkg-deb -I zaixia_1.1.4_amd64.deb
+dpkg -c  zaixia_1.1.4_amd64.deb | grep '^d'
+sudo dpkg -i zaixia_1.1.4_amd64.deb && zaixia
 </code></pre>
 <p>启动器要点：探活 <code>/api/v1/info</code>，端口没起就拉起内核并轮询 20 秒；窗口按 <code>google-chrome → chromium → microsoft-edge → brave → vivaldi → opera</code> 顺序找 Chromium 系浏览器，用 <code>--app=</code> 开无地址栏窗口，全无则回落 <code>xdg-open</code>。</p>
 <h2 id="5-browser">5. 浏览器扩展</h2>

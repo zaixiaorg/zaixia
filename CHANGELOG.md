@@ -5,6 +5,74 @@
 
 ---
 
+## 1.1.5 — 2026-12-23（桌面）
+
+### 新增：网络档位自适应（不按开发机定标）
+
+- 现象：同一版本，宽带用户跑得动、手机热点用户连上一堆却不动。原因是 HTTP 连接数与并发是一套固定值，写死在 `tuning.go` 里，那套值是照开发机（有线、低延迟）拍的。
+- 改法：新增 `core/netadapt.go`。启动时探一次链路类型（按网卡名判 ethernet / wifi / 蜂窝）与 RTT，落到三档——保守 8 连接 3 并发、标准 16 / 5、激进 32 / 8；不覆盖用户手改过的值，只覆盖占位值与上一次自动写入的值。存档在存储目录 `net-mode.txt`，REST 入口 `GET/POST /api/app/netprofile`。
+- 探测目标换了端口：原来探 TCP 53，实测三家运营商只通一家——53 被当作 DNS 滥用封掉，正常网络会被判成受限、全员降档。改成 443 的 DoH 端点（`120.53.53.53` / `223.5.5.5` / `1.12.12.12`），三目标至少两个可达才升档。
+- 界面：设置面板新增「网络档位」四个按钮，描述行写明当前档位、HTTP 连接数、并发数与探测结果。
+
+### 修复：`http.connections` 硬编码
+
+- `tuning.go` 里把 `http.connections` 一律提到 32 的那段删掉了，改由档位决定；否则自适应刚算完就被提上去，等于没做。
+
+### 版本
+
+- 安装包 30,971,312 字节，MD5 `58db91c6d4eabba54605b485bf01fda9`，code 10105。
+
+---
+
+## 1.3.9 — 2026-12-23（安卓）
+
+### 修复：安卓上链路类型永远是 unknown，档位判断失效
+
+- 现象：内核在安卓 app 进程里调 `net.Interfaces()` 被系统拦，读不到网卡名，`linkKindOf()` 永远返回 unknown，等于 1.1.5 那套自适应在移动端完全没生效。
+- 改法：新增 `android/.../core/NetInfo.java`，用 `ConnectivityManager` 判定 wifi / cellular / ethernet，通过 `POST /api/app/netprofile {"link":"wifi"}` 回传内核；内核侧加 `net-link.txt` 存档位，`linkKindOf(hint)` 有 hint 时直接用，不再依赖接口名。`registerDefaultNetworkCallback` 监听切换，换网自动重报。
+- 验证（x86_64 模拟器）：修复前 `GET` 返回 `"link":"unknown"`；修复后 `"link":"wifi","rttMs":15,"httpConns":16,"maxRunning":5`。切「保守」后 `mode=conservative, httpConns=8, maxRunning=3`。
+
+### 新增：「我的」页网络档位入口
+
+- 右侧显示当前档位，点开是自定义弹窗（说明 + 四个单选 + 取消/确定）。用自定义 View 而不是 `setSingleChoiceItems`：后者与 `setMessage` 共存时列表会被顶掉不显示。
+
+### 版本
+
+- 安装包 33,504,982 字节，MD5 `ca70098e2077001542f88762dcd3201e`，仅 arm64，code 22。
+
+---
+
+## 1.1.4 — 2026-12-23（Linux）
+
+### 修复：tar.gz 缺 `start.sh`，文档却让执行它
+
+- 现象：包内 README 第一步写 `./start.sh`，但 1.1.3 及更早的 tar.gz 里从来没有这个文件，手动解压的用户直接卡住。
+- 改法：打进 `start.sh`（0o755），读 `PORT` / `ADDR` 环境变量起内核，等 `/api/v1/info` 通再 `xdg-open` 开界面。
+
+### 同步
+
+- 内核与桌面 1.1.5 同源，含网络档位自适应、删除流程后台收尾、建任务参数大小写兼容。
+- deb 依赖只有 `ca-certificates`，`Installed-Size` 与 `md5sums` 重算。
+
+### 版本
+
+- tar.gz 25,433,360 字节，MD5 `35ad66132633692390322053d6d714b5`；deb 25,466,302 字节，MD5 `279f90cecde1a75906dfa9be534a8aa0`。
+
+---
+
+## 1.0.6 — 2026-12-23（Win7）
+
+### 同步
+
+- Win7 分支（内核 gopeed v1.5.2 / Go 1.20）接入同一套网络档位逻辑与手动锁档，不再固定 32 连接。
+- 底座不变：.NET Framework 4.8 + WebView2 109；ED2K、全局限速、上传速率统计仍不提供，界面标注。
+
+### 版本
+
+- 安装包 14,433,119 字节，MD5 `a492eeaa373ce1aab6ddee6ecf69c2f3`，code 10006。
+
+---
+
 ## 1.3.8 — 2026-12-23（安卓）
 
 内核与桌面端 1.1.4 同源，附带一个只有真机能暴露的启动缺陷。

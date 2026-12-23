@@ -1,7 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​‌​‌‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​​​​​‌​‌‌‌‌​‌​‌​‌​‌​‌‌‌​​​​​‌‌​​‌​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌‌​​‌​​​‌​‌‌‌​​‌‌​​​‌‌​‌‌‌​​‌‌‍
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -30,7 +26,7 @@ namespace Zaixia
         const string API = "https://www.zaixia.org/api/version.json";
         const string CHANNEL = "windows";
         /// <summary>当前程序版本，界面「关于」也读它，发版只改这一处</summary>
-        internal const string VER = "1.1.3";
+        internal const string VER = "1.1.5";
         /// <summary>
         /// 由 VER 自动折成的单调 build 号（1.1.3 → 10103）。
         /// 原来是手写的常量，1.1.2 发版时只改了 VER 忘了改它（还是 10011），

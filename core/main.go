@@ -93,6 +93,7 @@ type app struct {
 	exeDir    string
 	storage   string
 	startedAt time.Time
+	netProf   *netProfile
 }
 
 func main() {
@@ -182,9 +183,12 @@ func main() {
 	if store.MaxRunning == 0 {
 		store.MaxRunning = 5
 	}
-	// 网络参数调优：tracker 订阅换国内镜像、固定 BT/ED2K 监听端口、
-	// HTTP 连接数提到 32。只改占位值，用户手工调过的不动。
+	// 网络参数调优：tracker 订阅换国内镜像、固定 BT/ED2K 监听端口。
+	// 只改占位值，用户手工调过的不动。
 	tuneNetwork(store)
+	// 再按真实链路定档：探链路类型与 RTT，落到保守/标准/激进三档，
+	// 用户可用 /api/app/netprofile 锁定某一档。
+	a.netProf = applyNetProfile(store, *storageDir, "")
 	// ED2K 服务器列表：本地已有副本就把内核指向它，避免每次建客户端都去
 	// 外网拉 server.met（国内时通时不通）
 	a.tuneED2KServerMet(store)
@@ -491,6 +495,49 @@ func (a *app) handleAPI(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, resp.StatusCode, resp.Body)
 }
 
+// ---------------------------------------------------------------- 网络档位
+// GET  返回当前探测结果与生效档位
+// POST {"mode":"auto|conservative|standard|aggressive"} 锁定档位并立即应用
+func (a *app) handleNetProfile(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		writeJSON(w, 200, map[string]any{"code": 0, "data": a.netProf})
+	case http.MethodPost:
+		var req struct {
+			Mode string `json:"mode"`
+			Link string `json:"link"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		// 壳层（安卓）会用系统 API 判断链路类型后回传，这里先落盘再用
+		if lk := strings.TrimSpace(strings.ToLower(req.Link)); lk != "" {
+			if err := saveLinkHint(a.storage, lk); err != nil {
+				writeJSON(w, 200, map[string]any{"code": 1002, "msg": err.Error()})
+				return
+			}
+		}
+		mode := strings.TrimSpace(strings.ToLower(req.Mode))
+		if mode == "" {
+			mode = loadNetMode(a.storage)
+		}
+		if err := saveNetMode(a.storage, mode); err != nil {
+			writeJSON(w, 200, map[string]any{"code": 1002, "msg": err.Error()})
+			return
+		}
+		cfg, err := a.dl.GetConfig()
+		if err != nil {
+			writeJSON(w, 200, map[string]any{"code": 1000, "msg": err.Error()})
+			return
+		}
+		a.netProf = applyNetProfile(cfg, a.storage, mode)
+		if err := a.dl.PutConfig(cfg); err != nil {
+			log.Printf("写入网络档位配置失败: %v", err)
+		}
+		writeJSON(w, 200, map[string]any{"code": 0, "data": a.netProf})
+	default:
+		writeJSON(w, 405, map[string]any{"code": 1002, "msg": "method not allowed"})
+	}
+}
+
 // ---------------------------------------------------------------- 应用扩展端点
 func (a *app) handleAppAPI(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
@@ -517,6 +564,8 @@ func (a *app) handleAppAPI(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, 405, map[string]any{"code": 1002, "msg": "method not allowed"})
+	case "/api/app/netprofile":
+		a.handleNetProfile(w, r)
 	case "/api/app/theme":
 		if r.Method == http.MethodPost {
 			var req struct {

@@ -1,7 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌‌​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​​‌‌​‌‌‌​​‌​‌‌‌‌​‌‌​​‌​​​‌‌​​‌​‌​‌‌‌​​‌‌​‌‌​‌​‌‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​​​​​‌​‌‌‌‌​‌​‌​‌​‌​‌‌‌​​​​​‌‌​​‌​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​‌​‌​‌‌‌​​‌​​​‌​‌‌‌​​‌‌​​​‌‌​‌‌‌​​‌‌‍
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -30,7 +26,7 @@ namespace Zaixia
     {
         const string API = "https://www.zaixia.org/api/version.json";
         const string CHANNEL = "windows7";
-        const string VER = "1.0.5";
+        const string VER = "1.0.6";
         const int CODE = 10005;
 
         // Win7 默认不启用 TLS1.2，不显式打开连不上 https://www.zaixia.org

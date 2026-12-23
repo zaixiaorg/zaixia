@@ -14,8 +14,8 @@
     <Product>在下 Zaixia</Product>
     <AssemblyTitle>在下 下载器</AssemblyTitle>
     <Description>高性能多协议下载器（HTTP/BT/磁力/HLS/FTP/ED2K）</Description>
-    <Version>1.1.3</Version>
-    <FileVersion>1.1.3.0</FileVersion>
+    <Version>1.1.5</Version>
+    <FileVersion>1.1.5.0</FileVersion>
     <Copyright>作者 Holin</Copyright>
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
     <ApplicationIcon>zaixia.ico</ApplicationIcon>

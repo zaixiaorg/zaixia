@@ -1,7 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​​‌​‌‌‌‌​‌‌‌​‌​​​‌‌‌​‌​‌​‌‌​‌‌‌​​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​‌‌‌​​‌​‌‌‌​​‌‌​​‌‌‌​‌‌​‌‌‌‌‍
 package main
 
 import (
@@ -74,13 +70,10 @@ func tuneNetwork(cfg *base.DownloaderStoreConfig) bool {
 		changed = true
 	}
 
-	// ---- HTTP：16 连接对多段直链/网盘回源偏保守，提到 32
-	httpc := section("http")
-	conns := asInt(httpc["connections"])
-	if conns == 0 || conns == legacyHTTPDefaultDef {
-		httpc["connections"] = defaultHTTPConns
-		changed = true
-	}
+	// ---- HTTP 连接数不在这里定死
+	// 原来这里把 connections 一律提到 32，等于按开发机的宽带假装所有用户都是同样链路。
+	// 现在交给 netadapt.go：先探链路类型与 RTT，再按保守/标准/激进三档落地，
+	// 并且用户手动改过的值不会被覆盖。
 
 	// ---- .torrent 链接自动转 BT 任务
 	// 上游 Gopeed 有这个能力（http/ftp 段 autoTorrent），但默认关着：
@@ -104,8 +97,8 @@ func tuneNetwork(cfg *base.DownloaderStoreConfig) bool {
 	}
 
 	if changed {
-		log.Printf("网络参数已调优：bt.port=%v ed2k=%v/%v http.conns=%v",
-			bt["listenPort"], ed2k["listenPort"], ed2k["udpPort"], httpc["connections"])
+		log.Printf("网络参数已调优：bt.port=%v ed2k=%v/%v",
+			bt["listenPort"], ed2k["listenPort"], ed2k["udpPort"])
 	}
 	return changed
 }

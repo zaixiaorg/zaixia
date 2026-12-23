@@ -1,8 +1,4 @@
 <?php
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​​‌​‌​​‌​‌‌‌‌​‌‌​​‌‌​​‌‌​​‌​‌​‌‌​​‌​‌​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​​‌​‌‌‌‌​‌‌‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌‌​‌​​​​‌​‌‌‌​​‌‌‌​​​​​‌‌​‌​​​​‌‌‌​​​​‍
 declare(strict_types=1);
 /**
  * 在下 Zaixia · 留言提交端点
@@ -80,7 +76,7 @@ if ($hook !== '') {
           . ' · ' . (FB_KINDS[$kind] ?? '其他') . "\n"
           . mb_substr($body, 0, 120, 'UTF-8')
           . ($pending ? "\n（含链接，已暂扣待审）" : '')
-          . "\nhttps://www.zaixia.org/admin/index.php?p=msgs";
+          . "\nhttps://www.zaixia.org/zx-9f2c7e/index.php?p=msgs";
     fb_notify($hook, $text);
 }
 

@@ -1,7 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌​​​​‌​‌‌​‌‌‌​​‌‌​​‌​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌​​‌​‌‌​​‌​​​​‌​‌‌‌‌​‌‌​​​​‌​‌‌‌​​​​​‌‌‌​​​​​​‌​‌‌‌‌​‌‌‌​​‌‌​‌‌‌​​‌​​‌‌​​​‌‌​​‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​​‌​‌‌​‌​​‌​‌‌​‌‌‌​​​‌​‌‌‌‌​‌‌​‌​‌​​‌‌​​​​‌​‌‌‌​‌‌​​‌‌​​​​‌​​‌​‌‌‌‌​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​‌​​‌​‌‌‌‌​‌‌​‌​​​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​‌‌‌​​​‌​‌‌‌‌​‌‌‌‌​‌​​‌‌​​​​‌​‌‌​‌​​‌​‌‌‌‌​​​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌‌​‌​​‌‌​‌​‌‌​​​​‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌​​​​​‌​‌‌​​​‌‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌‌‌​​‌​​‌​‌‌‌​​‌‌​‌​‌​​‌‌​​​​‌​‌‌‌​‌‌​​‌‌​​​​‌‍
 package com.holin.zaixia;
 
 import android.content.Intent;
@@ -18,6 +14,7 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.holin.zaixia.core.CoreService;
+import com.holin.zaixia.core.NetInfo;
 import com.holin.zaixia.core.Update;
 import com.holin.zaixia.ui.DownloadsFragment;
 import com.holin.zaixia.ui.MineFragment;
@@ -97,6 +94,10 @@ public class MainActivity extends AppCompatActivity {
 
         // 内核托管到前台服务，熄屏不被回收
         ContextCompat.startForegroundService(this, new Intent(this, CoreService.class));
+
+        // 链路类型上报：内核在安卓上读不到接口名，靠这里告诉它是 Wi-Fi 还是移动网
+        NetInfo.watch(this);
+        updUi.postDelayed(() -> NetInfo.push(getApplicationContext()), 6000);
 
         // 启动即静默对一次版本，发现新版再弹；同一版本只弹一次，不烦人
         checkUpdateSilently();
@@ -227,6 +228,10 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         ft.commitAllowingStateLoss();
+        // 切到「我的」就重读一次内核状态：内核是异步起来的，页面建得比它早
+        if (idx == TAB_MINE && frags.size() > TAB_MINE && frags.get(TAB_MINE) instanceof MineFragment) {
+            ((MineFragment) frags.get(TAB_MINE)).refreshNet();
+        }
     }
 
     @Override

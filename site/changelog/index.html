@@ -60,6 +60,57 @@
     <ol class="timeline">
       <li class="tl-item">
         <div class="tl-head">
+          <span class="tl-ver">v1.1.5</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">连接数不再按开发机拍死：按链路类型自动定档</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>网络档位</b>：HTTP 连接数与并发过去是一套固定值，宽带和手机热点用同一套数。现在启动探一次链路类型（有线 / Wi-Fi / 移动网）与延迟，落到三档：保守 8 连接 3 并发、标准 16 / 5、激进 32 / 8。设置面板里能手动锁档，锁了就不再随网络变化。</li>
+          <li><b>探测目标换了端口</b>：原来探 TCP 53 判断连通性，实测三家运营商只通一家——53 被当 DNS 滥用封掉，正常网络会被判成受限、所有人一起降档。改成 443 的 DoH 端点，三目标中至少两目标可达才升档。</li>
+          <li><b>手改的值不再被覆盖</b>：只有占位值或上一次由自动定档写入的值才会被重新计算，用户自己调过的连接数原样保留。</li>
+          <li><b>体积</b>：29.5 MB（30,971,312 字节），code 10105，覆盖安装即升级，任务与订阅保留。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.3.9</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">安卓端也算得对档位了：链路类型改由系统接口上报</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>一个真缺陷</b>：安卓给应用进程的权限里读不到网卡名，内核拿到的链路类型永远是 unknown，档位判断等于没生效——移动网用户照样被按宽带的连接数去连，表现是连上一堆却跑不动。现在 App 用系统 ConnectivityManager 判定 Wi-Fi / 移动网 / 有线，回传内核再定档。</li>
+          <li><b>「我的」页新增「网络档位」</b>：右侧直接显示当前档位，点开能在自动 / 保守 / 标准 / 激进里锁一个；说明行写明探测到的链路与延迟。</li>
+          <li><b>换网自动重算</b>：Wi-Fi 与移动网之间切换会重新上报链路，档位跟着变，不用手动点。</li>
+          <li><b>体积</b>：32.0 MB（33,504,982 字节），仅 arm64，code 22。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.1.4 · Linux</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">Linux 包补上 start.sh：文档让执行的文件以前不在包里</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>内核与桌面同源</b>：删除大任务即时返回、建任务参数大小写兼容、清理失败不复活任务，这些在 Linux 版同样是修好的状态。</li>
+          <li><b>补 start.sh</b>：tar.gz 的 README 一直写着 <span class="kbd">./start.sh</span>，但包里从来没有这个文件，手动解压的用户会直接卡在第一步。现在带上了，读取 PORT / ADDR 环境变量，起内核后自动打开界面。</li>
+          <li><b>网络档位</b>：同样按链路类型定连接数与并发，服务器上只跑内核时可用环境变量覆盖。</li>
+          <li><b>体积</b>：tar.gz 24.3 MB（25,433,360 字节），deb 24.3 MB（25,466,302 字节），deb 依赖只有 ca-certificates。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.6</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">Win7 分支跟上网络档位</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>同一套档位逻辑</b>：Win7 分支用的内核版本更老（gopeed v1.5.2 / Go 1.20），之前没有自适应，连接数写死。这版把档位判断与手动锁档补齐，行为与桌面版一致。</li>
+          <li><b>底座不变</b>：仍是 .NET Framework 4.8 + WebView2 109，Win7 SP1 装完即用；ED2K、全局限速、上传速率统计仍不提供，界面上标注清楚。</li>
+          <li><b>体积</b>：13.8 MB（14,433,119 字节），code 10006。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
           <span class="tl-ver">v1.3.8</span>
           <span class="tl-date">2026-12-23</span>
           <span class="tl-tag">安卓端跟上内核：删任务即时、设置不再丢</span>

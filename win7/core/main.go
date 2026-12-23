@@ -1,7 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌‌​‌‌‌​‌‌​‌​​‌​‌‌​‌‌‌​​​‌‌​‌‌‌​​‌​‌‌‌‌​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​​‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​​‌​‌‌​‌​​‌​‌‌​‌‌‌​​​‌​‌‌‌​​‌‌​​‌‌‌​‌‌​‌‌‌‌‍
 // 在下 Zaixia —— 高性能多协议下载器（自研外壳 + 自有界面）
 //
 // 说明：
@@ -98,6 +94,7 @@ type app struct {
 	exeDir     string
 	storage    string
 	startedAt  time.Time
+	netProf    *netProfile
 }
 
 func main() {
@@ -180,9 +177,10 @@ func main() {
 	if store.MaxRunning == 0 {
 		store.MaxRunning = 5
 	}
-	// 网络参数调优：tracker 订阅换国内镜像、固定 BT/ED2K 监听端口、
-	// HTTP 连接数提到 32。只改占位值，用户手工调过的不动。
+	// 网络参数调优：tracker 订阅换国内镜像、固定 BT/ED2K 监听端口
 	tuneNetwork(store)
+	// 网络档位：按链路类型 + RTT 定 HTTP 连接数与并发，用户可手动锁档
+	a.netProf = applyNetProfile(store, *storageDir, "")
 	if err := a.dl.PutConfig(store); err != nil {
 		log.Printf("写入初始配置失败: %v", err)
 	}
@@ -469,9 +467,51 @@ func (b *bufferedResponse) Header() http.Header { return b.header }
 func (b *bufferedResponse) WriteHeader(code int) { b.status = code }
 func (b *bufferedResponse) Write(p []byte) (int, error) { return b.body.Write(p) }
 
+// handleNetProfile 网络档位：读当前判定结果，或按用户选择锁档。
+// link 字段给壳层用：安卓/部分平台内核读不到接口名，由壳层告知链路类型。
+func (a *app) handleNetProfile(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		writeJSON(w, 200, map[string]any{"code": 0, "data": a.netProf})
+	case http.MethodPost:
+		var req struct {
+			Mode string `json:"mode"`
+			Link string `json:"link"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if lk := strings.TrimSpace(strings.ToLower(req.Link)); lk != "" {
+			if err := saveLinkHint(a.storage, lk); err != nil {
+				writeJSON(w, 200, map[string]any{"code": 1002, "msg": err.Error()})
+				return
+			}
+		}
+		mode := strings.TrimSpace(strings.ToLower(req.Mode))
+		if mode == "" {
+			mode = loadNetMode(a.storage)
+		}
+		if err := saveNetMode(a.storage, mode); err != nil {
+			writeJSON(w, 200, map[string]any{"code": 1002, "msg": err.Error()})
+			return
+		}
+		cfg, err := a.dl.GetConfig()
+		if err != nil {
+			writeJSON(w, 200, map[string]any{"code": 1000, "msg": err.Error()})
+			return
+		}
+		a.netProf = applyNetProfile(cfg, a.storage, mode)
+		if err := a.dl.PutConfig(cfg); err != nil {
+			log.Printf("写入网络档位配置失败: %v", err)
+		}
+		writeJSON(w, 200, map[string]any{"code": 0, "data": a.netProf})
+	default:
+		writeJSON(w, 405, map[string]any{"code": 1002, "msg": "method not allowed"})
+	}
+}
+
 // ---------------------------------------------------------------- 应用扩展端点
-func (a *app) handleAppAPI(w http.ResponseWriter, r *http.Request) {
-	switch r.URL.Path {
+func (a *app) handleAppAPI(w http.ResponseWriter, r *http.Request) {	switch r.URL.Path {
+	case "/api/app/netprofile":
+		a.handleNetProfile(w, r)
 	case "/api/app/caps":
 		// 版本能力表：前端靠它决定哪些功能渲染、哪些标成"该版本不支持"。
 		// Win7 兼容版用 v1.5.2 内核，ED2K / 全局限速 / 上传统计三项确实没有，
