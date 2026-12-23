@@ -60,6 +60,33 @@
     <ol class="timeline">
       <li class="tl-item">
         <div class="tl-head">
+          <span class="tl-ver">v1.3.11</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">安卓端同享 Range 降级：卡在 0 B 的电驴样本这次下完了</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>内核同步</b>：与桌面 1.1.6 同一份修复。部分 CDN 一并发就忽略 Range（回 200 全量），此前直接判任务失败；现在并行阶段识别到就全停、删半成品、连接数钉成 1，重新探测大小与断点后单连接续下。</li>
+          <li><b>真机级验证</b>：Android 14 / x86_64 模拟器装 1.3.11，本地起「前两个 Range 回 206、之后一律回 200」的源站，8 MB 任务以 4 连接发起 → 任务「已完成 · 8.0 MB」，落地 8,388,608 B，MD5 <code>ba5b4ec4f81c881879f2f7d68f01fb69</code> 与源逐字节一致。</li>
+          <li><b>历史失败样本</b>：同一台机器上，此前报 <code>server ignored HTTP range request</code> 且进度长期卡在 0 B 的 <code>lr-108.tar.gz</code>，在 1.3.11 里完整下完（25,435,098 B）。</li>
+          <li><b>体积</b>：32.03 MB（33,585,586 字节），versionCode 24，覆盖安装 1.3.10 即升级，任务与观看记录保留。仅 arm64-v8a。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.1.6</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">同一链接时好时坏：并发阶段被忽略 Range 不再判任务失败</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>症状</b>：部分 CDN 与鉴权对象存储（常见于网盘直链、企业对象存储）单连接下载守规矩，一旦并发就忽略 Range 头、直接回 200 全量。内核原有的守卫会把这种回包判成错误并终止任务，用户看到的是「同一个链接，有时候能下、有时候直接失败」，重试也永远不恢复。</li>
+          <li><b>改法</b>：并行阶段一旦识别到「Range 被忽略」，先整洁停掉全部连接，删除半成品，把连接数钉成 1，重新探测目标大小与断点后以单连接续下。不再拿完整 200 的响应去拼接已并行写入的文件——那会产出损坏文件。</li>
+          <li><b>不会死循环</b>：降级每个任务只做一次（原子标记），坏源不会来回重试空转；单连接仍被忽略时按原有的顺序回退路径处理。</li>
+          <li><b>验证</b>：本地起一个「前两个 Range 请求正常、之后一律 200 全量」的源站，8 MB 任务、4 连接发起，任务正常完成，落地文件与源逐字节一致（MD5 BA5B4EC4F81C881879F2F7D68F01FB69），内核日志打出 <code>origin ignored byte ranges while parallel, restarting sequentially</code>。同场景另加回归用例 <code>pkg/download/range_parallel_test.go</code>。</li>
+          <li><b>体积</b>：29.53 MB（30,969,203 字节），code 10106，覆盖安装即升级，任务列表与设置保留。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
           <span class="tl-ver">v1.1.5</span>
           <span class="tl-date">2026-12-23</span>
           <span class="tl-tag">连接数不再按开发机拍死：按链路类型自动定档</span>
@@ -71,6 +98,19 @@
           <li><b>体积</b>：29.5 MB（30,968,236 字节），code 10105，覆盖安装即升级，任务与订阅保留。</li>
         <li><b>内核版本号修正（同日热修）</b>：内置内核此前把 /api/v1/info 的版本报成 dev，自动更新核对与问题排查都对不上号。改成编译期注入 + 启动参数双通道，直接双击内核或由壳拉起都回 1.1.5。</li>
 </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.1.5 · Linux</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">Linux 端跟上 Range 降级，deb 与 tar.gz 同批更新</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>内核同步</b>：与桌面 1.1.6 同一份内核，版本号 1.1.5。并发阶段被忽略 Range 时改为全停后单连接重下，每个任务只降级一次。</li>
+          <li><b>deb 内启动脚本</b>：<code>/opt/zaixia/zaixia</code> 里的 <code>-ver 1.1.4 -vcode 10104</code> 同步为 <code>1.1.5 / 10105</code>，装完核对版本不会再对不上。</li>
+          <li><b>实跑验证</b>：Ubuntu 22.04 x86_64 上解包直接拉起内核，<code>/api/v1/info</code> 返回 <code>{"os":"linux","arch":"amd64","version":"1.1.5"}</code>，ED2K 服务器列表与 Kad 节点表正常加载。</li>
+          <li><b>包</b>：tar.gz 25,435,098 B / MD5 <code>39e8bb66…</code>；deb 22,314,926 B / MD5 <code>2f512363…</code>，属主 root:root，含 <code>/usr/local/bin/zaixia</code> 软链与菜单图标。</li>
+        </ul>
       </li>
       <li class="tl-item">
         <div class="tl-head">
@@ -113,6 +153,20 @@
           <li><b>体积</b>：tar.gz 24.3 MB（25,432,603 字节），deb 24.3 MB（25,465,510 字节），deb 依赖只有 ca-certificates。</li>
         <li><b>内核版本号修正（同日热修）</b>：/api/v1/info 现在报 1.1.4 而不是 dev，核对版本不用再猜。install.sh 里的校验值已同步。</li>
 </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.0.7</span>
+          <span class="tl-date">2026-12-24</span>
+          <span class="tl-tag">Win7 分支补上 Range 降级：同一个链接不再一段人下得动、一段人报错</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>核心修复</b>：有些源站单连接守规矩、一并发就忽略 Range 直接回完整 200。老内核把这份完整响应当成某个分块往文件中间写，字节全乱，最后判任务失败并提示 <span class="kbd">server ignored HTTP range request</span>。这版识别到这种情况就停掉并发、把连接数降到 1 从头重下，文件逐字节一致，每个任务只降一次。</li>
+          <li><b>顺序兜底</b>：源站永久忽略 Range（单连接也回 200）时，单连接直接把整份响应顺序落盘，不再一次失败就报错。</li>
+          <li><b>外壳版本号对齐</b>：上一版壳自报 1.0.6 / code 10005，与 version.json 的 10006 不一致，检查更新会误提示有新版。现在统一 1.0.7 / 10007。</li>
+          <li><b>实测</b>：本地探针源模拟"并发忽略 Range"，4 连接建任务 → 触发降级 → 连接数 4→1 → 状态 done，8 MB 落盘逐字节一致；回归用例 <span class="kbd">TestDownloader_ParallelRangeIgnoredRestartsSequentially</span> 已进工程。</li>
+          <li><b>体积</b>：14.7 MB（15,412,437 字节），code 10007，覆盖安装即升级。</li>
+        </ul>
       </li>
       <li class="tl-item">
         <div class="tl-head">
@@ -257,7 +311,7 @@
       </li>
       <li class="tl-item">
         <div class="tl-head">
-          <span class="tl-ver">v1.0.6</span>
+          <span class="tl-ver">v1.0.7</span>
           <span class="tl-date">2026-12-22</span>
           <span class="tl-tag">安装包瘦身 · 手动检查更新</span>
         </div>

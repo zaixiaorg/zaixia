@@ -2044,7 +2044,7 @@ function patchRow(t) {
 function drawSpark() {
   const cv = $('#spark');
   const dpr = window.devicePixelRatio || 1;
-  const cssW = 132, cssH = 34;
+  const cssW = 120, cssH = 28;
   if (cv.width !== Math.round(cssW * dpr) || cv.height !== Math.round(cssH * dpr)) {
     cv.width = Math.round(cssW * dpr);
     cv.height = Math.round(cssH * dpr);
@@ -2074,21 +2074,26 @@ function drawSpark() {
     return;
   }
 
-  const max = Math.max(...data, 1);
+  const max = Math.max(...data, 1) * 1.22;   // 留 22% 顶部余量，速度平稳时不至于把面积填满成色块
+  const minV = Math.min(...data);
+  // 速度几乎平稳时只描线不填充：否则面积会渲染成一整块橙条，看起来像空占位
+  const flat = (Math.max(...data) - minV) <= Math.max(...data) * 0.10;
   const stepX = w / (data.length - 1);
   const px = (i) => i * stepX;
   const py = (v) => h - (v / max) * (h - 4) - 2;
 
-  const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, 'rgba(245,165,36,.22)');
-  grad.addColorStop(1, 'rgba(245,165,36,0)');
-  ctx.beginPath();
-  ctx.moveTo(px(0), h);
-  data.forEach((v, i) => ctx.lineTo(px(i), py(v)));
-  ctx.lineTo(px(data.length - 1), h);
-  ctx.closePath();
-  ctx.fillStyle = grad;
-  ctx.fill();
+  if (!flat) {
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(245,165,36,.14)');
+    grad.addColorStop(1, 'rgba(245,165,36,0)');
+    ctx.beginPath();
+    ctx.moveTo(px(0), h);
+    data.forEach((v, i) => ctx.lineTo(px(i), py(v)));
+    ctx.lineTo(px(data.length - 1), h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
 
   ctx.beginPath();
   data.forEach((v, i) => (i ? ctx.lineTo(px(i), py(v)) : ctx.moveTo(px(i), py(v))));

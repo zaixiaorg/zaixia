@@ -26,8 +26,8 @@ namespace Zaixia
     {
         const string API = "https://www.zaixia.org/api/version.json";
         const string CHANNEL = "windows7";
-        const string VER = "1.0.6";
-        const int CODE = 10005;
+        const string VER = "1.0.7";
+        const int CODE = 10007;
 
         // Win7 默认不启用 TLS1.2，不显式打开连不上 https://www.zaixia.org
         static readonly HttpClient Http = CreateHttp();

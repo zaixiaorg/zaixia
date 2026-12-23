@@ -20,8 +20,8 @@
     <Product>在下 Zaixia（Win7 兼容版）</Product>
     <AssemblyTitle>在下 下载器</AssemblyTitle>
     <Description>多协议下载器 Win7 兼容版（HTTP/BT/磁力/FTP）</Description>
-    <Version>1.0.6</Version>
-    <FileVersion>1.0.6.0</FileVersion>
+    <Version>1.0.7</Version>
+    <FileVersion>1.0.7.0</FileVersion>
     <Copyright>作者 Holin</Copyright>
     <ApplicationIcon>zaixia.ico</ApplicationIcon>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>

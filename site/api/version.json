@@ -1,88 +1,89 @@
 {
   "schema": 1,
   "site": "https://www.zaixia.org",
-  "generated": "2026-12-23T21:18:50+08:00",
+  "generated": "2026-12-24T00:10:51+08:00",
   "author": "Holin",
   "note": "各端最新版本清单。客户端按 code 单调比对，不要按字符串比较版本号。",
   "platforms": {
     "windows": {
       "name": "在下 Windows",
-      "version": "1.1.5",
-      "code": 10105,
-      "file": "Zaixia-1.1.5-win64.zip",
-      "url": "https://www.zaixia.org/download/Zaixia-1.1.5-win64.zip",
-      "size": 30968236,
-      "md5": "c5d393216912467671b7194ef6d6c93c",
+      "version": "1.1.6",
+      "code": 10106,
+      "file": "Zaixia-1.1.6-win64.zip",
+      "url": "https://www.zaixia.org/download/Zaixia-1.1.6-win64.zip",
+      "size": 30969203,
+      "md5": "a9749cd1908b1f2f5a1250d7da77693e",
       "abi": "x64",
       "min_os": "Windows 10 / 11",
       "force": false,
       "notes": [
-        "网络档位：连接数与并发不再按开发机拍死。启动探一次链路类型和延迟，自动在保守 / 标准 / 激进三档里定；设置里可手动锁档",
-        "设置面板新增「网络档位」四按钮，描述行直接写明当前档位、HTTP 连接数、并发数与探测结果",
-        "内核：探测目标从 TCP 53 换成 443 的 DoH 端点。运营商常封 53，实测三个目标只通一个，会把正常网络误判成受限、全员降档",
-        "内核：手改过的连接数不会被覆盖，只有占位值或上次自动写入的值才会重新定档",
-        "内核：内置内核此前把版本号报成 dev，自动更新与问题排查都对不上号；改为编译期注入真实版本，/api/v1/info 现在直接回 1.1.5"
+        "修复：部分 CDN 与对象存储「单连接守规矩、一并发就忽略 Range」，此前会直接判任务失败（同一链接时好时坏）；现在并行阶段一旦发现被忽略，自动全停改单连接重下，文件逐字节校验一致",
+        "修复：上述降级每个任务只做一次，坏源不会来回重试空转",
+        "修复：降级会重新探测目标大小与断点，半成品自动清掉，不再留下残缺文件",
+        "内核：范围请求被忽略的判定改为可识别错误类型，上层能区分「换单连接能救」与「真失败」",
+        "内核：版本号 1.1.6"
       ]
     },
     "windows7": {
       "name": "在下 Windows 7",
-      "version": "1.0.6",
-      "code": 10006,
-      "file": "Zaixia-1.0.6-win7-x64.zip",
-      "url": "https://www.zaixia.org/download/Zaixia-1.0.6-win7-x64.zip",
-      "size": 14433119,
-      "md5": "a492eeaa373ce1aab6ddee6ecf69c2f3",
+      "version": "1.0.7",
+      "code": 10007,
+      "file": "Zaixia-1.0.7-win7-x64.zip",
+      "url": "https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip",
+      "size": 15412437,
+      "md5": "59d197e76d54e5b0517673e1bb999cff",
       "abi": "x64",
       "min_os": "Windows 7 SP1",
       "force": false,
       "notes": [
-        "与桌面版 1.1.5 同一套网络档位逻辑：按链路类型和延迟定连接数，不再固定 32",
-        "底座仍是 .NET Framework 4.8 + WebView2 109，Win7 SP1 装完即用"
+        "修复：部分源站一并发就忽略 Range（单连接守规矩、多连接回 200 全量），此前 Win7 版会直接判任务失败并提示 server ignored HTTP range request；现在自动停掉并发、降为单连接从头重下，文件逐字节一致，每个任务只降级一次",
+        "内核补齐顺序兜底：即使源站永久忽略 Range，单连接也能把整份文件顺序下完，不再一次失败就报错",
+        "外壳版本号修正为 1.0.7 / 10007（上一版壳自报 1.0.6 与 10005，与 version.json 不一致，检查更新会误提示）",
+        "内核与桌面 1.1.6、Linux 1.1.5 同一处修复，三端行为一致",
+        "已用本地探针源（并发忽略 Range）实跑验证：任务状态 done、连接数 4→1、落盘 8 MB 逐字节一致"
       ]
     },
     "android": {
       "name": "在下 Android",
-      "version": "1.3.10",
-      "code": 23,
-      "file": "Zaixia-1.3.10-arm64.apk",
-      "url": "https://www.zaixia.org/download/Zaixia-1.3.10-arm64.apk",
-      "size": 33584986,
-      "md5": "56ae2208f56291dca6fa37d955066a31",
+      "version": "1.3.11",
+      "code": 24,
+      "file": "Zaixia-1.3.11-arm64.apk",
+      "url": "https://www.zaixia.org/download/Zaixia-1.3.11-arm64.apk",
+      "size": 33585586,
+      "md5": "b3c761a7eebeb4b3369e5b9bbc4f7e3d",
       "abi": "arm64-v8a",
       "min_os": "Android 7.0",
       "min_sdk": 24,
       "force": false,
       "notes": [
-        "修复 1.3.9 内核起不来：上一版内核被编成共享库（入口 0、无 linker64），安卓拒绝执行，界面一直停在「内核启动中…」；本版改回可执行 PIE，打包脚本同时加了 ELF 校验，编错不出包",
-        "起不来会说明原因：启动前先校验内核是否可执行；启动异常、进程提前退出、60 秒未监听都会写进「我的」页那行状态，点一下看完整原因",
-        "内核输出落到 App 私有目录 core-boot.log（超 256 KB 自动重写），反馈问题附上那行原因即可定位",
-        "已用 Android 14 / x86_64 干净安装实测：内核 1.5 秒就绪，真实 HTTP 任务下完并校验落地",
-        "只发 arm64，覆盖安装 1.3.9 即可，任务列表保留"
+        "修复：部分 CDN 一并发就忽略 Range，任务此前直接失败（同一链接时好时坏）；现在并行阶段识别到就全停改单连接重下，每任务只降级一次",
+        "真机级验证：Android 14 模拟器装 1.3.11，本地「前两个 Range 正常、之后一律 200」源站，8 MB 任务 4 连接发起 → 任务完成，落地 8,388,608 B、MD5 与源逐字节一致",
+        "同一台机器上，此前报「ignored HTTP range request」而卡在 0 B 的 lr-108.tar.gz 在 1.3.11 里完整下完（25,435,098 B）",
+        "内核版本号 1.3.11，覆盖安装 1.3.10 即升级，任务列表保留"
       ]
     },
     "linux": {
       "name": "在下 Linux",
-      "version": "1.1.4",
-      "code": 10104,
+      "version": "1.1.5",
+      "code": 10105,
       "file": "zaixia-linux-amd64.tar.gz",
       "url": "https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz",
-      "size": 25432603,
-      "md5": "fc64967e1b803ac9231bad5c46a38442",
+      "size": 25435098,
+      "md5": "39e8bb6635942742bee26016c4de0f2e",
       "abi": "x64",
       "min_os": "x86_64 / glibc 2.17+",
       "force": false,
       "notes": [
-        "内核与桌面版同源：删除大任务不卡界面、建任务参数大小写兼容、清理失败不复活任务",
-        "新增网络档位自适应，按链路类型与延迟定 HTTP 连接数和并发",
-        "安装包补上 start.sh：之前 README 让执行 ./start.sh，包里却没有这个文件",
-        "新增 deb 包，依赖只有 ca-certificates",
-        "内核：/api/v1/info 现在报 1.1.4 而不是 dev，核对版本不用再猜"
+        "修复：部分 CDN 与对象存储一并发就忽略 Range（单连接正常、多连接回 200 全量），此前会直接判任务失败；现在自动全停改单连接重下，文件逐字节一致，每个任务只降级一次",
+        "与桌面 1.1.6 同一份内核，版本号 1.1.5；tar.gz 与 deb 两套包同时更新",
+        "deb 包内启动脚本的版本参数同步到 1.1.5 / 10105，装完 zaixia -ver 与实际一致",
+        "已在 Ubuntu 22.04 x86_64 实跑验证：内核拉起后 /api/v1/info 返回 1.1.5"
       ],
       "deb": {
-        "file": "zaixia_1.1.4_amd64.deb",
-        "url": "https://www.zaixia.org/download/zaixia_1.1.4_amd64.deb",
-        "size": 25465510,
-        "md5": "0dda01239a5f9acf937e92e3a2a7c608"
+        "file": "zaixia_1.1.5_amd64.deb",
+        "url": "https://www.zaixia.org/download/zaixia_1.1.5_amd64.deb",
+        "size": 22314926,
+        "md5": "2f512363c403f4a5f0cd4549e452b0aa"
       }
     },
     "extension": {

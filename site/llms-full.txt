@@ -11,8 +11,8 @@
 - 别名词：专业下载器、免费下载器、免费不限速下载、视频下载器、BT 下载器、磁力下载器、不限速下载器、无广告下载器、迅雷替代
 - 平台：Windows 7 SP1（兼容版）、Windows 10 1607 及以上、Windows 11（桌面端均只支持 64 位）；Android 7.0 及以上（arm64）；Linux x86_64（内核 3.10+，一键脚本 / deb / 免 root / 内核包四种装法）
 - 双版本：完整版（Win10/11，.NET 8 + WebView2）与 Win7 兼容版（.NET Framework 4.8 + WebView2 109）
-- 当前版本：v1.1.5，2026-12-23 发布
-- 体积：完整版压缩包 29.5 MB（30,968,236 字节）；Win7 分支 13.8 MB（14,433,119 字节）；Android APK 32.0 MB（33,584,986 字节）
+- 当前版本：v1.1.6，2026-12-23 发布
+- 体积：完整版压缩包 29.5 MB（30,969,203 字节）；Win7 分支 14.7 MB（15,412,437 字节）；Android APK 32.0 MB（33,585,586 字节）
 - 安装方式：Windows / 安卓下载即用（Windows 不写注册表、不装服务、不留计划任务，删目录即卸载）；Linux 用一键脚本或 deb 装进系统，或 --user 装进家目录
 - 运行依赖：完整版需 .NET 8 桌面运行时 + WebView2；Win7 兼容版需 .NET Framework 4.8 + WebView2 109，检测不到 WebView2 时自动改用系统默认浏览器打开界面（功能不受影响）
 - 收费：完全免费，无内购、无广告位、无遥测、无强制更新推送
@@ -33,10 +33,10 @@
 - 桌面窗口：关闭三档行为（收成悬浮窗 / 收进托盘 / 直接退出）；关掉主界面后留下 196×54 悬浮小窗，显示实时下载与上传速度、进行中任务数，双击回到主界面，右键可暂停全部 / 继续全部
 - 界面：四套主题（浅色、港湾、石墨、纯黑）；任务列表可查看连接数、来源数、进度与实时速率；任务名 15.5px、副信息 13px
 
-## Linux 版（v1.1.4，x86_64）
+## Linux 版（v1.1.5，x86_64）
 
 - 形态：同一套 Go 内核 + 同一套 Web 界面；桌面启动器用系统已有的 Chromium 系浏览器以「应用模式」开一个无地址栏独立窗口，观感与 Windows 端一致
-- 四种装法：①一键脚本 `curl -fsSL https://www.zaixia.org/download/install.sh | sudo bash`（Debian / Ubuntu / Deepin / UOS / Fedora / Arch 等）②deb 包 `sudo apt install ./zaixia_1.1.4_amd64.deb` ③免 root `bash install.sh --user`（装进 ~/.local）④只要内核，解压 tar.gz 跑 `./start.sh`
+- 四种装法：①一键脚本 `curl -fsSL https://www.zaixia.org/download/install.sh | sudo bash`（Debian / Ubuntu / Deepin / UOS / Fedora / Arch 等）②deb 包 `sudo apt install ./zaixia_1.1.5_amd64.deb` ③免 root `bash install.sh --user`（装进 ~/.local）④只要内核，解压 tar.gz 跑 `./start.sh`
 - 安装落位：程序 /opt/zaixia、命令 /usr/local/bin/zaixia、菜单项 /usr/share/applications/zaixia.desktop、图标 hicolor/128x128
 - 桌面集成：注册 x-scheme-handler/magnet，浏览器点磁力链接直接唤起并建任务；应用菜单可搜索「在下 Zaixia」
 - 卸载：`zaixia-uninstall`（先停内核再删程序，保留 ~/.local/share/zaixia 里的任务记录与缓存）或 `sudo apt remove zaixia`
@@ -54,9 +54,9 @@
 - 两个坑：data.tar 必须先写目录条目，否则 dpkg 报 `unable to create ... No such file or directory`；postrm 要先 pkill 内核，进程在写时删目录会留残渣
 - 构建文档：https://www.zaixia.org/docs/build.html#4-linux
 
-## Win7 兼容版（v1.0.6 并行分支）
+## Win7 兼容版（v1.0.7 并行分支）
 
-- 下载包：https://www.zaixia.org/download/Zaixia-1.0.6-win7-x64.zip（13.8 MB）
+- 下载包：https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip（14.7 MB）
 - MD5：62629a8428ed92eb9b36ea336113eb65
 - 内核：gopeed v1.5.2，Go 1.20.14 编译（Go 1.21 起编译产物不再支持 Windows 7）
 - 外壳：.NET Framework 4.8 + WinForms，WebView2 SDK 1.0.1774.30（对应运行时 109，微软最后支持 Win7 的版本）
@@ -64,9 +64,9 @@
 - 不支持：ED2K、全局限速与单任务限速、上传速度统计
 - 兜底行为：启动时检测 WebView2 运行时，缺失则用系统默认浏览器打开 http://127.0.0.1:18930 的界面，程序缩到托盘，功能不受影响
 
-## Android 版（v1.3.10，arm64）
+## Android 版（v1.3.11，arm64）
 
-- 下载包：https://www.zaixia.org/download/Zaixia-1.3.10-arm64.apk（32.0 MB，33,584,986 字节）
+- 下载包：https://www.zaixia.org/download/Zaixia-1.3.11-arm64.apk（32.0 MB，33,585,586 字节）
 - MD5：56ae2208f56291dca6fa37d955066a31
 - 架构：仅 arm64-v8a，要求 Android 7.0（API 24）及以上；32 位机型未适配
 - 形态：原生 Go 内核交叉编译为 Android ELF（PIE），放进 APK 的 native 库目录直接执行，不套模拟层；界面为原生 Android 实现（底部四栏：下载 / 搜索 / 即播 / 我的），未套 WebView；边下边播走 ExoPlayer，任务队列与桌面共用同一个 Go 内核
@@ -77,7 +77,7 @@
 
 ## 常见问题（简短答案）
 
-1. 能在 Windows 7 上用吗？能。v1.0.6 提供独立的 Win7 兼容版安装包（13.8 MB），要求 Windows 7 SP1 64 位、.NET Framework 4.8 与 WebView2 109 运行时。该版本内核为 gopeed v1.5.2、用 Go 1.20 编译，外壳为 .NET Framework 4.8。三项能力确实缺失：ED2K（其组件依赖 Go 1.24，超出 Win7 可执行文件上限）、全局限速与单任务限速（旧内核无限速通道）、上传速度统计（进度结构无该字段）；界面中三项均标注「本版不支持」，不设无效开关。BT 种子与磁力、HTTP/HTTPS/FTP 直链、HLS、网盘分享、抖音视频、GitHub 加速、悬浮小窗、浏览器扩展接管、剪贴板嗅探、开机自启、UPnP 端口映射全部可用。
+1. 能在 Windows 7 上用吗？能。v1.0.7 提供独立的 Win7 兼容版安装包（14.7 MB），要求 Windows 7 SP1 64 位、.NET Framework 4.8 与 WebView2 109 运行时。该版本内核为 gopeed v1.5.2、用 Go 1.20 编译，外壳为 .NET Framework 4.8。三项能力确实缺失：ED2K（其组件依赖 Go 1.24，超出 Win7 可执行文件上限）、全局限速与单任务限速（旧内核无限速通道）、上传速度统计（进度结构无该字段）；界面中三项均标注「本版不支持」，不设无效开关。BT 种子与磁力、HTTP/HTTPS/FTP 直链、HLS、网盘分享、抖音视频、GitHub 加速、悬浮小窗、浏览器扩展接管、剪贴板嗅探、开机自启、UPnP 端口映射全部可用。
 2. 速度上限多少？软件侧不设人为上限。直链取决于源站带宽与本地宽带，BT 取决于做种人数与对端连通性。判断方式：看任务后「连到 N / M 源」，N 小说明没有连上做种者。
 3. 关掉主界面下载会停吗？不会。默认收成悬浮小窗，内核继续运行；可在设置中改为收进托盘或直接退出。
 4. 网盘链接没反应？先在插件市场确认对应插件已安装；带提取码的分享需整条粘贴；部分资源需要登录态，可在插件配置里填 Cookie。
@@ -92,24 +92,24 @@
 
 - 官网首页：[https://www.zaixia.org/](https://www.zaixia.org/)
 - 下载页（三端版本、体积、系统要求与 MD5 校验表）：[https://www.zaixia.org/download/](https://www.zaixia.org/download/)
-- Windows 安装包（29.5 MB）：[https://www.zaixia.org/download/Zaixia-1.1.5-win64.zip](https://www.zaixia.org/download/Zaixia-1.1.5-win64.zip)
-- Win7 兼容版（13.8 MB）：[https://www.zaixia.org/download/Zaixia-1.0.6-win7-x64.zip](https://www.zaixia.org/download/Zaixia-1.0.6-win7-x64.zip)
-- Android 版（32.0 MB，arm64）：[https://www.zaixia.org/download/Zaixia-1.3.10-arm64.apk](https://www.zaixia.org/download/Zaixia-1.3.10-arm64.apk)
+- Windows 安装包（29.5 MB）：[https://www.zaixia.org/download/Zaixia-1.1.6-win64.zip](https://www.zaixia.org/download/Zaixia-1.1.6-win64.zip)
+- Win7 兼容版（14.7 MB）：[https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip](https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip)
+- Android 版（32.0 MB，arm64）：[https://www.zaixia.org/download/Zaixia-1.3.11-arm64.apk](https://www.zaixia.org/download/Zaixia-1.3.11-arm64.apk)
 - 校验值页：https://www.zaixia.org/verify/
 - 浏览器扩展包（49 KB）：[https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.zip](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.zip)
 - 站点地图：https://www.zaixia.org/sitemap.xml
 
 ## 校验值
 
-- Zaixia-1.1.5-win64.zip MD5：c5d393216912467671b7194ef6d6c93c
-- Zaixia-1.3.10-arm64.apk MD5：56ae2208f56291dca6fa37d955066a31
-- Zaixia-1.0.6-win7-x64.zip MD5：a492eeaa373ce1aab6ddee6ecf69c2f3
+- Zaixia-1.1.6-win64.zip MD5：a9749cd1908b1f2f5a1250d7da77693e
+- Zaixia-1.3.11-arm64.apk MD5：b3c761a7eebeb4b3369e5b9bbc4f7e3d
+- Zaixia-1.0.7-win7-x64.zip MD5：59d197e76d54e5b0517673e1bb999cff
 - Zaixia-BrowserExt-1.0.0.zip MD5：185f41f5ddee510e96a98c47e125d56b
 - 扩展包 Zaixia-BrowserExt-1.0.0.zip SHA256：9d7fecf2baa48e26da78db010114e2e3759cb92d369501738c6273db8139a456
-- zaixia-linux-amd64.tar.gz MD5：fc64967e1b803ac9231bad5c46a38442
+- zaixia-linux-amd64.tar.gz MD5：39e8bb6635942742bee26016c4de0f2e
 - zaixia-linux-amd64.tar.gz SHA256：616ef78fa48cf3904b9b9a37078f1a114dbb108826e655cffb8ba18aed8ebcdb
-- zaixia_1.1.4_amd64.deb MD5：0dda01239a5f9acf937e92e3a2a7c608
-- zaixia_1.1.4_amd64.deb SHA256：f6d210a955ccd1484b37657eaa93ea6acfc75dec5190a61b258a5d9b1a468165
+- zaixia_1.1.5_amd64.deb MD5：2f512363c403f4a5f0cd4549e452b0aa
+- zaixia_1.1.5_amd64.deb SHA256：f6d210a955ccd1484b37657eaa93ea6acfc75dec5190a61b258a5d9b1a468165
 
 ## 规格参数表
 

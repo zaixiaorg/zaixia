@@ -102,7 +102,7 @@ ul.dot li b{color:var(--ink-2)}
   <div class="wrap">
     <div class="sec-head">
       <h1>帮助中心</h1>
-      <p>按当前版本编写：Windows <b>1.1.5</b>（Win7 分支 1.0.6）· Android <b>1.3.10</b> · Linux <b>1.1.4</b> · 浏览器扩展 <b>1.0.0</b>。只写已经做进包里的功能，没做的不编。</p>
+      <p>按当前版本编写：Windows <b>1.1.6</b>（Win7 分支 1.0.7）· Android <b>1.3.11</b> · Linux <b>1.1.5</b> · 浏览器扩展 <b>1.0.0</b>。只写已经做进包里的功能，没做的不编。</p>
     </div>
 
     <div class="help-step">
@@ -133,8 +133,8 @@ ul.dot li b{color:var(--ink-2)}
 
     <h3 class="h2sub">安装与依赖</h3>
     <ul class="dot">
-      <li><b>Windows 11 / 10（1607 及以上）</b>：下载 <span class="kbd">Zaixia-1.1.5-win64.zip</span>（29.5 MB），解压到任意目录双击运行。依赖 .NET 8 桌面运行时与 WebView2 Runtime，缺失时程序会给出下载指引。</li>
-      <li><b>Windows 7 SP1</b>：下载 <span class="kbd">Zaixia-1.0.6-win7-x64.zip</span>（13.8 MB）独立分支，依赖 .NET Framework 4.8 + WebView2 109。该分支不提供 ED2K、全局限速、上传速率统计三项，界面上直接标注，不留点不动的控件。</li>
+      <li><b>Windows 11 / 10（1607 及以上）</b>：下载 <span class="kbd">Zaixia-1.1.6-win64.zip</span>（29.5 MB），解压到任意目录双击运行。依赖 .NET 8 桌面运行时与 WebView2 Runtime，缺失时程序会给出下载指引。</li>
+      <li><b>Windows 7 SP1</b>：下载 <span class="kbd">Zaixia-1.0.7-win7-x64.zip</span>（14.7 MB）独立分支，依赖 .NET Framework 4.8 + WebView2 109。该分支不提供 ED2K、全局限速、上传速率统计三项，界面上直接标注，不留点不动的控件。</li>
       <li><b>不用装</b>：程序目录内的配置与下载记录就是全部状态，换机器时整个目录拷走即可。校验值见 <a href="/verify/" style="color:var(--blue)">MD5 校验页</a>。</li>
     </ul>
 
@@ -162,7 +162,7 @@ ul.dot li b{color:var(--ink-2)}
 
     <h3 class="h2sub">安装</h3>
     <ul class="dot">
-      <li>下载 <span class="kbd">Zaixia-1.3.10-arm64.apk</span>（32.0 MB）。系统提示「未知来源」时允许一次即可，来源是官网直链。</li>
+      <li>下载 <span class="kbd">Zaixia-1.3.11-arm64.apk</span>（32.0 MB）。系统提示「未知来源」时允许一次即可，来源是官网直链。</li>
       <li>只提供 <b>arm64-v8a</b>：2018 年以后的手机基本都是 arm64；极老的 32 位机型装不上，属于有意为之，不额外维护一套 32 位包。</li>
       <li>下载落盘在 App 私有目录，卸载即清理，不会在公共相册/下载目录留垃圾。</li>
     </ul>
@@ -206,7 +206,7 @@ ul.dot li b{color:var(--ink-2)}
     <h3 class="h2sub">装（挑一种）</h3>
     <ul class="dot">
       <li><b>一键脚本</b>（推荐，Debian / Ubuntu / Deepin / UOS / Fedora / Arch 都行）：<span class="kbd">curl -fsSL https://www.zaixia.org/download/install.sh | sudo bash</span>。脚本会校验 MD5，不一致就中止，不会装半成品。</li>
-      <li><b>deb 双击装</b>：下载 <span class="kbd">zaixia_1.1.4_amd64.deb</span>（24.3 MB），双击交给软件中心，或 <span class="kbd">sudo apt install ./zaixia_1.1.4_amd64.deb</span>。</li>
+      <li><b>deb 双击装</b>：下载 <span class="kbd">zaixia_1.1.5_amd64.deb</span>（21.3 MB），双击交给软件中心，或 <span class="kbd">sudo apt install ./zaixia_1.1.5_amd64.deb</span>。</li>
       <li><b>没 sudo</b>：<span class="kbd">bash install.sh --user</span>，全装进 <span class="kbd">~/.local</span>，不碰系统目录。</li>
       <li><b>服务器只要内核</b>：解压 <span class="kbd">zaixia-linux-amd64.tar.gz</span> 跑 <span class="kbd">./start.sh</span>，浏览器开 <span class="kbd">http://127.0.0.1:18930</span>，静态编译、无桌面依赖。</li>
     </ul>

@@ -5,6 +5,17 @@
 
 ---
 
+## Win7 1.0.7 — 2026-12-24（补上 Range 降级，与桌面 1.1.6 对齐）
+
+包：`Zaixia-1.0.7-win7-x64.zip` · 15,412,437 B · `59d197e76d54e5b0517673e1bb999cff` · code 10007 · SHA256 `750766f739ce6026861fccd2b08433b44c5049c0f6b16e8e157aa4d1d32fe9cc`。
+
+- Win7 内核（gopeed v1.5.2 / Go 1.20）此前缺整代 HTTP 分块逻辑，并发阶段源站忽略 `Range` 回 `200` 全量时直接判 `server ignored HTTP range request` 失败
+- `internal/protocol/http/fetcher.go`：新增 `ErrRangeIgnored`，带 Range 却收 200 时关闭 body 并上交该错误，不重试；单 chunk 覆盖全文件时改为顺序落盘兜底（源站永久忽略 Range 也能下完）
+- `pkg/download/downloader.go`：`watch()` 接入降级；新增 `demoteTaskToSequential` / `resetTaskFetcherWithConnections` / `httpExtraWithConnections`，降级时删半成品、清断点、连接数钉 1、重建 fetcher 从头下，`atomic.Bool` 保证每任务只降一次
+- 回归用例 `pkg/download/range_parallel_test.go`：8 MB payload、首个 Range 给 206 其余回 200、4 连接建任务 → 断言状态 `done`、连接数降为 1、落盘逐字节一致
+- 探针实测：触发日志 `origin ignored byte ranges while parallel, restarting sequentially`，落地 8,388,608 B，MD5 `0ffb66f31c801e87e3338b9e387d6cb0` 与源一致
+- 外壳版本号修正：`Updater.cs` 的 `VER/CODE` 由 `1.0.6 / 10005` 改为 `1.0.7 / 10007`（上版与 version.json 的 10006 不一致，检查更新会误提示），csproj `Version/FileVersion` 同步
+
 ## site — 2026-12-23（首页示意图换成完整窗口 + 截图重拍）
 
 - 首页 hero 的客户端图（`main.jpg`）由 1200×600「窗口上半截」换成真实运行的 1.1.6 整窗截图 1500×765：标题栏、队列计数、存储统计、底部状态栏完整可见；`index.html` 的 `width/height` 与 `?v=106` 同步

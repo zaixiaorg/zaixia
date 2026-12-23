@@ -27,6 +27,8 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 **官网首页示意与仓库截图重拍（2026-12-23，界面）**：首页那张客户端图原来只截到窗口上半截（1200×600 裁切），放大看像"没截完"。现在换成真实运行的 1.1.6 客户端整窗截图（1500×765，标题栏、队列、存储统计、状态栏都在），官网首页与仓库截图（`assets/screenshot/homepage.png`，2880×1937）同步换图，hero 容器也从"底部开口"改成四角圆角的完整窗口卡片。顺带修掉顶栏速度曲线在速率平稳时被填成一整块橙色的问题：波动小于 10% 时只描线不填充。
 
+**1.0.7 · 2026-12-24（Win7）**：Win7 分支终于补上桌面 1.1.6 那一代的 Range 降级。此前同一类源站在 Win7 上直接判 `server ignored HTTP range request` 失败，现在并行阶段识别到就全停、删半成品、连接数钉成 1 从头重下；源站永久忽略 Range 时单连接顺序落盘兜底。探针实测：4 连接建 8 MB 任务 → 降级 → `done`，落地逐字节一致；回归用例 `TestDownloader_ParallelRangeIgnoredRestartsSequentially` 进工程。顺带修正外壳版本号（上版自报 1.0.6 / 10005，与 version.json 的 10006 不一致，检查更新会误提示）。
+
 **三端同批（2026-12-23）**：桌面 `1.1.6`、安卓 `1.3.11`、Linux `1.1.5` 都吃到了同一个内核修复——「并发阶段源站忽略 Range 时不再判死任务」。安卓侧真机级验证：本地「前两个 Range 正常、之后一律 200」源站，8 MB 任务 4 连接发起 → 完成、MD5 与源逐字节一致；同一台机器上此前卡在 0 B 的 `lr-108.tar.gz` 这次完整下完（25,435,098 B）。Linux 侧在 Ubuntu 22.04 x86_64 实跑，`/api/v1/info` 回 `1.1.5`。
 
 **1.1.6 · 2026-12-23（桌面）**：修「同一个链接，有时候能下、有时候直接失败」。部分 CDN 与鉴权对象存储单连接守规矩、一并发就忽略 `Range` 直接回 `200` 全量，内核原来的守卫把这种情况判成整任务失败，重试永远不恢复。现在并行阶段识别到 Range 被忽略，先整洁停掉全部连接、删半成品、把连接数钉成 1，重新探测大小与断点后单连接续下；降级每任务只做一次，坏源不会空转。已验证：本地「前两个 Range 正常、之后一律 200」的源站，8 MB 任务 4 连接发起，任务正常完成、落地 MD5 `ba5b4ec4…` 与源逐字节一致，日志有 `origin ignored byte ranges while parallel, restarting sequentially`；回归用例 `pkg/download/range_parallel_test.go` 覆盖同场景。
@@ -121,7 +123,7 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 | 端 | 文件 | GitHub 下载 | 官网下载 |
 | --- | --- | --- | --- |
 | Windows 10 / 11（x64） | Zaixia-1.1.6-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.6/Zaixia-1.1.6-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.6-win64.zip) |
-| Windows 7 SP1（x64） | Zaixia-1.0.6-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-1.0.6-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.6-win7-x64.zip) |
+| Windows 7 SP1（x64） | Zaixia-1.0.7-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.0.7/Zaixia-1.0.7-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip) |
 | Android 7.0+（arm64） | Zaixia-1.3.11-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.11/Zaixia-1.3.11-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.11-arm64.apk) |
 | Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-BrowserExt-1.0.0.crx) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |
 | Linux x86_64（deb 包） | zaixia_1.1.5_amd64.deb | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5-linux/zaixia_1.1.5_amd64.deb) | [官网](https://www.zaixia.org/download/zaixia_1.1.5_amd64.deb) |
@@ -268,7 +270,7 @@ zaixia/
 │   │   └── util/          # 埋点、存储、网络
 │   └── core/              # 内核二进制落位目录（构建时放入）
 ├── extension/             # 浏览器扩展（MV3）
-├── win7/                  # Windows 7 分支（1.0.6 线，.NET Framework 4.8）
+├── win7/                  # Windows 7 分支（1.0.7 线，.NET Framework 4.8）
 │   ├── core/              # Win7 内核源码
 │   └── desktop/           # Win7 桌面壳
 ├── site/                  # 官网 + 后台

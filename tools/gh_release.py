@@ -17,6 +17,50 @@ H = {'Authorization': 'Bearer ' + PAT, 'Accept': 'application/vnd.github+json',
      'X-GitHub-Api-Version': '2022-11-28'}
 
 REL = [
+    ('v1.0.7', 'v1.0.7 · Win7 1.0.7', '''## 下载
+
+| 端 | 文件 | 大小 | MD5 |
+|---|---|---|---|
+| Windows 7 SP1 x64 | `Zaixia-1.0.7-win7-x64.zip` | 15,412,437 B | `59d197e76d54e5b0517673e1bb999cff` |
+
+code 10007，覆盖安装 1.0.6 即升级，任务记录保留。底座不变：.NET Framework 4.8 + WebView2 109（Win7 上微软最后支持的版本）。
+
+## 这版补上 Range 降级
+
+Win7 分支的内核停在 gopeed v1.5.2，比桌面版少了整整一代的 HTTP 分块逻辑。表现就是同一类源站，桌面下得动、Win7 直接判失败并提示 `server ignored HTTP range request`。
+
+常见触发场景：部分 CDN 与对象存储单连接守规矩（回 206），一旦并发就忽略 `Range` 头、直接回完整 `200`。老代码把这份完整响应当成"某个分块"往文件中间写，字节全乱，最后整任务失败。
+
+现在两条兜底：
+
+1. **并发阶段识别 → 降级重下**：并行连接收到 `200` 全量时立刻停掉所有连接、删掉半成品、把连接数钉成 1 从头下。每个任务只降级一次，避免死循环。
+2. **单连接顺序兜底**：源站永久忽略 `Range`（单连接也回 200）时，单连接直接把整份响应顺序落盘，不再一次失败就报错。
+
+### 实测
+
+本地探针源（单连接 206、并发 200，payload 8 MB），4 连接建任务：
+
+- 触发降级日志 `origin ignored byte ranges while parallel, restarting sequentially`
+- 连接数 4 → 1，任务状态 `done`
+- 落地 8,388,608 B，MD5 `0ffb66f31c801e87e3338b9e387d6cb0` 与源逐字节一致
+- 回归用例 `TestDownloader_ParallelRangeIgnoredRestartsSequentially` 已进工程，`go test ./pkg/download/` 通过
+
+### 顺带修正外壳版本号
+
+上一版壳自报 `1.0.6` / code `10005`，与 version.json 的 `10006` 不一致，客户端检查更新会误提示有新版。现在统一 `1.0.7` / `10007`。
+
+## 安装
+
+解压即用，不需要安装程序。覆盖安装保留任务与订阅。
+
+## 校验
+
+```
+certutil -hashfile Zaixia-1.0.7-win7-x64.zip MD5
+```
+
+与上表一致即可。官网校验页：https://www.zaixia.org/verify/
+''', ['Zaixia-1.0.7-win7-x64.zip']),
     ('v1.3.11', 'v1.3.11 · 安卓 1.3.11', '''## 下载
 
 | 端 | 文件 | 大小 | MD5 |
