@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>帮助中心｜使用指南、搜索与在线即看、更新与排障_在下 Zaixia</title>
-<meta name="description" content="在下 Zaixia 帮助中心：Windows 与 Android 安装、磁力与网盘下载、边下边播、在线即看（14 个采集源）、最近观看续播、自动更新与常见故障排查，按当前版本 1.1.3 / 1.3.7 编写。">
-<meta name="keywords" content="在下帮助,Zaixia教程,下载器使用指南,磁力下载教程,边下边播怎么用,在线即看,安卓下载器,下载器常见问题,Holin">
+<meta name="description" content="在下 Zaixia 帮助中心：Windows / Android / Linux 安装、磁力与 ED2K（服务器 + Kad 双通道）、网盘与 26 个内置插件、边下边播、在线即看、自动更新与常见故障排查，按当前版本 1.1.3 / 1.3.7 编写。">
+<meta name="keywords" content="在下帮助,Zaixia教程,下载器使用指南,磁力下载教程,ED2K怎么用,ED2K没速度,HighID,网盘下载,插件市场,边下边播怎么用,在线即看,安卓下载器,下载器常见问题,Holin">
 <meta name="author" content="Holin">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="theme-color" content="#2563EB">
@@ -85,6 +85,9 @@ ul.dot li b{color:var(--ink-2)}
     <a href="#start">30 秒上手</a>
     <a href="#win">Windows</a>
     <a href="#android">Android</a>
+    <a href="#linux">Linux</a>
+    <a href="#ed2k">ED2K</a>
+    <a href="#netdisk">网盘与插件</a>
     <a href="#vod">在线即看</a>
     <a href="#update">更新与升级</a>
     <a href="#trouble">排障速查</a>
@@ -96,7 +99,7 @@ ul.dot li b{color:var(--ink-2)}
   <div class="wrap">
     <div class="sec-head">
       <h1>帮助中心</h1>
-      <p>按当前版本编写：Windows <b>1.1.3</b>（Win7 分支 1.0.5）· Android <b>1.3.7</b> · 浏览器扩展 <b>1.0.0</b>。只写已经做进包里的功能，没做的不编。</p>
+      <p>按当前版本编写：Windows <b>1.1.3</b>（Win7 分支 1.0.5）· Android <b>1.3.7</b> · Linux <b>1.1.3</b> · 浏览器扩展 <b>1.0.0</b>。只写已经做进包里的功能，没做的不编。</p>
     </div>
 
     <div class="help-step">
@@ -215,12 +218,79 @@ ul.dot li b{color:var(--ink-2)}
   </div>
 </section>
 
+<section class="section section-soft" id="ed2k">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>ED2K</h2>
+      <p>和磁力并行的一套 P2P 网络。老资源多，速度靠排队，急不来。</p>
+    </div>
+
+    <h3 class="h2sub">两条找源通道</h3>
+    <ul class="dot">
+      <li><b>服务器列表</b>（<span class="kbd">server.met</span>）：启动时自动拉，落地到程序目录的 <span class="kbd">storage/ed2k/</span>，超过 24 小时才重拉。连上服务器后，由服务器告诉你谁有这个文件。</li>
+      <li><b>Kad 节点表</b>（<span class="kbd">nodes.dat</span>）：单独维护一份，7 天刷新。<b>冷门资源能不能下，主要看这条</b>——服务器全挂时它还能找源。</li>
+      <li>监听端口固定 <span class="kbd">4662</span>（TCP）/ <span class="kbd">4672</span>（UDP）。端口每次随机的话，路由器的映射会落到不同端口上，等于一直拿不到 High ID。</li>
+    </ul>
+
+    <h3 class="h2sub">0 速度的三种原因，按概率排</h3>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <tr><th>现象</th><th>原因</th><th>怎么办</th></tr>
+        <tr><td>挂了十几分钟，「连到 0 源」一直是 0</td><td>这个文件在网络上没人共享，是死链</td><td>换资源。ED2K 链接流传多年，失效的比磁力多得多</td></tr>
+        <tr><td>能连上几个源，速度零点几到几十 KB</td><td>Low ID：本机在 NAT 后面，端口不可达，只能连公网 peer</td><td>给 4662/4672 做端口映射；双层 NAT 见下一条</td></tr>
+        <tr><td>连上了，但半天不动</td><td>ED2K 的排队机制，按上传积分排名</td><td>正常现象。越用得久排名越前，挂着别关</td></tr>
+      </table>
+    </div>
+
+    <h3 class="h2sub">High ID 与 Low ID</h3>
+    <ul class="dot">
+      <li>判断标准只有一条：路由器 WAN 口拿到的是不是<b>公网 IP</b>。是公网 IP 且 4662 通了，就是 High ID；WAN 口是 <span class="kbd">192.168.x.x</span> / <span class="kbd">10.x.x.x</span>，无论怎么设映射都是 Low ID。</li>
+      <li>光猫拨号、路由器再拨一次（双层 NAT）是最常见的原因。两条路：光猫改桥接让路由器拨号，或在光猫里把 DMZ 指向路由器。</li>
+      <li>Low ID 不是不能用，只是可连的 peer 少一半，速度上限明显低。</li>
+    </ul>
+
+    <div class="note-box">Win7 分支不含 ED2K。需要 ED2K 请用 Windows 10/11 包或 Linux 版，三端共用同一套内核。</div>
+  </div>
+</section>
+
+<section class="section" id="netdisk">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>网盘与插件</h2>
+      <p>网盘能力走插件，不是内核硬编码。装了就生效，不装不影响其他协议。</p>
+    </div>
+
+    <h3 class="h2sub">内置 26 个插件，离线也能装</h3>
+    <ul class="dot">
+      <li><b>网盘</b>：百度网盘、夸克网盘（两个版本，其中一个能浏览自己的网盘目录）、迅雷云盘、PikPak、Gofile、MediaFire。</li>
+      <li><b>站点</b>：哔哩哔哩、抖音、微信公众号视频、YouTube、TikTok、Twitter / X、Instagram、Pixiv、Pinterest、SoundCloud、小鹅通课程。</li>
+      <li><b>开发向</b>：GitHub 仓库下载与加速、HuggingFace / 魔搭、Modrinth、种子市场、Tor 网络下载。</li>
+      <li>这份清单固化在客户端里，官方插件站打不开时照样能浏览和安装。</li>
+    </ul>
+
+    <h3 class="h2sub">网盘链接怎么下</h3>
+    <ul class="dot">
+      <li>分享链接整段粘贴，带提取码一起，插件解析出直链再交给内核。速度取决于你的账号，不取决于客户端。</li>
+      <li>夸克的分享页可以匿名列出文件清单和体积，<b>取直链必须先转存到自己网盘</b>——这是夸克那边定的规矩，不是客户端跳过了步骤。</li>
+      <li>百度网盘非会员会被限速，这是账号侧的限制；SVIP 走插件能跑满。</li>
+      <li>插件装完不用重启，下一次粘贴链接就会走到新插件。</li>
+    </ul>
+  </div>
+</section>
+
 <section class="section section-soft" id="vod">
   <div class="wrap">
     <div class="sec-head">
       <h2>搜索与在线即看</h2>
       <p>搜索页有两个模式，同一个词可以「下下来」也可以「直接看」。</p>
     </div>
+
+    <h3 class="h2sub">磁力搜索的结果从哪儿来</h3>
+    <ul class="dot">
+      <li>三个通道并行：<b>BitSearch</b>、<b>Knaben</b> 两个公开索引，加站内<b>资源库</b>（72 个磁力站，后台每天巡检、标可用性）。</li>
+      <li>结果合并去重后按做种数排，卡片上直接给做种数、下载中、体积，不用点进去才发现没人做种。</li>
+      <li><b>今日热门</b>在找资源弹层里：每天从热映热剧和热搜里筛作品名，只留搜得到资源的词；社会新闻标题不进榜。</li>
+    </ul>
 
     <h3 class="h2sub">两个模式的区别</h3>
     <div class="tbl-wrap">
@@ -301,6 +371,8 @@ ul.dot li b{color:var(--ink-2)}
       <table class="tbl">
         <tr><th>现象</th><th>最可能的原因</th><th>怎么处理</th></tr>
         <tr><td>磁力一直 0 KB/s</td><td>没有做种，或本机被 NAT 挡住、端口不可达</td><td>看任务行「连到 N / M 源」：N 为 0 是没人做种，换资源；N 有数但速度低，做端口映射或换个时段</td></tr>
+        <tr><td>ED2K 一直 0 KB/s</td><td>死链、Low ID、或在排队，三种都常见</td><td>先挂 10 分钟看「连到 N 源」：始终 0 就是死链换资源；有源但慢是 Low ID 或排队，见「ED2K」一节</td></tr>
+        <tr><td>网盘链接粘进去没反应</td><td>对应插件没装，或链接被切断了（少了提取码）</td><td>去插件市场装对应插件；重新复制完整分享链接再粘</td></tr>
         <tr><td>在线片点开黑屏</td><td>该源播放直链已过期（约 14% 概率）</td><td>回列表换一张同名卡，换源即播；连着几张都黑再怀疑网络</td></tr>
         <tr><td>搜出来没有想看的片</td><td>14 个采集源都没收录，不是搜索坏了</td><td>换简称、换英文名、去掉季集号再搜；仍没有就换「磁力下载」模式找资源</td></tr>
         <tr><td>搜演员名显示 13/14 源</td><td>正常现象：那个源没收录这位演员</td><td>不用处理，n/14 表示可达性，不代表命中</td></tr>
@@ -324,6 +396,7 @@ ul.dot li b{color:var(--ink-2)}
     </div>
     <ul class="dot">
       <li><b>在线片源会过期</b>：采集站直链有生命周期，实测可播率 85.9%，没有永久有效的在线地址；要长期保留请走下载。</li>
+      <li><b>ED2K 靠排队</b>：冷门资源可能几小时没有速度，这是协议本身的设计，不是卡死。High ID 需要公网 IP，双层 NAT 下拿不到。</li>
       <li><b>冷门片命中有限</b>：在线即看依赖 14 个采集源的片库，未收录的片搜不到，这不是关键词问题。</li>
       <li><b>不做网页版播放</b>：在线即看只在客户端内提供。</li>
       <li><b>安卓仅有 arm64 包</b>，且不提供桌面端的悬浮小窗与开机自启。</li>
@@ -357,7 +430,7 @@ ul.dot li b{color:var(--ink-2)}
       <span class="foot-sep">·</span>
       <span>作者 Holin</span>
       <span>© 2026 在下</span>
-      <span>更新于 <time datetime="2026-12-21">2026-12-21</time></span>
+      <span>更新于 <time datetime="2026-12-23">2026-12-23</time></span>
     </div>
   </div>
 </footer>
