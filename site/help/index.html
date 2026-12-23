@@ -232,6 +232,14 @@ ul.dot li b{color:var(--ink-2)}
       <li>监听端口固定 <span class="kbd">4662</span>（TCP）/ <span class="kbd">4672</span>（UDP）。端口每次随机的话，路由器的映射会落到不同端口上，等于一直拿不到 High ID。</li>
     </ul>
 
+    <h3 class="h2sub">设置页的体检面板怎么读</h3>
+    <ul class="dot">
+      <li><b>服务器</b>：本地 <span class="kbd">server.met</span> 里有多少台、上次更新是多久前。标「已就绪」表示这次刷新拿到了新列表；标「沿用旧列表」表示这次没拉到，用的是之前那份，任务照跑。</li>
+      <li><b>Kad 节点</b>：分两层。只有文件时显示「节点文件已就位」——节点表在磁盘上，还没开始联网；建过一个 ED2K 任务后会显示「N 个在线节点 · 已知 M 个」，这时候 Kad 真的在跑。</li>
+      <li><b>外网连通</b>：UPnP 映射成功几条、路由器上报的外部地址是不是公网。绿标「可直连」= High ID 的前提；黄标「双层 NAT」= 映射成功但外部地址还是私网，拿不到 High ID；红标「受限」= 路由器没开 UPnP 或直接拒绝。</li>
+      <li>面板右上角出现黄标 <b>Low ID</b> 时，别急着怪资源：这时候能连上的 peer 本来就少，慢是正常的。</li>
+    </ul>
+
     <h3 class="h2sub">0 速度的三种原因，按概率排</h3>
     <div class="tbl-wrap">
       <table class="tbl">

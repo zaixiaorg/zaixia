@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/GopeedLab/gopeed/pkg/base"
+	ped2k "github.com/GopeedLab/gopeed/pkg/protocol/ed2k"
 	serverproto "github.com/monkeyWie/goed2k/protocol/server"
 )
 
@@ -379,6 +380,18 @@ func (a *app) ed2kPayload(st ed2kSubState) map[string]any {
 			age = int64(time.Since(fi.ModTime()).Seconds())
 		}
 	}
+	// Kad 运行态由协议层导出：没建过 ED2K 任务时这里就是 nil，界面按「未启动」显示。
+	// firewalled=true 表示本机是 Low ID，排队慢是网络环境造成的，不是下载器坏了。
+	var kad map[string]any
+	if ds := ped2k.CurrentDHTStatus(); ds != nil {
+		kad = map[string]any{
+			"bootstrapped": ds.Bootstrapped,
+			"firewalled":   ds.Firewalled,
+			"liveNodes":    ds.LiveNodes,
+			"knownNodes":   ds.KnownNodes,
+			"listenPort":   ds.ListenPort,
+		}
+	}
 	return map[string]any{
 		"count":       st.Count,
 		"source":      st.Source,
@@ -392,6 +405,7 @@ func (a *app) ed2kPayload(st ed2kSubState) map[string]any {
 		"nodesAgeSec": age,
 		"listenPort":  4662,
 		"udpPort":     4672,
+		"kad":         kad,
 	}
 }
 

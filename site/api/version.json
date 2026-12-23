@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "https://www.zaixia.org",
-  "generated": "2026-12-23T11:35:00+08:00",
+  "generated": "2026-12-23T12:05:00+08:00",
   "author": "Holin",
   "note": "各端最新版本清单。客户端按 code 单调比对，不要按字符串比较版本号。",
   "platforms": {
@@ -11,9 +11,9 @@
       "code": 10103,
       "file": "Zaixia-1.1.3-win64.zip",
       "url": "https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip",
-      "size": 30956337,
-      "md5": "ea7dbb9f29848bf1fb11b29c0a1c95d0",
-      "sha256": "be31cff43c354630945fe7c8fba158817043fad9b62678624ee0ca5d87ce2b5f",
+      "size": 30958289,
+      "md5": "c6431dbbc33375d2d30c39644279ecba",
+      "sha256": "7f64354a7d1f9330760c94c4f13679cfa965e1bbfb924523e1fca0f8e1857024",
       "abi": "x64",
       "min_os": "Windows 10 / 11",
       "force": false,
@@ -47,8 +47,8 @@
       "code": 20,
       "file": "Zaixia-1.3.7-arm64.apk",
       "url": "https://www.zaixia.org/download/Zaixia-1.3.7-arm64.apk",
-      "size": 32224462,
-      "md5": "24fd875a2f4713a7db1af0829ab907cf",
+      "size": 32225678,
+      "md5": "abf7814a7d7c2b89ed71d590e2a4134c",
       "abi": "arm64-v8a",
       "min_os": "Android 7.0",
       "min_sdk": 24,
@@ -59,7 +59,7 @@
         "修掉 .torrent 链接被当普通文件下回来的老问题，现在自动转成 BT 任务下种子里的内容",
         "内核同步更新：ED2K 补 Kad 节点订阅，UPnP 映射更兼容；包体因此增加约 1 MB"
       ],
-      "sha256": "fcea776572caef84d9f3b761b49a80761edaca956dec51982915cfdc4a6c6e7e"
+      "sha256": "d8a53db6e5436fdf9bf5b87921668da594b8d26074754141c7ce38b4533b0eea"
     },
     "extension": {
       "name": "在下 浏览器扩展",
@@ -80,9 +80,9 @@
       "code": 10103,
       "file": "zaixia-linux-amd64.tar.gz",
       "url": "https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz",
-      "size": 25414792,
-      "md5": "132ea57c232c59928ef1e4ac7199ef26",
-      "sha256": "2e2bc5eb546167c47b51cf30eadb27d5b4b62aa918f267da32acd91561d178bc",
+      "size": 25417201,
+      "md5": "23db0560dcdf6055fd8df512149636e3",
+      "sha256": "af56cf1b7414ffc3e84cdff84e40cce4cf4fe94b6005e03b5f3cfc25dd1289bb",
       "abi": "x86_64",
       "min_os": "Linux 3.10+",
       "force": false,

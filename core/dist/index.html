@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>在下 · Zaixia</title>
+<link rel="stylesheet" href="/style.css?v=__TAG__">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC761"/>
+      <stop offset="1" stop-color="#E08A00"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-all" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2v8m0 0L4.8 6.8M8 10l3.2-3.2M3 13.5h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-wait" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-done" viewBox="0 0 16 16"><path d="M3 8.6l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-err" viewBox="0 0 16 16"><path d="M8 4.4v4.4M8 11.4v.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3" fill="none" opacity=".5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M6 3.5v9M10 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 16 16"><path d="M8 2.2a3.6 3.6 0 0 1 3.6 3.6v2.6l1.1 2a.6.6 0 0 1-.5.9H3.8a.6.6 0 0 1-.5-.9l1.1-2V5.8A3.6 3.6 0 0 1 8 2.2z" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/><path d="M6.6 12.4a1.5 1.5 0 0 0 2.8 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5.5 3.4l7 4.6-7 4.6V3.4z" fill="currentColor"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4.6h10M6.4 4.6V3h3.2v1.6M4.4 4.6l.6 8.2h6l.6-8.2" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M10.3 10.3L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2 4.6h4.2l1.4 1.7H14v6.1H2z" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M8 2.2v1.5M8 12.3v1.5M2.2 8h1.5M12.3 8h1.5M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v3h-3" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.2" y="5.2" width="8" height="8" rx="1.2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M10.6 5.2V3.6c0-.6-.5-1-1-1H3.6c-.6 0-1 .4-1 1v6c0 .6.4 1 1 1h1.6" stroke="currentColor" stroke-width="1.3" fill="none"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 16 16"><path d="M5.6 2.2v2.6M10.4 2.2v2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3.9 4.8h8.2v2.4a4.1 4.1 0 0 1-8.2 0V4.8z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/><path d="M8 11.3v2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="M8 2.4l1.7 3.5 3.8.5-2.8 2.7.7 3.8L8 11.1l-3.4 1.8.7-3.8L2.5 6.4l3.8-.5L8 2.4z" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="app">
+
+  <!-- ============ 左轨 ============ -->
+  <aside id="rail">
+    <div class="brand">
+      <img class="brand-mark" src="/logo.png" alt="在下">
+      <div>
+        <div class="brand-name">在下</div>
+        <div class="brand-sub">www.zaixia.org</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">队列</div>
+      <div class="nav-item active" data-filter="all"><svg><use href="#i-all"/></svg><span>全部任务</span><b class="nav-count" id="c-all">0</b></div>
+      <div class="nav-item" data-filter="downloading"><svg><use href="#i-down"/></svg><span>下载中</span><b class="nav-count" id="c-downloading">0</b></div>
+      <div class="nav-item" data-filter="wait"><svg><use href="#i-wait"/></svg><span>等待中</span><b class="nav-count" id="c-wait">0</b></div>
+      <div class="nav-item" data-filter="pause"><svg><use href="#i-pause"/></svg><span>已暂停</span><b class="nav-count" id="c-pause">0</b></div>
+      <div class="nav-item" data-filter="done"><svg><use href="#i-done"/></svg><span>已完成</span><b class="nav-count" id="c-done">0</b></div>
+      <div class="nav-item" data-filter="error"><svg><use href="#i-err"/></svg><span>失败</span><b class="nav-count" id="c-error">0</b></div>
+    </nav>
+
+    <div class="rail-card">
+      <div class="rail-card-title">存储</div>
+      <div class="kv"><span>剩余空间</span><span id="free-txt">—</span></div>
+      <div class="kv"><span>已下累计</span><span id="done-bytes">—</span></div>
+      <div class="meter"><i id="free-meter"></i></div>
+      <div class="kv" style="margin-top:8px"><span>落盘目录</span><span id="dir-txt" title="" style="font-size:10.5px">—</span></div>
+    </div>
+
+    <div class="rail-foot">
+      <button class="ghost-btn" id="btn-lib" title="资源库：后台巡检过的站点目录，用系统浏览器打开">资源库</button>
+      <button class="ghost-btn" id="btn-settings">设置</button>
+      <button class="ghost-btn" id="btn-folder">目录</button>
+    </div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <main>
+    <header id="topbar">
+      <div>
+        <div class="speed-block">
+          <span class="speed-value" id="speed-main">0</span>
+          <span class="speed-unit" id="speed-unit">B/s</span>
+        </div>
+        <div class="speed-cap" id="speed-cap">总下载速率</div>
+      </div>
+      <canvas id="spark" width="264" height="68"></canvas>
+
+      <div class="search-wrap">
+        <svg><use href="#i-search"/></svg>
+        <input id="search" placeholder="搜索任务名称 / 链接" autocomplete="off" spellcheck="false">
+        <span class="kbd">/</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" id="btn-finder"><svg><use href="#i-search"/></svg>找资源</button>
+        <button class="btn" id="btn-store"><svg><use href="#i-plug"/></svg>插件</button>
+        <button class="btn" id="btn-inbox" hidden><svg><use href="#i-bell"/></svg>消息<span class="inbox-dot" id="inbox-dot" hidden></span></button>
+        <button class="btn primary" id="btn-new"><svg><use href="#i-plus"/></svg>新建任务</button>
+      </div>
+    </header>
+
+    <div id="composer">
+      <input type="text" id="url-input" placeholder="粘贴 http / https / magnet / ed2k / ftp 链接，回车立即入队" spellcheck="false" autocomplete="off">
+      <input type="number" id="task-speed" min="0" step="1" placeholder="限速" title="只对这次任务生效，留空跟随全局限速" style="width:86px">
+      <select id="task-speed-unit" title="限速单位" style="width:82px">
+        <option value="1024">KB/s</option>
+        <option value="1048576">MB/s</option>
+      </select>
+      <span class="hint">Ctrl+Enter 批量</span>
+      <button class="btn primary" id="btn-submit">开始</button>
+      <button class="btn" id="btn-cancel-new">取消</button>
+    </div>
+
+    <div id="list-wrap">
+      <div class="list-head">
+        <span></span><span>名称</span><span style="text-align:right">进度</span><span style="text-align:right">速度</span><span style="text-align:right">剩余</span><span style="text-align:right">操作</span>
+      </div>
+      <div id="list"></div>
+    </div>
+
+    <footer id="statusbar">
+      <span class="dot" id="live-dot"></span>
+      <span id="live-txt">实时通道连接中</span>
+      <span class="fail-chip" id="fail-chip" hidden><b id="fail-n">0</b> 个任务失败<button class="mini-btn" id="btn-retry-all">全部重试</button></span>
+      <span class="spacer"></span>
+      <span id="stat-tasks">0 任务</span>
+      <span id="stat-peak">峰值 —</span>
+      <span id="stat-uptime">运行 —</span>
+    </footer>
+  </main>
+
+  <!-- ============ 详情 ============ -->
+  <aside id="drawer"><div class="drawer-inner" id="drawer-body"></div></aside>
+</div>
+
+<!-- ============ 找资源 ============ -->
+<div id="finder">
+  <div class="finder-wrap">
+    <div class="finder-head">
+      <div class="finder-title">找资源</div>
+      <div class="finder-search">
+        <svg><use href="#i-search"/></svg>
+        <input id="finder-q" placeholder="片名、剧名、软件、游戏——中文自动映射成外文原名再检索" spellcheck="false" autocomplete="off">
+      </div>
+      <button class="btn primary" id="finder-go">搜索</button>
+      <button class="icon-btn" id="finder-close" title="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="finder-tabs" id="finder-tabs">
+      <button data-ftab="search" class="on">搜下载源</button>
+      <button data-ftab="lib">资源库<span class="ftab-n" id="lib-n" hidden></span></button>
+    </div>
+
+    <div class="finder-bar">
+      <span id="finder-note">输入关键词，回车即可</span>
+      <span class="finder-hint" id="finder-mapped"></span>
+    </div>
+
+    <!-- 今日热词：服务端每天从豆瓣热映/热剧 + 微博热搜里筛作品名，客户端只负责画 -->
+    <div class="finder-hot" id="finder-hot" hidden></div>
+
+    <div id="finder-body">
+      <div class="finder-idle">
+        <div class="finder-idle-t">搜到的结果直接进队列</div>
+        <div class="finder-idle-d">做种数是唯一值得看的指标：100 以上秒起，20 上下正常，5 以下基本等不到源。点「下载」后如果种子含多个文件，会先让你勾选要哪几个。</div>
+      </div>
+    </div>
+
+    <div id="lib-body" hidden>
+      <div class="lib-cats" id="lib-cats"></div>
+      <div class="lib-grid" id="lib-grid"></div>
+    </div>
+
+    <div class="finder-foot">
+      <span class="finder-tip">检索经本站代理出口，源站为公共索引库；资源合法性由上传者负责，请勿用于商业传播。</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 插件市场 ============ -->
+<div id="store">
+  <div class="store-wrap">
+    <div class="store-head">
+      <div class="store-tabs">
+        <button data-tab="cn" class="on">国内</button>
+        <button data-tab="all">全部</button>
+        <button data-tab="installed">已安装</button>
+      </div>
+      <div class="store-search">
+        <svg><use href="#i-search"/></svg>
+        <input id="store-q" placeholder="搜索插件：网盘、视频、AI 模型…" spellcheck="false" autocomplete="off">
+      </div>
+      <select id="store-sort">
+        <option value="stars">最多 Star</option>
+        <option value="installs">安装最多</option>
+        <option value="name">按名称</option>
+      </select>
+      <button class="btn" id="store-sync" title="从官方扩展库拉取最新清单">同步官方</button>
+      <button class="icon-btn" id="store-close" title="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="store-note" id="store-note"></div>
+    <div id="store-grid"></div>
+    <div class="store-foot"><span class="store-tip">插件装好后，粘贴对应站点的链接即可自动解析；网盘类需登录/会员才能满速。</span></div>
+  </div>
+</div>
+
+<!-- ============ 设置 ============ -->
+<div id="settings">
+  <div class="sheet">
+    <h3>偏好设置</h3>
+
+    <div class="set-group">下载</div>
+    <div class="field">
+      <label>默认下载目录</label>
+      <input id="set-dir" spellcheck="false">
+      <div class="desc">新任务默认落到此目录；单个任务创建时仍可覆盖。</div>
+    </div>
+    <div class="field">
+      <label>最大同时下载数</label>
+      <input id="set-max" type="number" min="1" max="32">
+      <div class="desc">超出数量的任务进入等待队列，按顺序自动接续。</div>
+    </div>
+    <div class="field">
+      <label>单任务连接数（HTTP）</label>
+      <input id="set-conn" type="number" min="1" max="128">
+      <div class="desc">连接数越高抢带宽越强，遇到限速站点建议下调到 8～16。</div>
+    </div>
+    <div class="field">
+      <label class="switch"><input id="set-autostart" type="checkbox"><span>启动时自动继续未完成的任务</span></label>
+      <div class="desc">关掉则每次启动都是暂停态，由你手动决定先下哪个。</div>
+    </div>
+    <div class="field">
+      <label class="switch"><input id="set-autoextract" type="checkbox"><span>下载完成后自动解压压缩包</span></label>
+      <div class="desc">支持 zip / 7z / rar 等常见格式。</div>
+      <label class="switch" style="margin-top:8px"><input id="set-deleteextract" type="checkbox"><span>解压成功后删除原压缩包</span></label>
+      <div class="desc">省一份空间；原包还想留着做备份的别开。</div>
+    </div>
+    <div class="field">
+      <label class="switch"><input id="set-autotorrent" type="checkbox"><span>下载到 .torrent 文件时自动建 BT 任务</span></label>
+      <div class="desc">种子的常规用法：先下种子，再把它变成真正的下载任务。</div>
+      <label class="switch" style="margin-top:8px"><input id="set-autoclean" type="checkbox"><span>自动清理「文件已不存在」的任务记录</span></label>
+      <div class="desc">接了移动硬盘或改过目录后，指向空文件的任务会一直红着，开了就自动摘掉。</div>
+    </div>
+
+    <div class="set-group">窗口与关闭</div>
+    <div class="field">
+      <label>点主界面右上角 × 时</label>
+      <div class="modeseg" id="set-close-mode">
+        <button type="button" data-mode="float">收成悬浮小窗</button>
+        <button type="button" data-mode="tray">只留托盘</button>
+        <button type="button" data-mode="exit">直接退出</button>
+      </div>
+      <div class="desc">悬浮小窗：桌面右上角留一条速度条，下载继续；托盘：收进任务栏右下角，双击图标回来；退出：结束进程，下载全停。无论选哪个，托盘菜单里的「退出」都能彻底关掉。</div>
+    </div>
+
+    <div class="set-group">网络与 BT</div>
+    <div class="field">
+      <label>代理</label>
+      <select id="set-proxy-mode">
+        <option value="off">不使用代理</option>
+        <option value="system">跟随系统代理</option>
+        <option value="custom">自定义代理</option>
+      </select>
+      <div class="desc">国内拉 GitHub 资源、或需要走公司出口时用得上。</div>
+    </div>
+    <div id="proxy-custom" hidden>
+      <div class="field">
+        <label>代理协议</label>
+        <select id="set-proxy-scheme">
+          <option value="http">http</option>
+          <option value="https">https</option>
+          <option value="socks5">socks5</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>代理地址</label>
+        <input id="set-proxy-host" placeholder="127.0.0.1:7890" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>账号 / 密码（可空）</label>
+        <div class="field-inline">
+          <input id="set-proxy-usr" placeholder="用户名" spellcheck="false">
+          <input id="set-proxy-pwd" type="password" placeholder="密码" spellcheck="false">
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>BT 监听端口</label>
+      <input id="set-btport" type="number" min="1" max="65535" placeholder="留空用内核默认端口">
+      <div class="desc">路由器做过端口映射的话填映射后的端口，能明显提升做种与连接成功率。</div>
+    </div>
+    <div class="field">
+      <label class="switch"><input id="set-bttracker" type="checkbox"><span>自动更新 Tracker 列表</span></label>
+      <div class="desc">定期拉取公共 Tracker，磁力链接的可用性主要靠它。</div>
+    </div>
+    <div class="field">
+      <label>自定义 Tracker</label>
+      <textarea id="set-trackers" spellcheck="false" placeholder="一行一个，例如 udp://tracker.example.com:80/announce"></textarea>
+      <div class="desc">会追加在自动更新的列表之后，最多填几十条就够。</div>
+    </div>
+    <div class="field">
+      <label>全局限速（下载）</label>
+      <div class="field-inline">
+        <input id="set-speed" type="number" min="0" step="1" placeholder="0">
+        <select id="set-speed-unit">
+          <option value="1048576">MB/s</option>
+          <option value="1024">KB/s</option>
+        </select>
+      </div>
+      <div class="desc">所有任务合计上限，填 0 = 不限速。改完立刻对正在跑的任务生效，HTTP 与 BT 都管。</div>
+    </div>
+    <div class="field">
+      <label class="switch"><input id="set-seedkeep" type="checkbox"><span>下完后继续做种</span></label>
+      <div class="desc">BT 任务完成不挖坑就走，别人还能从你这里拿数据。</div>
+    </div>
+    <div class="field">
+      <label>做种限制</label>
+      <div class="field-inline">
+        <input id="set-seedratio" type="number" min="0" step="0.1" placeholder="分享率，如 1.0">
+        <input id="set-seedtime" type="number" min="0" step="1" placeholder="分钟，0=不限">
+      </div>
+      <div class="desc">分享率或时长任一到达就停，两个都填 0 表示一直做种。</div>
+    </div>
+    <div class="field">
+      <label>ED2K / Kad 体检</label>
+      <div class="ec-panel" id="ed2k-check">
+        <div class="ec-row">
+          <span class="ec-k">服务器</span>
+          <span class="ec-v" id="ec-servers">读取中…</span>
+          <span class="ec-tag" id="ec-servers-tag"></span>
+        </div>
+        <div class="ec-row">
+          <span class="ec-k">Kad 节点</span>
+          <span class="ec-v" id="ec-kad">—</span>
+          <span class="ec-tag" id="ec-kad-tag"></span>
+        </div>
+        <div class="ec-row">
+          <span class="ec-k">监听端口</span>
+          <span class="ec-v" id="ec-ports">TCP 4662 · UDP 4672</span>
+          <span class="ec-tag" id="ec-ports-tag"></span>
+        </div>
+        <div class="ec-row">
+          <span class="ec-k">外网连通</span>
+          <span class="ec-v" id="ec-net">检测中…</span>
+          <span class="ec-tag" id="ec-net-tag"></span>
+        </div>
+      </div>
+      <div class="ed2k-row" style="margin-top:10px">
+        <button type="button" class="btn" id="btn-ed2k-refresh">更新服务器与节点</button>
+        <button type="button" class="btn" id="btn-upnp-refresh">重新映射端口</button>
+      </div>
+      <div class="desc">服务器列表与 nodes.dat 都从公开源拉到本地，之后启动不依赖外网。Kad 节点要建过一个 ED2K 任务才会跑起来；显示「受限」说明本机是 Low ID，排队会慢，得在路由器或光猫上开端口。</div>
+    </div>
+
+    <div class="set-group">分类目录</div>
+    <div class="field">
+      <label class="switch"><input id="set-autocat" type="checkbox"><span>按文件类型自动归档到分类目录</span></label>
+      <div class="desc">开之后，单个文件的下载会按扩展名落到下面各自的目录；多文件或文件夹类型的任务仍走默认目录。</div>
+    </div>
+    <div id="cat-list" class="cat-list"></div>
+    <div class="desc" style="margin-top:6px">路径留空则用「默认下载目录/分类名」。扩展名不用写点，逗号分隔。</div>
+
+    <div class="set-group">通知与脚本</div>
+    <div class="field">
+      <label class="switch"><input id="set-webhook-on" type="checkbox"><span>任务完成/出错/暂停时推送 Webhook</span></label>
+      <div class="desc">每个事件向下面所有地址各 POST 一次 JSON，10 秒超时。适合接飞书机器人中转、NAS 通知、自建服务。</div>
+    </div>
+    <div class="field">
+      <label>Webhook 地址</label>
+      <textarea id="set-webhook-urls" spellcheck="false" placeholder="一行一个，例如 http://127.0.0.1:8080/hook"></textarea>
+      <div class="test-row">
+        <button type="button" class="btn" id="btn-webhook-test">发一条测试</button>
+        <span id="webhook-test-note" class="test-note"></span>
+      </div>
+    </div>
+    <div class="field">
+      <label class="switch"><input id="set-script-on" type="checkbox"><span>任务完成/出错时执行脚本</span></label>
+      <div class="desc">每个事件起一个独立进程，不阻塞下载。任务信息通过环境变量传入：GOPEED_EVENT（DOWNLOAD_DONE / DOWNLOAD_ERROR）、GOPEED_TASK_STATUS、GOPEED_TASK_ID、GOPEED_TASK_NAME、GOPEED_TASK_PATH。Windows 可填 .bat / .cmd / .ps1 / .exe 完整路径；.sh、.py、.js 分别用 bash、python3、node 执行。</div>
+    </div>
+    <div class="field">
+      <label>脚本路径</label>
+      <textarea id="set-script-paths" spellcheck="false" placeholder="一行一个，例如 F:\ai\tools\notify.bat"></textarea>
+    </div>
+
+    <div class="set-group">系统</div>
+    <div class="field">
+      <label class="switch"><input id="set-autolaunch" type="checkbox"><span>开机自动启动</span></label>
+      <div class="desc">写当前用户的启动项，不弹 UAC。关掉会从启动项里删除。</div>
+    </div>
+    <div class="field">
+      <label class="switch"><input id="set-notify" type="checkbox"><span>任务完成 / 出错时弹系统通知</span></label>
+      <div class="desc">走 Windows 通知中心，托盘气泡，不打断你手头的活。</div>
+    </div>
+    <div class="field">
+      <label>日志</label>
+      <div class="test-row">
+        <button type="button" class="btn" id="btn-openlog">打开日志目录</button>
+        <span class="test-note" id="log-note"></span>
+      </div>
+      <div class="desc">内核与插件日志都写在 storage\zaixia.log，反馈问题时把它发出去最快。</div>
+    </div>
+
+    <div class="set-group">关于与更新</div>
+    <div class="field">
+      <div class="test-row">
+        <button type="button" class="btn" id="btn-check-update">检查更新</button>
+        <span class="test-note" id="upd-note">当前 v<span id="upd-ver">1.0.5</span></span>
+      </div>
+      <div class="desc">在下 Zaixia · 多协议下载器 · 作者 Holin。发现新版会直接弹出更新说明，下载校验通过后自动覆盖安装。</div>
+    </div>
+
+    <div class="set-group">外观</div>
+    <div class="field">
+      <label>界面主题</label>
+      <div class="theme-picker" id="theme-picker">
+        <button type="button" class="theme-dot" data-theme="light"><i class="sw-light"></i><span>浅色商务</span></button>
+        <button type="button" class="theme-dot" data-theme="harbor"><i class="sw-harbor"></i><span>港诚蓝黄</span></button>
+        <button type="button" class="theme-dot" data-theme="graphite"><i class="sw-graphite"></i><span>石墨</span></button>
+        <button type="button" class="theme-dot" data-theme="void"><i class="sw-void"></i><span>深空</span></button>
+      </div>
+      <div class="desc">点击即时预览，下次启动保持。</div>
+    </div>
+
+    <div class="set-group">插件</div>
+    <div class="field">
+      <div id="ext-list" class="ext-list"><div class="ext-empty">加载中…</div></div>
+      <div class="desc">插件放在程序目录的 extensions 文件夹，启动时自动装载。关掉某个插件，它就停止接管对应链接。</div>
+    </div>
+
+    <div class="sheet-foot">
+      <button class="btn" id="set-cancel">取消</button>
+      <button class="btn primary" id="set-save">保存</button>
+    </div>
+  </div>
+</div>
+<!-- ============ 插件配置 ============ -->
+<div id="extcfg">
+  <div class="sheet">
+    <h3 id="extcfg-title">插件设置</h3>
+    <div id="extcfg-body"></div>
+    <div class="sheet-foot">
+      <button class="btn" id="extcfg-test">测试连接</button>
+      <button class="btn" id="extcfg-cancel">取消</button>
+      <button class="btn primary" id="extcfg-save">保存并生效</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 夸克分享预览 ============ -->
+<div id="qkpeek">
+  <div class="sheet" style="width:680px">
+    <h3 id="qkpeek-title">夸克分享</h3>
+    <div class="qk-note" id="qkpeek-note"></div>
+    <div class="qk-sum" id="qkpeek-sum"></div>
+    <div class="qk-sel" id="qkpeek-sel"></div>
+    <div class="qk-list" id="qkpeek-list"></div>
+    <div class="sheet-foot">
+      <button class="btn" id="qkpeek-close">关闭</button>
+      <button class="btn primary" id="qkpeek-cfg">配置 Cookie 后下载</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 多文件选择 ============ -->
+<div id="pickfiles">
+  <div class="sheet" style="width:760px">
+    <h3 id="pk-title">选择要下载的文件</h3>
+    <div class="qk-sum" id="pk-sum"></div>
+    <div class="pk-tools">
+      <label class="pk-all"><input type="checkbox" id="pk-all"><span class="pk-all-t">全选</span></label>
+      <span class="pk-count" id="pk-count"></span>
+    </div>
+    <div class="qk-list pk-list" id="pk-list"></div>
+    <div class="sheet-foot">
+      <button class="btn" id="pk-cancel">取消</button>
+      <button class="btn primary" id="pk-ok">下载选中项</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 百度网盘引导 ============ -->
+<div id="bdguide">
+  <div class="sheet" style="width:600px">
+    <h3>百度网盘要先把文件转存到自己网盘</h3>
+    <div class="bd-body">
+      <p>百度开放平台已经关掉了分享链接的匿名解析，所以直接在「在下」里粘百度分享链接<b>一定失败</b>——不是你操作错了，也不是软件坏了。</p>
+      <ol>
+        <li>点下面的「打开百度网盘」，把要下的文件<b>转存到你自己的网盘</b>；</li>
+        <li>回来点「去填授权」，按提示填 Client ID / Client Secret / Refresh Token；</li>
+        <li>之后再粘分享链接就能解析，取到的是你自己网盘里的那份文件。</li>
+      </ol>
+      <p class="bd-tip">非 SVIP 账号仍会被百度限速，这是对方侧的带宽策略，客户端绕不过去，任何第三方下载器都一样。</p>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn" id="bd-cancel">知道了</button>
+      <button class="btn" id="bd-cfg">去填授权</button>
+      <button class="btn primary" id="bd-open">打开百度网盘</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 剪贴板嗅探 ============ -->
+<div id="sniff">
+  <div class="sniff-icon"><svg><use href="#i-down"/></svg></div>
+  <div class="sniff-body">
+    <div class="sniff-title">检测到下载链接</div>
+    <div class="sniff-url" id="sniff-url"></div>
+  </div>
+  <div class="sniff-actions">
+    <button class="btn primary" id="sniff-add">加入下载</button>
+    <button class="btn" id="sniff-ignore">忽略</button>
+  </div>
+</div>
+
+<!-- ============ 官方消息（后台推送在桌面端的落点） ============ -->
+<div id="inbox">
+  <div class="sheet" style="width:560px">
+    <h3>官方消息</h3>
+    <div class="ib-list" id="ib-list"></div>
+    <div class="sheet-foot">
+      <button class="btn" id="ib-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/app.js?v=__TAG__"></script>
+</body>
+</html>

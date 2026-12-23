@@ -12,7 +12,7 @@
 - 平台：Windows 7 SP1（兼容版）、Windows 10 1607 及以上、Windows 11（桌面端均只支持 64 位）；Android 7.0 及以上（arm64）；Linux x86_64（内核 3.10+，一键脚本 / deb / 免 root / 内核包四种装法）
 - 双版本：完整版（Win10/11，.NET 8 + WebView2）与 Win7 兼容版（.NET Framework 4.8 + WebView2 109）
 - 当前版本：v1.1.3，2026-12-21 发布（消除冷启动白屏、插件改后台装载）
-- 体积：完整版压缩包 29.5 MB（30,956,337 字节）；Win7 分支 13.7 MB（14,397,638 字节）；Android APK 30.7 MB（32,224,462 字节）
+- 体积：完整版压缩包 29.5 MB（30,958,289 字节）；Win7 分支 13.7 MB（14,397,638 字节）；Android APK 30.7 MB（32,225,678 字节）
 - 安装方式：Windows / 安卓下载即用（Windows 不写注册表、不装服务、不留计划任务，删目录即卸载）；Linux 用一键脚本或 deb 装进系统，或 --user 装进家目录
 - 运行依赖：完整版需 .NET 8 桌面运行时 + WebView2；Win7 兼容版需 .NET Framework 4.8 + WebView2 109，检测不到 WebView2 时自动改用系统默认浏览器打开界面（功能不受影响）
 - 收费：完全免费，无内购、无广告位、无遥测、无强制更新推送
@@ -66,8 +66,8 @@
 
 ## Android 版（v1.3.6，arm64）
 
-- 下载包：https://www.zaixia.org/download/Zaixia-1.3.7-arm64.apk（30.7 MB，32,224,462 字节）
-- MD5：24fd875a2f4713a7db1af0829ab907cf
+- 下载包：https://www.zaixia.org/download/Zaixia-1.3.7-arm64.apk（30.7 MB，32,225,678 字节）
+- MD5：abf7814a7d7c2b89ed71d590e2a4134c
 - 架构：仅 arm64-v8a，要求 Android 7.0（API 24）及以上；32 位机型未适配
 - 形态：原生 Go 内核交叉编译为 Android ELF（PIE），放进 APK 的 native 库目录直接执行，不套模拟层；界面为原生 Android 实现（底部四栏：下载 / 搜索 / 即播 / 我的），未套 WebView；边下边播走 ExoPlayer，任务队列与桌面共用同一个 Go 内核
 - 在线即看：搜索页双模式（磁力下载 / 在线即看），14 个影视采集源并发查询 `/api/vod.php`，10 分钟缓存、40 次/分限流；命中结果自动沉淀进服务器本地片库（`/api/lib.php` 只读检索，源整体挂掉时用历史命中兜底），同一词并发请求只打一次上游；直链在 ExoPlayer 内播放（含 HLS 模块），即播页「最近观看」记住进度可续播，最多 12 条
@@ -101,15 +101,15 @@
 
 ## 校验值
 
-- Zaixia-1.1.3-win64.zip MD5：ea7dbb9f29848bf1fb11b29c0a1c95d0
-- Zaixia-1.3.7-arm64.apk MD5：24fd875a2f4713a7db1af0829ab907cf
+- Zaixia-1.1.3-win64.zip MD5：c6431dbbc33375d2d30c39644279ecba
+- Zaixia-1.3.7-arm64.apk MD5：abf7814a7d7c2b89ed71d590e2a4134c
 - Zaixia-1.0.5-win7-x64.zip MD5：62629a8428ed92eb9b36ea336113eb65
 - Zaixia-BrowserExt-1.0.0.zip MD5：185f41f5ddee510e96a98c47e125d56b
 - 扩展包 Zaixia-BrowserExt-1.0.0.zip SHA256：9d7fecf2baa48e26da78db010114e2e3759cb92d369501738c6273db8139a456
-- zaixia-linux-amd64.tar.gz MD5：132ea57c232c59928ef1e4ac7199ef26
-- zaixia-linux-amd64.tar.gz SHA256：2e2bc5eb546167c47b51cf30eadb27d5b4b62aa918f267da32acd91561d178bc
-- zaixia_1.1.3_amd64.deb MD5：a9bb7b9a064f23f3fa1a8b50dad95590
-- zaixia_1.1.3_amd64.deb SHA256：fa50659bffd1ecff11e53a60df7490b285dc8efa4baf7210d259727cef1c3279
+- zaixia-linux-amd64.tar.gz MD5：23db0560dcdf6055fd8df512149636e3
+- zaixia-linux-amd64.tar.gz SHA256：af56cf1b7414ffc3e84cdff84e40cce4cf4fe94b6005e03b5f3cfc25dd1289bb
+- zaixia_1.1.3_amd64.deb MD5：77f150d12b4031a363ff63a726ae3671
+- zaixia_1.1.3_amd64.deb SHA256：02de801a4fecd7d294aaa9dcfb4313fb29e4ba1e3054a4816d4767765d6ee4f6
 
 ## 规格参数表
 
