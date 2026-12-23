@@ -1,7 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​​‌​‌‌‌‌​‌‌‌​‌​‌​‌‌‌​​​​​‌‌​‌‌‌​​‌‌‌​​​​​​‌​‌‌‌​​‌‌​​‌‌‌​‌‌​‌‌‌‌‍
 package main
 
 // UPnP / IGD 端口映射：在内网路由器上给 BT 与 ED2K 监听端口开洞。
@@ -27,11 +23,24 @@ import (
 
 const (
 	upnpDesc        = "Zaixia"
-	upnpLease       = 3600 // 秒；路由器重启后表项会丢，靠定时续期补上
 	upnpFirstDelay  = 4 * time.Second
 	upnpRefreshTick = 25 * time.Minute
 	upnpTimeout     = 40 * time.Second
 )
+
+// 不同 IGD 对 AddPortMapping 参数挑剔得离谱，同一套参数在华为 / 华硕 / 小米上
+// 表现完全不同。实测华为路由 TC32 对 LeaseDuration=3600 直接回 402 Invalid Args
+// （它只认永久映射），所以这里按「最可能被接受」的顺序排几套，逐套退让。
+var upnpParamSets = []struct {
+	Desc  string
+	Lease uint32
+	Host  string
+}{
+	{upnpDesc, 0, ""},      // 永久映射：华为、华硕、小米多数只认这个
+	{upnpDesc, 3600, ""},   // 带租期：老款 IGD 要求必须给秒数
+	{"", 0, "0.0.0.0"},     // 少数实现要求 RemoteHost 显式写 0.0.0.0
+	{"", 600, "0.0.0.0"},   // 兜底
+}
 
 // WANIPConnection1 与 WANPPPConnection1 的这几个方法签名一致，抽成接口统一调用。
 type igdClient interface {
@@ -209,19 +218,30 @@ func (a *app) refreshUPnP() upnpState {
 	for i := range rules {
 		r := rules[i]
 		// 华为 / TP-Link 这类家用 IGD 对连续 SOAP 很敏感，请求挨太近会直接 RST（EOF）。
-		// 所以每条之间留间隔，失败再退避重试；只有 718（端口已被占用）才先删后加，
-		// 无脑先删会把别的程序正常工作的映射一起端掉。
+		// 所以每条之间留间隔；参数按 upnpParamSets 逐套退让，只有 718（端口已被占用）
+		// 才先删后加，无脑先删会把别的程序正常工作的映射一起端掉。
 		var lastErr error
-		for attempt := 0; attempt < 3; attempt++ {
-			lastErr = igd.AddPortMappingCtx(ctx, "", uint16(r.Port), r.Proto,
-				uint16(r.Port), lan, true, upnpDesc, upnpLease)
+		for set := range upnpParamSets {
+			ps := upnpParamSets[set]
+			for attempt := 0; attempt < 2; attempt++ {
+				lastErr = igd.AddPortMappingCtx(ctx, ps.Host, uint16(r.Port), r.Proto,
+					uint16(r.Port), lan, true, ps.Desc, ps.Lease)
+				if lastErr == nil {
+					break
+				}
+				if strings.Contains(lastErr.Error(), "718") {
+					_ = igd.DeletePortMappingCtx(ctx, ps.Host, uint16(r.Port), r.Proto)
+				}
+				time.Sleep(time.Duration(300+attempt*250) * time.Millisecond)
+			}
 			if lastErr == nil {
+				if set > 0 {
+					log.Printf("UPnP 参数组 #%d 生效（lease=%d desc=%q host=%q），网关对默认参数不兼容",
+						set, ps.Lease, ps.Desc, ps.Host)
+				}
 				break
 			}
-			if strings.Contains(lastErr.Error(), "718") {
-				_ = igd.DeletePortMappingCtx(ctx, "", uint16(r.Port), r.Proto)
-			}
-			time.Sleep(time.Duration(350+attempt*250) * time.Millisecond)
+			time.Sleep(200 * time.Millisecond)
 		}
 		if lastErr != nil {
 			r.Err = lastErr.Error()

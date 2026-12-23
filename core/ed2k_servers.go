@@ -1,11 +1,8 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​​‌​‌‌‌‌​‌‌​​‌​‌​‌‌​​‌​​​​‌‌​​‌​​‌‌​‌​‌‌​‌​‌‌‌‌‌​‌‌‌​​‌‌​‌‌​​‌​‌​‌‌‌​​‌​​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌​​‌​​‌‌‌​​‌‌​​‌​‌‌‌​​‌‌​​‌‌‌​‌‌​‌‌‌‌‍
 package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -38,6 +35,20 @@ var ed2kMetSources = []string{
 	"https://edk.peerates.net/server.met",
 }
 
+// Kad（nodes.dat）订阅源。
+//
+// 这是之前缺的一块：只有服务器、没有 Kad，热门资源还能靠服务器给的源，冷门资源
+// 基本拿不到 peer。gopeed 上游默认把 nodesDat 指到外网，国内时通时不通，一旦拉
+// 不到整个 Kad 就是空的。和 server.met 一样落地到本地，再让内核读本地文件。
+var ed2kNodesSources = []string{
+	"https://upd.emule-security.org/nodes.dat",
+	"https://edk.peerates.net/nodes.dat",
+}
+
+// gopeed 上游内置的 ED2K 服务器直连地址（不依赖 .met 能否解析），多一层保险。
+var ed2kDefaultServers = "45.82.80.155:5687,176.123.5.89:4725,85.121.5.137:4232," +
+	"176.123.2.239:4232,145.239.2.134:4661,91.208.162.87:4232,37.15.61.236:4232"
+
 const (
 	ed2kRefreshInterval = 24 * time.Hour // 同一份列表超过这个时间就重拉
 	ed2kRetryTick       = 6 * time.Hour  // 后台多久看一次是否该刷新
@@ -62,6 +73,7 @@ var (
 
 func (a *app) ed2kDir() string      { return filepath.Join(a.storage, "ed2k") }
 func (a *app) ed2kMetPath() string  { return filepath.Join(a.ed2kDir(), "server.met") }
+func (a *app) ed2kNodesPath() string { return filepath.Join(a.ed2kDir(), "nodes.dat") }
 func (a *app) ed2kStatePath() string { return filepath.Join(a.ed2kDir(), "state.json") }
 
 // metSourcePath 返回给内核配置用的 serverMet 值。
@@ -154,16 +166,66 @@ func (a *app) refreshED2KServers() ed2kSubState {
 	return old
 }
 
-// tuneED2KServerMet 在启动早期把内核的 serverMet 指向本地文件。
-// 只在"当前值是默认外网源、为空、或已经是我们设的 file:// "时才接管，
+// refreshED2KNodes 拉一次 Kad 节点表（nodes.dat）。
+//
+// 这份文件只有几 KB 到几十 KB，拿到就整份替换；拿不到就保留旧的——Kad 用旧节点
+// 也能继续往外爬，比清空重来强。
+func (a *app) refreshED2KNodes() (int, error) {
+	ed2kSubMu.Lock()
+	defer ed2kSubMu.Unlock()
+
+	if err := os.MkdirAll(a.ed2kDir(), 0o755); err != nil {
+		return 0, err
+	}
+	var lastErr error
+	for _, src := range ed2kNodesSources {
+		data, err := fetchBytes(src)
+		if err != nil {
+			lastErr = fmt.Errorf("%s: %w", src, err)
+			continue
+		}
+		// 解析交给内核，这里只挡明显不是 nodes.dat 的东西
+		if len(data) < 64 {
+			lastErr = fmt.Errorf("%s: 内容过短（%d 字节）", src, len(data))
+			continue
+		}
+		if err := writeFileAtomic(a.ed2kNodesPath(), data); err != nil {
+			lastErr = fmt.Errorf("写入 nodes.dat 失败: %w", err)
+			continue
+		}
+		log.Printf("ED2K Kad 节点表已更新：%d 字节，来自 %s", len(data), src)
+		return len(data), nil
+	}
+	if lastErr == nil {
+		lastErr = errors.New("nodes.dat 订阅源全部不可用")
+	}
+	log.Printf("ED2K Kad 节点表更新失败：%v", lastErr)
+	return 0, lastErr
+}
+
+// nodesAge 返回本地 nodes.dat 的存在与大小。
+func (a *app) nodesStat() (bool, int64) {
+	st, err := os.Stat(a.ed2kNodesPath())
+	if err != nil {
+		return false, 0
+	}
+	return true, st.Size()
+}
+
+// tuneED2KServerMet 在启动早期把 ED2K 的几项配置指向本地副本。
+// 只在"当前值是默认外网源、为空、或已经是我们设的本地路径"时才接管，
 // 用户自己填过别的地址就不动他。
+//
+// 除了 server.met，这里还补齐了三件之前漏掉的东西：
+//  1. nodesDat → 本地 nodes.dat。没有它 Kad 就是空的，冷门资源一个源都找不到；
+//  2. listenPort / udpPort 固定成 eMule 惯例的 4662 / 4672。端口随机的话
+//     UPnP 每次映射到不同端口，永远拿不到 High ID，只能排在别人队列尾巴上；
+//  3. serverAddr 兜上上游内置的直连服务器，server.met 解析不出东西时还能连。
 func (a *app) tuneED2KServerMet(cfg *base.DownloaderStoreConfig) bool {
 	if cfg == nil {
 		return false
 	}
-	if _, err := os.Stat(a.ed2kMetPath()); err != nil {
-		return false // 还没有本地副本，先让内核走默认外网源
-	}
+	changed := false
 	if cfg.ProtocolConfig == nil {
 		cfg.ProtocolConfig = map[string]any{}
 	}
@@ -171,22 +233,61 @@ func (a *app) tuneED2KServerMet(cfg *base.DownloaderStoreConfig) bool {
 	if !ok || m == nil {
 		m = map[string]any{}
 		cfg.ProtocolConfig["ed2k"] = m
+		changed = true
 	}
-	want := metSourcePath(a.ed2kMetPath())
-	cur := asString(m["serverMet"])
-	if cur == want {
-		return false
+
+	want := ""
+	if _, err := os.Stat(a.ed2kMetPath()); err == nil {
+		want = metSourcePath(a.ed2kMetPath())
 	}
-	// 认三种可以接管的旧值：空、内核默认外网源、以及本地路径（含早期写过的
-	// file:// 形式，需要一并迁移成裸路径）。其余一律视为用户自定义。
-	isLocal := strings.HasPrefix(cur, "file://") ||
-		(len(cur) > 2 && cur[1] == ':' && (cur[2] == '\\' || cur[2] == '/'))
-	if cur != "" && !strings.Contains(cur, "emule-security") && !isLocal {
-		return false
+	if want != "" {
+		cur := asString(m["serverMet"])
+		// 认三种可以接管的旧值：空、内核默认外网源、以及本地路径（含早期写过的
+		// file:// 形式，需要一并迁移成裸路径）。其余一律视为用户自定义。
+		isLocal := strings.HasPrefix(cur, "file://") ||
+			(len(cur) > 2 && cur[1] == ':' && (cur[2] == '\\' || cur[2] == '/'))
+		if cur == "" || strings.Contains(cur, "emule-security") || isLocal {
+			if cur != want {
+				m["serverMet"] = want
+				log.Printf("ED2K 服务器列表改用本地副本：%s", want)
+				changed = true
+			}
+		}
 	}
-	m["serverMet"] = want
-	log.Printf("ED2K 服务器列表改用本地副本：%s", want)
-	return true
+
+	// Kad 节点表
+	if _, err := os.Stat(a.ed2kNodesPath()); err == nil {
+		wantNodes := metSourcePath(a.ed2kNodesPath())
+		cur := asString(m["nodesDat"])
+		isLocalNodes := strings.HasPrefix(cur, "file://") ||
+			(len(cur) > 2 && cur[1] == ':' && (cur[2] == '\\' || cur[2] == '/'))
+		if cur == "" || strings.Contains(cur, "emule-security") || strings.Contains(cur, "peerates") || isLocalNodes {
+			if cur != wantNodes {
+				m["nodesDat"] = wantNodes
+				log.Printf("ED2K Kad 节点表改用本地副本：%s", wantNodes)
+				changed = true
+			}
+		}
+	}
+
+	// 端口固定：只有为空或 0 时才填，用户改过的不覆盖
+	if asInt(m["listenPort"]) <= 0 {
+		m["listenPort"] = 4662
+		changed = true
+	}
+	if asInt(m["udpPort"]) <= 0 {
+		m["udpPort"] = 4672
+		changed = true
+	}
+
+	// 服务器直连地址：为空时兜上上游那组
+	if strings.TrimSpace(asString(m["serverAddr"])) == "" {
+		m["serverAddr"] = ed2kDefaultServers
+		changed = true
+		log.Printf("ED2K 服务器直连地址补齐：%d 个", len(strings.Split(ed2kDefaultServers, ",")))
+	}
+
+	return changed
 }
 
 // syncED2KConfig 在后台刷新成功后调用，让新落地的那份立刻被内核读到。
@@ -206,8 +307,9 @@ func (a *app) syncED2KConfig() {
 	}
 }
 
-// startED2KUpdater 后台维护服务器列表：启动时按缓存新鲜度决定要不要拉，
-// 之后每 6 小时看一次，超过 24 小时就重拉。
+// startED2KUpdater 后台维护服务器列表与 Kad 节点表：启动时按缓存新鲜度决定要不要拉，
+// 之后每 6 小时看一次，server.met 超过 24 小时、nodes.dat 超过 7 天就重拉
+// （nodes.dat 里的节点变动慢，不用天天换）。
 func (a *app) startED2KUpdater() {
 	go func() {
 		st := a.readED2KState()
@@ -220,29 +322,77 @@ func (a *app) startED2KUpdater() {
 			log.Printf("ED2K 服务器列表沿用本地副本：%d 个，%d 小时前更新",
 				st.Count, int64(time.Since(time.Unix(st.UpdatedAt, 0)).Hours()))
 		}
+		a.ensureED2KNodes()
+		a.syncED2KConfig()
+
 		t := time.NewTicker(ed2kRetryTick)
 		defer t.Stop()
 		for range t.C {
 			cur := a.readED2KState()
 			if cur.Count > 0 && time.Since(time.Unix(cur.UpdatedAt, 0)) <= ed2kRefreshInterval {
+				a.ensureED2KNodes()
 				continue
 			}
 			a.refreshED2KServers()
+			a.ensureED2KNodes()
 			a.syncED2KConfig()
 		}
 	}()
+}
+
+// ensureED2KNodes 保证本地有可用的 nodes.dat：不存在就拉，太旧（默认 7 天）就换。
+func (a *app) ensureED2KNodes() {
+	const maxAge = 7 * 24 * time.Hour
+	exist, size := a.nodesStat()
+	if exist && size > 64 {
+		if fi, err := os.Stat(a.ed2kNodesPath()); err == nil {
+			if time.Since(fi.ModTime()) <= maxAge {
+				log.Printf("ED2K Kad 节点表沿用本地副本：%d 字节，%d 小时前更新",
+					size, int64(time.Since(fi.ModTime()).Hours()))
+				return
+			}
+		}
+	}
+	a.refreshED2KNodes()
 }
 
 // handleED2KServers：GET 查状态，POST 立即刷新。
 func (a *app) handleED2KServers(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		st := a.refreshED2KServers()
+		a.refreshED2KNodes()
 		a.syncED2KConfig()
-		writeJSON(w, 200, map[string]any{"code": 0, "data": st})
+		st = a.readED2KState()
+		writeJSON(w, 200, map[string]any{"code": 0, "data": a.ed2kPayload(st)})
 		return
 	}
 	st := a.readED2KState()
-	writeJSON(w, 200, map[string]any{"code": 0, "data": st})
+	writeJSON(w, 200, map[string]any{"code": 0, "data": a.ed2kPayload(st)})
+}
+
+// ed2kPayload 在服务器状态上补 Kad 与端口信息，前端一屏能看全。
+func (a *app) ed2kPayload(st ed2kSubState) map[string]any {
+	ok, size := a.nodesStat()
+	var age int64
+	if ok {
+		if fi, err := os.Stat(a.ed2kNodesPath()); err == nil {
+			age = int64(time.Since(fi.ModTime()).Seconds())
+		}
+	}
+	return map[string]any{
+		"count":       st.Count,
+		"source":      st.Source,
+		"bytes":       st.Bytes,
+		"updatedAt":   st.UpdatedAt,
+		"error":       st.Error,
+		"metPath":     st.MetPath,
+		"ageSec":      st.AgeSec,
+		"nodesExist":  ok,
+		"nodesSize":   size,
+		"nodesAgeSec": age,
+		"listenPort":  4662,
+		"udpPort":     4672,
+	}
 }
 
 func fetchBytes(src string) ([]byte, error) {
@@ -288,3 +438,7 @@ func asString(v any) string {
 	}
 	return ""
 }
+
+// asInt 兼容 json 数字解码出来的 float64 与手工写进去的 int。
+// （tuning.go 里已有同名实现，这里只在缺失时保留说明以免重复定义）
+
