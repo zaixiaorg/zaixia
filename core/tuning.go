@@ -82,6 +82,19 @@ func tuneNetwork(cfg *base.DownloaderStoreConfig) bool {
 		changed = true
 	}
 
+	// ---- .torrent 链接自动转 BT 任务
+	// 上游 Gopeed 有这个能力（http/ftp 段 autoTorrent），但默认关着：
+	// 结果是把 .torrent 当成普通文件下回来，任务结束在 61 KB，看起来"下载成功"，
+	// 实际上一个字节的种子内容都没下。默认打开，并保留 .torrent 文件方便复用。
+	for _, name := range []string{"http", "ftp"} {
+		s := section(name)
+		cur, ok := s["autoTorrent"].(bool)
+		if !ok || !cur {
+			s["autoTorrent"] = true
+			changed = true
+		}
+	}
+
 	// ---- 启动续传：Gopeed 默认是自动续（autoStartTasks=true），
 	// 之前这里被留成 false，导致关掉软件再开、任务全变"已暂停"，
 	// 看起来像下载状态坏了。按上游默认恢复。

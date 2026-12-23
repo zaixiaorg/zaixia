@@ -6,6 +6,10 @@
 //
 // 说明：
 //   - 下载内核基于 GopeedLab/gopeed 的 Go 引擎（纯 Go、无 CGO），本项目在其之上
+// 在下 Zaixia —— 高性能多协议下载器（自研外壳 + 自有界面）
+//
+// 说明：
+//   - 下载内核基于 GopeedLab/gopeed 的 Go 引擎（纯 Go、无 CGO），本项目在其之上
 //     自建 HTTP 服务层与前端，并针对内核缺陷做了修复与功能扩展。
 //   - 数据、数据库、日志、临时文件全部落在可执行文件同级目录，不写系统盘。
 //
@@ -473,6 +477,10 @@ func (a *app) handleAPI(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, 200, map[string]any{"code": 1002, "msg": "请求体读取失败: " + err.Error()})
 		return
+	}
+	// 磁力补公共 tracker：只改建任务请求，其它端点不碰
+	if r.Method == http.MethodPost && strings.TrimSuffix(r.URL.Path, "/") == "/api/v1/tasks" {
+		body = boostTaskBody(body)
 	}
 	resp := a.svc.Dispatch(r.Method, r.URL.Path, r.URL.Query(), body, r.Header)
 	// 建任务成功就记一条：只记协议类型，不记链接原文
