@@ -14,7 +14,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="../style.css?v=1223b">
+<link rel="stylesheet" href="../style.css?v=20261223g">
 <meta property="og:site_name" content="在下 Zaixia">
 <meta property="og:title" content="帮助中心｜在下 Zaixia">
 <meta property="og:description" content="按当前版本编写的使用指南：安装、下载、边下边播、在线即看、更新与排障。">
@@ -374,6 +374,38 @@ ul.dot li b{color:var(--ink-2)}
       </table>
     </div>
   </div>
+</section>
+
+<section class="section" id="whatsnew">
+<div class="wrap">
+<div class="sec-head">
+<h2>这一版改了什么</h2>
+<p>按当前发布版本写：内核层面的改动，以及你在界面上会直接感觉到的变化。</p>
+</div>
+
+<h3 class="h2sub">订阅源改走自家中转（v1.1.3 / v1.3.7）</h3>
+<ul class="dot">
+<li>本站新增 <span class="kbd">/api/relay.php</span>：Tracker 列表与 ED2K 服务器、节点表统一取一次并缓存 12 小时，客户端把中转放第一位、原站留作兜底。实测只留中转，Tracker 仍拿到 87 + 57 条，ED2K 仍拿到 20 台服务器与 5,520 字节节点表。</li>
+<li><b>老配置也生效</b>：以前只有全新安装才写入新默认列表；这版启动时补一次，把中转置顶，原有条目一条不删，自己加的订阅不动。</li>
+<li><b>不再整次报「更新失败」</b>：几条订阅里有一条镜像在某个运营商下不解析时，只要还有源拿到列表就算成功，哪条挂了自己在订阅状态里看。</li>
+</ul>
+
+<h3 class="h2sub">桌面端（Windows 10/11 · Win7 · Linux）</h3>
+<ul class="dot">
+<li>悬浮胶囊 <b>196×54</b>：常驻屏幕一角显示当前速率，双击还原主窗口，不抢焦点。</li>
+<li>浏览器扩展（Chrome / Edge MV3）先探活再接管：客户端“在线”则接管下载，离线时原路返回，任务不丢。</li>
+<li>剪贴板 <b>1.2 秒</b>轮询：复制磁力、ed2k、直链或网盘分享链接，切回窗口即可识别类型并建任务；认不出的原样留在剪贴板。</li>
+<li>开机自启走 <span class="kbd">HKCU</span>，不弹 UAC；桌面版免安装，配置与任务记录都在程序目录内，覆盖升级不丢。</li>
+</ul>
+
+<h3 class="h2sub">安卓端（v1.3.7 · arm64）</h3>
+<ul class="dot">
+<li>四页签：下载 / 搜索（磁力下载 · 在线即看双模式）/ 即播 / 我的；内核是交叉编译进包的原生 Go 二进制，不是网页套壳。</li>
+<li>App 内升级：确认后自行下载安装包，<b>MD5 校验通过才拉起系统安装器</b>，同版本只提示一次。</li>
+<li>「电驴网络体检」：服务器条数与更新时间、Kad 在线节点与已知节点、监听端口、UPnP 映射结果一次看清，Low ID 会直接写原因。</li>
+<li>前台服务保活，锁屏继续下；任务与观看记录在 App 私有目录，卸载即清理。</li>
+</ul>
+</div>
 </section>
 
 <section class="section section-soft" id="trouble">

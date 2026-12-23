@@ -192,7 +192,7 @@ $h .= '<style>
         . '<div class="sc-sub"><span class="sc-live"><i></i>实时</span> ' . sc_h(date('Y-m-d H:i:s')) . ' · 在线口径 ' . (APP_ONLINE_WINDOW / 60) . ' 分钟内有心跳 · 安卓 / Windows / Win7 同池 · 地理：纯真库本地解析</div></div>'
         . '<div class="sc-act">'
         . '<a class="sc-btn" href="/zx-9f2c7e/index.php?p=screen">刷新</a>'
-        . '<a class="sc-btn" href="/zx-9f2c7e/screen.php" target="_blank" rel="noopener">全屏页 ↗</a>'
+        . '<a class="sc-btn" href="/zx-9f2c7e/screen.php?fs=1" target="_blank" rel="noopener">全屏页 ↗</a>'
         . '<a class="sc-btn" href="/zx-9f2c7e/index.php?p=screen&geo=1&t=' . sc_h($csrf) . '">补全地理 ' . ($unlocated > 0 ? '(' . $unlocated . ')' : '') . '</a>'
         . '<a class="sc-btn" href="/zx-9f2c7e/index.php?p=screen&geo=1&force=1&t=' . sc_h($csrf) . '">全量重算</a>'
         . '<a class="sc-btn" href="/zx-9f2c7e/index.php?p=devices">设备明细</a>'

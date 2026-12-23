@@ -103,6 +103,8 @@ window.addEventListener('load', function () {
   function root() { return document.querySelector('.sc'); }
 
   var fitted = false;
+  // 可读下限：缩到这个比例以下，KPI 数字与表格就开始糊，不如让它自然滚
+  var MIN_FIT = 0.62;
 
   function relayout() {
     if (!window.echarts) return;
@@ -157,7 +159,7 @@ window.addEventListener('load', function () {
     var vh = window.innerHeight || document.documentElement.clientHeight;
     var h = sc.scrollHeight || 0;
     if (h <= vh + 6) { return; }
-    if (vh / h < 0.40) { return; }   // 要缩到 0.4 以下才装得下，说明该分屏了，别硬压
+    if (vh / h < MIN_FIT) { return; }   // 低于可读下限就别硬压，宁可留滚动
     setFit(true);
   }
 
@@ -173,9 +175,9 @@ window.addEventListener('load', function () {
     if (e.key === 'g' || e.key === 'G') { setFit(!fitted); }
   });
 
-  // 自动缩小默认关闭：这套大屏有 12 个板块，硬缩到一屏要缩到 0.45 左右，
-  // 数字和表格会糊。留成按钮，谁要一屏谁点；版面本身按自然高度排，永不裁切。
-  var AUTO_FIT = false;
+  // 默认尝试「一屏」：能缩到 MIN_FIT 以上就缩成一屏，缩不动就按自然高度滚。
+  // 版面本身永远是普通块流（.sc 不设 grid/flex），所以只会滚、不会塌成竖条。
+  var AUTO_FIT = true;
   var tries = 0;
   function retry() {
     if (!AUTO_FIT || fitted || tries >= 6) { return; }
@@ -184,6 +186,14 @@ window.addEventListener('load', function () {
     setTimeout(retry, 350);
   }
   setTimeout(retry, 250);
+
+  // ?fs=1：从后台点「全屏页」进来时直接进全屏（新窗口打开算用户手势，被拦就静默留普通窗口）
+  try {
+    if (/[?&]fs=1\b/.test(location.search) && document.documentElement.requestFullscreen) {
+      var pr = document.documentElement.requestFullscreen();
+      if (pr && pr.catch) { pr.catch(function () {}); }
+    }
+  } catch (e) {}
 
   var t = null;
   window.addEventListener('resize', function () {
