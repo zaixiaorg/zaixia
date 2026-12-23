@@ -97,7 +97,7 @@ If you do not want to build anything, grab a release. Two channels, identical fi
 | Platform | File | GitHub | Website |
 | --- | --- | --- | --- |
 | Windows 10 / 11 (x64) | Zaixia-1.1.7-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.7/Zaixia-1.1.7-win64.zip) | [Site](https://www.zaixia.org/download/Zaixia-1.1.7-win64.zip) |
-| Windows 7 SP1 (x64) | Zaixia-1.0.7-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.0.7/Zaixia-1.0.7-win7-x64.zip) | [Site](https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip) |
+| Windows 7 SP1 (x64) | Zaixia-1.0.8-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.0.8/Zaixia-1.0.8-win7-x64.zip) | [Site](https://www.zaixia.org/download/Zaixia-1.0.8-win7-x64.zip) |
 | Android 7.0+ (arm64) | Zaixia-1.3.12-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.12/Zaixia-1.3.12-arm64.apk) | [Site](https://www.zaixia.org/download/Zaixia-1.3.12-arm64.apk) |
 | Chrome / Edge 88+ | Zaixia-BrowserExt-1.1.0.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/ext-v1.1.0/Zaixia-BrowserExt-1.1.0.zip) | [Site](https://www.zaixia.org/download/Zaixia-BrowserExt-1.1.0.zip) |
 | Linux x86_64 (static build) | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/latest) | [Site](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |

@@ -97,7 +97,7 @@ Windows 桌面端 · Android 客戶端 · Linux 內核版 · 瀏覽器擴展 · 
 | 端 | 文件 | GitHub 下載 | 官網下載 |
 | --- | --- | --- | --- |
 | Windows 10 / 11（x64） | Zaixia-1.1.7-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.7/Zaixia-1.1.7-win64.zip) | [官網](https://www.zaixia.org/download/Zaixia-1.1.7-win64.zip) |
-| Windows 7 SP1（x64） | Zaixia-1.0.7-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.0.7/Zaixia-1.0.7-win7-x64.zip) | [官網](https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip) |
+| Windows 7 SP1（x64） | Zaixia-1.0.8-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.0.8/Zaixia-1.0.8-win7-x64.zip) | [官網](https://www.zaixia.org/download/Zaixia-1.0.8-win7-x64.zip) |
 | Android 7.0+（arm64） | Zaixia-1.3.12-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.12/Zaixia-1.3.12-arm64.apk) | [官網](https://www.zaixia.org/download/Zaixia-1.3.12-arm64.apk) |
 | Chrome / Edge 88+ 擴展 | Zaixia-BrowserExt-1.1.0.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/ext-v1.1.0/Zaixia-BrowserExt-1.1.0.zip) | [官網](https://www.zaixia.org/download/Zaixia-BrowserExt-1.1.0.zip) |
 | Linux x86_64（靜態編譯） | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/latest) | [官網](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "https://www.zaixia.org",
-  "generated": "2026-12-24T01:02:01+08:00",
+  "generated": "2026-12-24T01:34:40+08:00",
   "author": "Holin",
   "note": "各端最新版本清单。客户端按 code 单调比对，不要按字符串比较版本号。",
   "platforms": {
@@ -16,26 +16,23 @@
       "abi": "x64",
       "min_os": "Windows 10 / 11",
       "force": false,
-      "notes": []
+      "notes": [
+        "内核同步安卓 1.3.12：网络档位按往返延迟分级，Wi-Fi 在延迟够低且探测全通时放开到 32 连接 / 并发 8",
+        "保留 1.1.6 的 Range 降级修复：并发阶段被忽略 Range 时全停后单连接重下，每个任务只降级一次"
+      ]
     },
     "windows7": {
       "name": "在下 Windows 7",
-      "version": "1.0.7",
-      "code": 10007,
-      "file": "Zaixia-1.0.7-win7-x64.zip",
-      "url": "https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip",
-      "size": 15413041,
-      "md5": "40bbb01fb2d3481a33eeb97d82145860",
+      "version": "1.0.8",
+      "code": 10008,
+      "file": "Zaixia-1.0.8-win7-x64.zip",
+      "url": "https://www.zaixia.org/download/Zaixia-1.0.8-win7-x64.zip",
+      "size": 14437111,
+      "md5": "2d70cb9e270d105987133be97e1c085d",
       "abi": "x64",
       "min_os": "Windows 7 SP1",
       "force": false,
-      "notes": [
-        "修复：部分源站一并发就忽略 Range（单连接守规矩、多连接回 200 全量），此前 Win7 版会直接判任务失败并提示 server ignored HTTP range request；现在自动停掉并发、降为单连接从头重下，文件逐字节一致，每个任务只降级一次",
-        "内核补齐顺序兜底：即使源站永久忽略 Range，单连接也能把整份文件顺序下完，不再一次失败就报错",
-        "外壳版本号修正为 1.0.7 / 10007（上一版壳自报 1.0.6 与 10005，与 version.json 不一致，检查更新会误提示）",
-        "内核与桌面 1.1.6、Linux 1.1.5 同一处修复，三端行为一致",
-        "已用本地探针源（并发忽略 Range）实跑验证：任务状态 done、连接数 4→1、落盘 8 MB 逐字节一致"
-      ]
+      "notes": []
     },
     "android": {
       "name": "在下 Android",
@@ -49,7 +46,14 @@
       "min_os": "Android 7.0",
       "min_sdk": 24,
       "force": false,
-      "notes": []
+      "notes": [
+        "网络档位修正：移动网络不再一律进保守档，按往返延迟分级（≤50ms 走标准档 16 连接 / 并发 5，≤120ms 保守档，>120ms 按 3G 处理）",
+        "Wi-Fi 在 RTT ≤30ms 且探测目标全通时放开到 32 连接 / 并发 8",
+        "修掉「启动几秒后自己降档」：系统上报链路类型为 unknown 时不再当成有效值判保守档",
+        "首帧优化：四个页签改按需加载，启动耗时 3417ms → 868ms，丢帧 144 → 31",
+        "新增电视剧 / 多集番剧选集：即播页一行一个任务，多集给「选集」按钮，播放页「下一集」并可播完自动续播",
+        "集号识别覆盖 S01E03 / 第05集 / 第12话 / EP08 / 07.剧名 / [03] / - 07 - 七种写法，自动剔除分辨率与编码片段"
+      ]
     },
     "linux": {
       "name": "在下 Linux",
@@ -86,7 +90,10 @@
       "abi": "chromium",
       "min_os": "Chrome / Edge 88+",
       "force": false,
-      "notes": []
+      "notes": [
+        "页面里的磁力链与 .torrent 链接自动嗅探，命中后角标提示，一键进在下下载",
+        "1.1.0 起只发 ZIP（签名私钥丢失，重建会让扩展 ID 变化；Chrome 官方版本也不接受商店外 CRX）"
+      ]
     }
   }
 }

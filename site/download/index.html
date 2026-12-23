@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>开源下载器在下 Zaixia｜Win10/11·Win7·安卓·扩展</title>
-<meta name="description" content="在下 Zaixia 开源下载器官方下载页：Windows 10/11 完整版 29.5 MB、Win7 兼容版 14.7 MB、Android arm64 32.0 MB、Linux x86_64 24.3 MB、浏览器扩展 50 KB。全部免安装、免费不限速，附 MD5 校验值与系统要求。">
+<meta name="description" content="在下 Zaixia 开源下载器官方下载页：Windows 10/11 完整版 29.5 MB、Win7 兼容版 13.8 MB、Android arm64 32.0 MB、Linux x86_64 24.3 MB、浏览器扩展 50 KB。全部免安装、免费不限速，附 MD5 校验值与系统要求。">
 <meta name="keywords" content="在下下载,Zaixia下载,下载器下载,免费下载器安装包,BT下载器下载,磁力下载器下载,安卓下载器APK,Win7下载器,浏览器下载扩展">
 <meta name="author" content="Holin">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -52,7 +52,7 @@
 </style>
 <meta property="og:site_name" content="在下 Zaixia">
 <meta property="og:title" content="开源下载器在下 Zaixia｜Win10/11·Win7·安卓·扩展">
-<meta property="og:description" content="Windows 10/11 完整版 29.5 MB、Win7 兼容版 13.7 MB、Android 32.0 MB、Linux 24.2 MB、浏览器扩展 49.7 KB。免安装、免费不限速，附 MD5。">
+<meta property="og:description" content="Windows 10/11 完整版 29.5 MB、Win7 兼容版 13.8 MB、Android 32.0 MB、Linux 24.2 MB、浏览器扩展 49.7 KB。免安装、免费不限速，附 MD5。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.zaixia.org/download/">
 <meta property="og:image" content="https://www.zaixia.org/og.jpg">
@@ -110,7 +110,7 @@
     {
       "@type": "Question",
       "name": "Windows 该下哪个版本？",
-      "acceptedAnswer": { "@type": "Answer", "text": "Windows 10 1607 及以上、Windows 11 下完整版 Zaixia-1.1.6-win64.zip（29.5 MB）；Windows 7 SP1 下 Win7 兼容版 Zaixia-1.0.7-win7-x64.zip（14.7 MB）。两个分支功能有差别：Win7 版不含 ED2K、全局限速与上传速率统计。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "Windows 10 1607 及以上、Windows 11 下完整版 Zaixia-1.1.7-win64.zip（29.5 MB）；Windows 7 SP1 下 Win7 兼容版 Zaixia-1.0.8-win7-x64.zip（13.8 MB）。两个分支功能有差别：Win7 版不含 ED2K、全局限速与上传速率统计。" }
     },
     {
       "@type": "Question",
@@ -131,6 +131,11 @@
       "@type": "Question",
       "name": "下载很慢是服务器限速吗？",
       "acceptedAnswer": { "@type": "Answer", "text": "不是。站点对安装包未设任何速率限制，慢通常是本地带宽、运营商跨境线路或浏览器单线程所致。换用多线程下载工具或换时段重试通常能上去。" }
+    },
+    {
+      "@type": "Question",
+      "name": "有没有 macOS 或 iOS 版？",
+      "acceptedAnswer": { "@type": "Answer", "text": "暂时没有官方包。内核是 Go 写的，交叉编译 darwin/arm64 没问题；卡在界面层：macOS 客户端要换成 WKWebView 重写壳，并且需要 Apple Developer ID 做签名与公证，否则 Gatekeeper 会直接拦下载；iOS 更麻烦，App Store 对下载器类应用有明确限制，侧载又要七天一重签，对用户没有实际价值。源码是开源的，需要的人可按开发文档自己编译。" }
     },
     {
       "@type": "Question",
@@ -177,12 +182,13 @@
 <li>四端同一个内核：BT 磁力、ED2K、直链、网盘、短视频</li>
 <li>Windows 解压即用，不写注册表、不装服务，删目录即卸载</li>
 <li>安卓仅 arm64；Linux 一条命令装好，也有 deb 包</li>
+<li>macOS / iOS 暂无官方包：内核能编 darwin/arm64，但界面层要换成 WKWebView 并做 Apple 签名与公证；iOS 还受 App Store 对下载器类应用的规则限制。需要自建的人按开发文档编译（<a href="/docs/">docs</a>）</li>
 </ul>
 </div>
 <div class="dl-actions">
 <a class="btn btn-primary btn-lg" href="/download/Zaixia-1.1.7-win64.zip" download>Windows 10/11 · 29.5 MB</a>
 <a class="btn btn-primary btn-lg" href="/download/Zaixia-1.3.12-arm64.apk" download>Android · 32.0 MB</a>
-<a class="btn btn-primary btn-lg" href="/download/Zaixia-1.0.7-win7-x64.zip" download>Windows 7 SP1 · 14.7 MB</a>
+<a class="btn btn-primary btn-lg" href="/download/Zaixia-1.0.8-win7-x64.zip" download>Windows 7 SP1 · 13.8 MB</a>
 <a class="btn btn-primary btn-lg" href="/download/zaixia-linux-amd64.tar.gz" download>Linux x86_64 · 24.3 MB</a>
 <a class="dl-verify-link" href="#verify">MD5 校验值 · 6 个发布包<span aria-hidden="true">→</span></a>
 <a class="dl-verify-link" href="/download/Zaixia-BrowserExt-1.1.0.zip">浏览器扩展（ZIP · 含磁力嗅探）<span aria-hidden="true">→</span></a>
@@ -199,8 +205,8 @@
       </div>
       <div class="hstep">
         <div class="hd"><b>2</b><h3>Windows 7 SP1</h3></div>
-        <p class="hstep-spec">兼容版 <b>13.7 MB</b> · 64 位<br>需 .NET Framework 4.8 + WebView2 109，无 ED2K</p>
-        <div class="hstep-act"><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.0.7-win7-x64.zip">下载 Win7 版</a></div>
+        <p class="hstep-spec">兼容版 <b>13.8 MB</b> · 64 位<br>需 .NET Framework 4.8 + WebView2 109，无 ED2K</p>
+        <div class="hstep-act"><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.0.8-win7-x64.zip">下载 Win7 版</a></div>
       </div>
       <div class="hstep">
         <div class="hd"><b>3</b><h3>Android 7.0+</h3></div>
@@ -242,8 +248,8 @@
           <tr><th>文件</th><th>体积</th><th>MD5</th></tr>
         </thead>
         <tbody>
-          <tr><td>Zaixia-1.1.6-win64.zip</td><td>30,969,203 B</td><td style="word-break:break-all">a9749cd1908b1f2f5a1250d7da77693e</td></tr>
-          <tr><td>Zaixia-1.0.7-win7-x64.zip</td><td>15,413,041 B</td><td style="word-break:break-all">40bbb01fb2d3481a33eeb97d82145860</td></tr>
+          <tr><td>Zaixia-1.1.7-win64.zip</td><td>30,969,203 B</td><td style="word-break:break-all">a9749cd1908b1f2f5a1250d7da77693e</td></tr>
+          <tr><td>Zaixia-1.0.8-win7-x64.zip</td><td>14,437,111 B</td><td style="word-break:break-all">2d70cb9e270d105987133be97e1c085d</td></tr>
           <tr><td>Zaixia-1.3.11-arm64.apk</td><td>33,585,586 B</td><td style="word-break:break-all">b3c761a7eebeb4b3369e5b9bbc4f7e3d</td></tr>
           <tr><td>zaixia-linux-amd64.tar.gz</td><td>25,435,098 B</td><td style="word-break:break-all">39e8bb6635942742bee26016c4de0f2e</td></tr>
           <tr><td>zaixia_1.1.5_amd64.deb</td><td>22,314,926 B</td><td style="word-break:break-all">2f512363c403f4a5f0cd4549e452b0aa</td></tr>
@@ -252,8 +258,8 @@
       </table>
     </div>
     <div class="note-box" style="margin-top:14px">
-      Windows 命令行：<code class="kbd">certutil -hashfile Zaixia-1.1.6-win64.zip MD5</code><br>
-      macOS / Linux：<code class="kbd">md5sum Zaixia-1.1.6-win64.zip</code><br>
+      Windows 命令行：<code class="kbd">certutil -hashfile Zaixia-1.1.7-win64.zip MD5</code><br>
+      macOS / Linux：<code class="kbd">md5sum Zaixia-1.1.7-win64.zip</code><br>
       完整历史清单与 SHA256 见 <a href="/verify/">校验页</a>。
     </div>
   </div>

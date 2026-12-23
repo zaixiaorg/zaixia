@@ -5,6 +5,15 @@
 
 ---
 
+## Win7 1.0.8 — 2026-12-24（同步网络档位分级）
+
+包：`Zaixia-1.0.8-win7-x64.zip` · 14,437,111 B · `2d70cb9e270d105987133be97e1c085d` · 壳版本 1.0.8.0 · SHA256 `c652e4d4eeeaf2da32c8fc637b4c4e4b1e3175718736e809c960516fc36bd5f1`。
+
+- `netadapt.go` 与桌面 / 安卓同一套定档规则：`cellular` 按 RTT 分级（≤50ms 标准档、≤120ms 保守档、>120ms 按 3G），`wifi` 在 `rtt ≤30ms 且 reachable == total` 时放开 `aggressive`（32 / 8）
+- `linkKindOf`：`hint == "unknown"` 当无信息处理，修掉「同一条网络每次启动档位不同」
+- 实测：本机 `--port 18940` 启动后 `/api/app/netprofile` 返回 `effective=aggressive, link=wifi, rttMs=16, reachable=3/3, httpConns=32, maxRunning=8`；旧版同网络只给标准档 16 / 5
+- 内核改用 Go 1.20.14 编译并 `-s -w` 裁剪，exe 25,837,056 B（1.0.7 为 28,291,584 B），压缩包缩到 13.77 MB
+
 ## Android 1.3.12 — 2026-12-24（网络档位分级 + 首帧优化 + 剧集选集连播）
 
 包：`Zaixia-1.3.12-arm64.apk` · 33,589,818 B · `6a0dbe3b2972eda3e7e93809c1fd2272` · versionCode 25 · 仅 arm64-v8a。

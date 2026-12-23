@@ -25,6 +25,8 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 ## 最近更新
 
+**Win7 1.0.8 · 2026-12-24（网络档位分级同步到 Win7 分支）**：Win7 用的 gopeed v1.5.2 老内核此前只有「有线 / Wi-Fi 二分」的粗定档，Wi-Fi 最高 16 连接。这版把桌面与安卓那套按往返延迟分级的规则搬了过来：Wi-Fi 在 RTT ≤30ms 且三个探测目标全通时放开到 32 连接 / 并发 8，移动网络按延迟分三档，壳层上报 `unknown` 不再被当成结论。实测本机 `effective=aggressive`、`rttMs=16`、`httpConns=32`、`maxRunning=8`。内核顺手用 `-s -w` 裁剪，包体从 14.7 MB 降到 13.8 MB。
+
 **Android 1.3.12 · 2026-12-24（移动网络不再被当 2G + 首帧 -75% + 剧集选集连播）**：三件事一起做。① 内核网络档位原来只要判成「移动网络」就一律进保守档（8 连接 / 并发 3），完全不看延迟，5G 上 RTT 15ms 也按 2G 对待；现在按往返延迟分级：≤50ms 走标准档（16/5）、≤120ms 保守档、>120ms 才按 3G 处理，Wi-Fi 在 RTT ≤30ms 且探测全通时放开到 32 连接 / 并发 8。同时修掉「启动几秒后自己降档」——系统上报链路类型先是 `unknown` 时旧逻辑当成有效值直接判保守档。② 四个页签从一次性同步加载改成按需加载，同设备实测启动 3417ms → 868ms（-75%），丢帧 144 → 31，内核就绪约 1 秒（原约 6 秒）。③ 电视剧 / 多集番剧可以选集了：即播页一行一个任务，多集显示「共 N 集（第 1 集起）」并给「选集」按钮，播放页新增「下一集」且播完自动续播；集号识别覆盖 `S01E03` / `第05集` / `第12话` / `EP08` / `07.剧名` / `[03]` / `- 07 -`，会先剔掉分辨率与编码片段（19 项用例全过）。包 33,589,818 B，code 25，覆盖安装保留任务与记录。
 
 **桌面 1.1.7 + 扩展 1.1.0 · 2026-12-24**：桌面吃到同一份网络档位分级内核，本机实测 `httpConns` 16 → 32、`maxRunning` 5 → 8。扩展 1.1.0 补齐页面里的磁力链与 `.torrent` 链接嗅探，并且从此只发 ZIP——签名私钥在早期清理中丢失，重建会让扩展 ID 变化逼已装用户重装，Chrome 官方版本本身也不接受商店外 CRX。
@@ -127,7 +129,7 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 | 端 | 文件 | GitHub 下载 | 官网下载 |
 | --- | --- | --- | --- |
 | Windows 10 / 11（x64） | Zaixia-1.1.7-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.7/Zaixia-1.1.7-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.7-win64.zip) |
-| Windows 7 SP1（x64） | Zaixia-1.0.7-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.0.7/Zaixia-1.0.7-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip) |
+| Windows 7 SP1（x64） | Zaixia-1.0.8-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.0.8/Zaixia-1.0.8-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.8-win7-x64.zip) |
 | Android 7.0+（arm64） | Zaixia-1.3.12-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.12/Zaixia-1.3.12-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.12-arm64.apk) |
 | Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.1.0.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/ext-v1.1.0/Zaixia-BrowserExt-1.1.0.zip) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.1.0.zip) |
 | Linux x86_64（deb 包） | zaixia_1.1.5_amd64.deb | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5-linux/zaixia_1.1.5_amd64.deb) | [官网](https://www.zaixia.org/download/zaixia_1.1.5_amd64.deb) |
