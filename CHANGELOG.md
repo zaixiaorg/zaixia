@@ -5,6 +5,41 @@
 
 ---
 
+## 内核（未发版）— 2026-12-23（源站在并行阶段忽略 Range 时不再判死任务）
+
+### 现象
+
+同一链接有时能下、有时报 `server ignored HTTP range request: expected 206, got 200 OK`，任务直接失败且继续重试也没用。真机复现样本：`lr-108.tar.gz`。
+
+### 根因
+
+`Internal/protocol/http/fetcher.go` 的 `fallbackToSequentialDownload()` 有一句守卫：
+
+```go
+if conn.ID != 0 || len(f.connections) != 1 {
+    return errRangeRequestIgnored
+}
+```
+
+它的本意是"已经并行在写了，这时收到完整 200 就不能拿来拼文件，否则文件损坏"。判断本身没错，但**结论错在判死整任务**：这类源站（部分 CDN、鉴权对象存储）的特征是"单连接守规矩、并发就忽略 Range"，所以永远不可能靠重试恢复。
+
+### 改法（不动内核并行状态机）
+
+1. `internal/protocol/http/fetcher.go`：新增导出 `ErrRangeIgnored = errRangeRequestIgnored`，语义不变（该连接立即放弃，不重试），但让上层能识别这类失败。
+2. `pkg/download/downloader.go`：`Wait()` 收到该错误时不再走"任务失败"，而是
+   - 全程只在旧 fetcher 已停止后动手，先 `resetTaskFetcherWithConnections(task, 1)`：删掉半成品文件、清进度与断点、连接数钉成 1；
+   - 再 `doStart` 重新 Resolve + Start，由内核自己的顺序降级路径（单连接下守卫放行）接管；
+   - 每个任务只降级一次（`taskLifetime.rangeDemoted`），避免坏源无限循环。
+3. `pkg/download/range_parallel_test.go`（新增）：起一个"只让第一个 Range 请求拿到 206、之后一律 200"的本地服务器，`Connections: 4`，断言任务最终 `Done`、8 MB 文件逐字节一致、连接数被钉成 1。
+
+### 验证
+
+- 新用例：`go test ./pkg/download/ -run ParallelRangeIgnored -v` → PASS（日志 `origin ignored byte ranges while parallel, restarting sequentially`，0.48s，文件校验一致）。
+- 回归：`./pkg/download` 与 `./internal/protocol/http` 全量跑过，失败项全部是 Windows 本地文件语义（`unlinkat ... being used by another process`、`Rel: can't make D:\Temp\... relative to F:\...`、扩展测试要连 GitHub）导致，与本次改动无关；Linux CI 语义下不成立。
+- 三个客户端包还没重打，此条目前只在内核源码里。
+
+---
+
 ## 1.3.10 — 2026-12-23（安卓：1.3.9 内核起不来的真正原因）
 
 ### 现象与根因

@@ -123,6 +123,214 @@ index 0553f90..34df3d4 100644
  		SeedKeep:   false,
  		SeedRatio:  1.0,
  		SeedTime:   120 * 60,
+diff --git a/internal/protocol/bt/stream.go b/internal/protocol/bt/stream.go
+new file mode 100644
+index 0000000..e4fca62
+--- /dev/null
++++ b/internal/protocol/bt/stream.go
+@@ -0,0 +1,202 @@
++package bt
++
++import (
++	"context"
++	"errors"
++	"io"
++	"os"
++	"strings"
++	"time"
++
++	"github.com/GopeedLab/gopeed/internal/fetcher"
++	"github.com/anacrolix/torrent"
++)
++
++// defaultStreamReadahead is how much data ahead of the read head is fetched
++// with priority while a file is being played. 24 MiB covers roughly 30-60 s
++// of a 1080p stream, which is enough to survive a peer hiccup without stalling
++// playback, while still leaving bandwidth for the rest of the torrent.
++const defaultStreamReadahead = 24 << 20
++
++// OpenStream implements fetcher.Streamer. The returned reader is bound to the
++// torrent's data and blocks until the requested range is available, which is
++// exactly what "play while downloading" needs.
++func (f *Fetcher) OpenStream(path string, readahead int64) (fetcher.StreamReader, int64, error) {
++	f.mu.Lock()
++	t := f.torrent
++	f.mu.Unlock()
++	if t == nil {
++		return nil, 0, errors.New("bt: torrent is not ready")
++	}
++
++	target, err := matchTorrentFile(t, path)
++	if err != nil {
++		return nil, 0, err
++	}
++	if readahead <= 0 {
++		readahead = defaultStreamReadahead
++	}
++
++	reader := t.NewReader()
++	streamCtx, streamCancel := context.WithCancel(context.Background())
++	reader.SetContext(streamCtx)
++	reader.SetReadahead(readahead)
++	if _, err := reader.Seek(target.Offset(), io.SeekStart); err != nil {
++		streamCancel()
++		_ = reader.Close()
++		return nil, 0, err
++	}
++	return &torrentStream{
++		reader: reader,
++		file:   target,
++		start:  target.Offset(),
++		size:   target.Length(),
++		ctx:    streamCtx,
++		cancel: streamCancel,
++	}, target.Length(), nil
++}
++
++// matchTorrentFile resolves a task-relative path to the torrent file that owns
++// it. Torrent paths use forward slashes and never carry the task directory
++// prefix; DisplayPath may, depending on how the torrent was added.
++func matchTorrentFile(t *torrent.Torrent, path string) (*torrent.File, error) {
++	want := cleanStreamPath(path)
++	if want == "" {
++		return nil, os.ErrNotExist
++	}
++	files := t.Files()
++
++	for _, file := range files {
++		if cleanStreamPath(file.Path()) == want {
++			return file, nil
++		}
++	}
++	for _, file := range files {
++		if cleanStreamPath(file.DisplayPath()) == want {
++			return file, nil
++		}
++	}
++	// The caller may hand over a path that still carries the task directory, or
++	// only the file name of a single-file torrent.
++	var bySuffix *torrent.File
++	for _, file := range files {
++		p := cleanStreamPath(file.Path())
++		if p == "" {
++			continue
++		}
++		if strings.HasSuffix(p, "/"+want) || strings.HasSuffix(want, "/"+p) {
++			if bySuffix != nil {
++				// Ambiguous suffix: keep the first exact-ish match only.
++				return nil, os.ErrNotExist
++			}
++			bySuffix = file
++		}
++	}
++	if bySuffix != nil {
++		return bySuffix, nil
++	}
++	return nil, os.ErrNotExist
++}
++
++func cleanStreamPath(p string) string {
++	p = strings.ReplaceAll(p, "\\", "/")
++	p = strings.TrimPrefix(p, "/")
++	for strings.HasPrefix(p, "./") {
++		p = strings.TrimPrefix(p, "./")
++	}
++	return p
++}
++
++// torrentStream is a file-scoped window over the torrent reader. The reader
++// itself is positioned in torrent-wide coordinates, so every seek is rebased on
++// the file offset and every read is capped at the file end.
++type torrentStream struct {
++	reader torrent.Reader
++	file   *torrent.File
++	start  int64
++	size   int64
++	pos    int64
++
++	ctx    context.Context
++	cancel context.CancelFunc
++}
++
++// streamStallTimeout bounds how long a single read may wait for data. Without
++// it a stalled swarm would pin the HTTP handler (and the torrent reader) open
++// for as long as the connection lives.
++const streamStallTimeout = 45 * time.Second
++
++var errStreamStalled = errors.New("bt: stream stalled, no data from peers")
++
++func (s *torrentStream) Read(p []byte) (int, error) {
++	if s.pos >= s.size {
++		return 0, io.EOF
++	}
++	if remain := s.size - s.pos; int64(len(p)) > remain {
++		p = p[:remain]
++	}
++
++	// The torrent reader blocks until the requested range is available. Run it
++	// aside so a dead swarm cannot hold the request forever; on timeout the
++	// context is cancelled and the read is drained before p is handed back.
++	type readResult struct {
++		n   int
++		err error
++	}
++	done := make(chan readResult, 1)
++	go func() {
++		n, err := s.reader.Read(p)
++		done <- readResult{n: n, err: err}
++	}()
++
++	timer := time.NewTimer(streamStallTimeout)
++	defer timer.Stop()
++	select {
++	case res := <-done:
++		s.pos += int64(res.n)
++		return res.n, res.err
++	case <-s.ctx.Done():
++		<-done
++		return 0, s.ctx.Err()
++	case <-timer.C:
++		s.cancel()
++		<-done
++		return 0, errStreamStalled
++	}
++}
++
++func (s *torrentStream) Seek(offset int64, whence int) (int64, error) {
++	var next int64
++	switch whence {
++	case io.SeekStart:
++		next = offset
++	case io.SeekCurrent:
++		next = s.pos + offset
++	case io.SeekEnd:
++		next = s.size + offset
++	default:
++		return 0, errors.New("bt: invalid whence")
++	}
++	if next < 0 {
++		return 0, errors.New("bt: negative position")
++	}
++	if next > s.size {
++		// Clamp instead of failing: http.ServeContent probes the end of the
++		// file with Seek(0, io.SeekEnd) and expects it to succeed.
++		next = s.size
++	}
++	if _, err := s.reader.Seek(s.start+next, io.SeekStart); err != nil {
++		return 0, err
++	}
++	s.pos = next
++	return next, nil
++}
++
++func (s *torrentStream) Close() error {
++	s.cancel()
++	return s.reader.Close()
++}
++
++func (s *torrentStream) Completed() int64 {
++	return s.file.BytesCompleted()
++}
 diff --git a/internal/protocol/bt/trackers.go b/internal/protocol/bt/trackers.go
 index 1c2ee12..bd2c812 100644
 --- a/internal/protocol/bt/trackers.go
@@ -341,7 +549,7 @@ index 7912472..6980ace 100644
  	// server list or DHT initialization fails during startup.
  	bootstrapClient(client, cfg)
 diff --git a/internal/protocol/http/fetcher.go b/internal/protocol/http/fetcher.go
-index ca77384..7395e72 100644
+index ca77384..b5a519a 100644
 --- a/internal/protocol/http/fetcher.go
 +++ b/internal/protocol/http/fetcher.go
 @@ -22,9 +22,11 @@ import (
@@ -356,7 +564,23 @@ index ca77384..7395e72 100644
  )
  
  const (
-@@ -335,6 +337,13 @@ type Fetcher struct {
+@@ -55,6 +57,15 @@ var (
+ 	errIncompleteResponse    = errors.New("incomplete HTTP response")
+ )
+ 
++// ErrRangeIgnored reports an origin that advertised byte ranges but answered a
++// request with a complete 200 response after parallel connections were already
++// running. The response cannot be assembled with the other chunks, so the
++// connection stops; the downloader then restarts the task with a single
++// connection, where the sequential fallback below takes over. Without that
++// restart an origin that ignores ranges only under parallelism fails every
++// attempt, which is what users see as "the same link works sometimes".
++var ErrRangeIgnored = errRangeRequestIgnored
++
+ func isRangeIntegrityError(err error) bool {
+ 	return errors.Is(err, errRangeRequestIgnored) || errors.Is(err, errInvalidRangeResponse)
+ }
+@@ -335,6 +346,13 @@ type Fetcher struct {
  	primaryReadyOnce sync.Once
  	primaryReadyCh   chan struct{}
  
@@ -370,7 +594,7 @@ index ca77384..7395e72 100644
  	// checksumFailed marks that the last completed download failed
  	// checksum verification, so the next retry must force a full
  	// re-download instead of skipping connections that already
-@@ -745,6 +754,9 @@ func (f *Fetcher) asyncPrefetch() {
+@@ -745,6 +763,9 @@ func (f *Fetcher) asyncPrefetch() {
  
  		n, err := reader.Read(buf)
  		if n > 0 {
@@ -380,7 +604,7 @@ index ca77384..7395e72 100644
  			_, writeErr := tmpFile.Write(buf[:n])
  			if writeErr != nil {
  				f.prefetchErr = writeErr
-@@ -887,10 +899,35 @@ func (f *Fetcher) initOptions() error {
+@@ -887,10 +908,35 @@ func (f *Fetcher) initOptions() error {
  	if err := extra.Checksum.Validate(); err != nil {
  		return err
  	}
@@ -416,7 +640,7 @@ index ca77384..7395e72 100644
  func (f *Fetcher) Start() (err error) {
  	defer func() { err = fetcher.WithCommonErrorCode(err) }()
  	if err := f.initOptions(); err != nil {
-@@ -1765,6 +1802,10 @@ func (f *Fetcher) downloadChunkOnce(conn *connection, client *http.Client, buf [
+@@ -1765,6 +1811,10 @@ func (f *Fetcher) downloadChunkOnce(conn *connection, client *http.Client, buf [
  				writeOffset = conn.Chunk.Begin + conn.Chunk.Downloaded
  				f.connMu.Unlock()
  
@@ -427,7 +651,7 @@ index ca77384..7395e72 100644
  				f.fileMu.Lock()
  				if f.file != nil {
  					_, writeErr := f.file.WriteAt(data, writeOffset)
-@@ -2141,6 +2182,8 @@ func (f *Fetcher) readResolveResp(conn *connection, resp *http.Response, cancel
+@@ -2141,6 +2191,8 @@ func (f *Fetcher) readResolveResp(conn *connection, resp *http.Response, cancel
  			writeOffset := conn.Chunk.Downloaded
  			f.connMu.Unlock()
  
@@ -436,6 +660,134 @@ index ca77384..7395e72 100644
  			f.fileMu.Lock()
  			if f.file != nil {
  				_, writeErr := f.file.WriteAt(buf[:n], writeOffset)
+diff --git a/internal/ratelimit/ratelimit.go b/internal/ratelimit/ratelimit.go
+new file mode 100644
+index 0000000..ff04344
+--- /dev/null
++++ b/internal/ratelimit/ratelimit.go
+@@ -0,0 +1,122 @@
++// Package ratelimit applies byte per second caps to download traffic.
++//
++// Two levels exist: a global cap shared by every running task, and an
++// optional per task cap carried by base.Options.SpeedLimit. The HTTP fetcher
++// waits on both limiters before every write of downloaded bytes, which
++// back-pressures the socket read loop; the BT fetcher hands the effective
++// limiter to the torrent client instead.
++package ratelimit
++
++import (
++	"context"
++	"sync"
++	"sync/atomic"
++
++	"golang.org/x/time/rate"
++)
++
++// Burst bounds how much traffic a single wait can release after an idle
++// period: at least 64 KB so normal read sizes pass, at most 4 MB so a long
++// idle never turns into a free burst.
++const (
++	minBurstBytes int64 = 64 * 1024
++	maxBurstBytes int64 = 4 * 1024 * 1024
++)
++
++var (
++	mu     sync.RWMutex
++	global *rate.Limiter
++	bps    atomic.Int64
++)
++
++func burstFor(v int64) int {
++	b := v / 5 // a fifth of a second of traffic
++	if b < minBurstBytes {
++		b = minBurstBytes
++	}
++	if b > maxBurstBytes {
++		b = maxBurstBytes
++	}
++	return int(b)
++}
++
++// SetGlobal caps the total download speed of all tasks, in bytes per second.
++// A value of zero or less removes the cap. It takes effect immediately, also
++// for tasks that are already running.
++func SetGlobal(v int64) {
++	if v < 0 {
++		v = 0
++	}
++	bps.Store(v)
++	mu.Lock()
++	defer mu.Unlock()
++	if v == 0 {
++		global = nil
++		return
++	}
++	global = rate.NewLimiter(rate.Limit(v), burstFor(v))
++}
++
++// GlobalBPS reports the configured global cap, zero meaning unlimited.
++func GlobalBPS() int64 { return bps.Load() }
++
++// Global returns the live global limiter, nil when unlimited.
++func Global() *rate.Limiter {
++	mu.RLock()
++	defer mu.RUnlock()
++	return global
++}
++
++// New builds a limiter for one task. Zero or less returns nil.
++func New(v int64) *rate.Limiter {
++	if v <= 0 {
++		return nil
++	}
++	return rate.NewLimiter(rate.Limit(v), burstFor(v))
++}
++
++// Effective returns the limiter a protocol that can only take a single cap
++// should use: the task cap when it is the stricter one, otherwise the global
++// cap. Nil means unlimited.
++func Effective(task *rate.Limiter) *rate.Limiter {
++	g := Global()
++	switch {
++	case task == nil:
++		return g
++	case g == nil:
++		return task
++	case task.Limit() <= g.Limit():
++		return task
++	default:
++		return g
++	}
++}
++
++// wait consumes n tokens from one limiter, splitting oversized requests so a
++// read larger than the burst still gets throttled instead of passing through.
++func wait(l *rate.Limiter, n int) {
++	if l == nil || n <= 0 {
++		return
++	}
++	burst := l.Burst()
++	if burst <= 0 {
++		return
++	}
++	for n > 0 {
++		chunk := n
++		if chunk > burst {
++			chunk = burst
++		}
++		if err := l.WaitN(context.Background(), chunk); err != nil {
++			return
++		}
++		n -= chunk
++	}
++}
++
++// Wait blocks until n more bytes may be written for a task limited by task
++// plus the current global cap. Either limiter may be nil.
++func Wait(task *rate.Limiter, n int) {
++	wait(task, n)
++	wait(Global(), n)
++}
 diff --git a/pkg/api/events.go b/pkg/api/events.go
 index ac97344..b142d5e 100644
 --- a/pkg/api/events.go
@@ -553,10 +905,18 @@ index eb55f8b..3f4c845 100644
  // kDefaultCategoryExtensions, keep both maps in sync.
  var builtinCategoryExtensions = map[string][]string{
 diff --git a/pkg/download/downloader.go b/pkg/download/downloader.go
-index e1828e7..55981b6 100644
+index e1828e7..ab6eda6 100644
 --- a/pkg/download/downloader.go
 +++ b/pkg/download/downloader.go
-@@ -1636,6 +1636,36 @@ func (d *Downloader) RuntimeStatus(id string) (*TaskRuntimeStatus, error) {
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/GopeedLab/gopeed/internal/controller"
+ 	"github.com/GopeedLab/gopeed/internal/fetcher"
+ 	"github.com/GopeedLab/gopeed/internal/logger"
++	corehttp "github.com/GopeedLab/gopeed/internal/protocol/http"
+ 	"github.com/GopeedLab/gopeed/internal/tempfiles"
+ 	webviewproxy "github.com/GopeedLab/gopeed/internal/webview/proxy"
+ 	"github.com/GopeedLab/gopeed/pkg/base"
+@@ -1636,6 +1637,36 @@ func (d *Downloader) RuntimeStatus(id string) (*TaskRuntimeStatus, error) {
  	return result, nil
  }
  
@@ -593,7 +953,7 @@ index e1828e7..55981b6 100644
  func (d *Downloader) doDelete(task *Task, force bool) (err error) {
  	task.lifetime.deleted.Store(true)
  	task.statusLock.Lock()
-@@ -1668,6 +1698,8 @@ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
+@@ -1668,6 +1699,8 @@ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
  		}
  	}()
  	err = func() error {
@@ -602,7 +962,7 @@ index e1828e7..55981b6 100644
  		if err := d.storage.Delete(bucketTask, task.ID); err != nil {
  			return err
  		}
-@@ -1677,8 +1709,13 @@ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
+@@ -1677,8 +1710,13 @@ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
  
  		if task.fetcher != nil {
  			task.lifetime.restoreFetcher.Store(true)
@@ -618,7 +978,7 @@ index e1828e7..55981b6 100644
  			}
  		}
  		// Retain recovery state through Close, which can make the fetcher
-@@ -1686,15 +1723,18 @@ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
+@@ -1686,15 +1724,18 @@ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
  		if err := d.storage.Delete(bucketSave, task.ID); err != nil {
  			return err
  		}
@@ -644,7 +1004,7 @@ index e1828e7..55981b6 100644
  			}
  		}
  		d.emit(EventKeyDelete, task)
-@@ -1811,6 +1851,34 @@ func (d *Downloader) GetTask(id string) *Task {
+@@ -1811,6 +1852,34 @@ func (d *Downloader) GetTask(id string) *Task {
  	return nil
  }
  
@@ -679,7 +1039,7 @@ index e1828e7..55981b6 100644
  func (d *Downloader) GetTasks() []*Task {
  	d.lock.Lock()
  	defer d.lock.Unlock()
-@@ -1912,6 +1980,13 @@ func (d *Downloader) PutConfig(v *base.DownloaderStoreConfig) error {
+@@ -1912,6 +1981,13 @@ func (d *Downloader) PutConfig(v *base.DownloaderStoreConfig) error {
  	if next.ProtocolConfig == nil {
  		next.ProtocolConfig = map[string]any{}
  	}
@@ -693,6 +1053,154 @@ index e1828e7..55981b6 100644
  	for name := range next.ProtocolConfig {
  		if _, err := d.protocolManager(name); err != nil {
  			d.configLock.Unlock()
+@@ -2078,6 +2154,13 @@ func (d *Downloader) watch(task *Task, f fetcher.Fetcher) {
+ 			if status == base.DownloadStatusPause || status == base.DownloadStatusWait {
+ 				return
+ 			}
++			// 源站声称支持 Range，却在并行连接阶段返回完整 200。内核拒绝用这种响应
++			// 拼接文件，但这类链接往往"单连接能下、多连接必失败"，直接判死就成了
++			// 用户看到的"同一链接时好时坏"。这里不动内核的并行状态机，先把整个任务
++			// 干净地停掉，再用单连接重下一次，由内核自己的顺序降级路径接管。
++			if errors.Is(err, corehttp.ErrRangeIgnored) && d.demoteTaskToSequential(task, f) {
++				return
++			}
+ 			var sourceErr error
+ 			if d.blob != nil && task.Meta != nil && task.Meta.Req != nil {
+ 				sourceErr = d.blob.SourceError(task.Meta.Req.URL)
+@@ -2325,6 +2408,118 @@ func (d *Downloader) resetTaskFetcher(task *Task) error {
+ 	return d.storage.Delete(bucketSave, task.ID)
+ }
+ 
++// demoteTaskToSequential restarts a running task with a single connection after
++// its origin answered a parallel byte-range request with a complete 200. The
++// old fetcher has already stopped when this runs, so the target file can be
++// dropped and resolved again without racing the connections that wrote it. No
++// bytes are moved between the two attempts on purpose: the checksum is unknown
++// and a mixed file cannot be trusted.
++func (d *Downloader) demoteTaskToSequential(task *Task, expected fetcher.Fetcher) bool {
++	if task == nil || expected == nil {
++		return false
++	}
++	task.lock.Lock()
++	if task.fetcher != expected || d.taskStatus(task) != base.DownloadStatusRunning {
++		task.lock.Unlock()
++		return false
++	}
++	// 只降级一次：单连接下内核自己就能走顺序降级，再降级说明是别的问题。
++	if !task.lifetime.rangeDemoted.CompareAndSwap(false, true) {
++		task.lock.Unlock()
++		return false
++	}
++	err := d.resetTaskFetcherWithConnections(task, 1)
++	task.lock.Unlock()
++	if err != nil {
++		d.Logger.Warn().Err(err).Msgf("demote task to one connection failed, task id: %s", task.ID)
++		return false
++	}
++	d.Logger.Info().Msgf("origin ignored byte ranges while parallel, restarting sequentially, task id: %s", task.ID)
++
++	// doStart 只接管非运行态：先把状态放回就绪，再由它重新 Resolve 并 Start。
++	task.statusLock.Lock()
++	if task.Status == base.DownloadStatusRunning {
++		task.Status = base.DownloadStatusReady
++	}
++	task.statusLock.Unlock()
++
++	if err := d.doStart(task); err != nil {
++		d.Logger.Warn().Err(err).Msgf("restart task sequentially failed, task id: %s", task.ID)
++		return false
++	}
++	return true
++}
++
++// resetTaskFetcherWithConnections rebuilds the task fetcher the way
++// resetTaskFetcher does and pins the connection count of the new one. The bytes
++// of the old attempt are removed so the new attempt cannot inherit them.
++func (d *Downloader) resetTaskFetcherWithConnections(task *Task, connections int) error {
++	if task == nil || task.Meta == nil || task.Meta.Req == nil {
++		return errors.New("task request is unavailable")
++	}
++	fm, err := d.parseFm(task.Meta.Req.URL)
++	if err != nil {
++		return err
++	}
++	opts := &base.Options{}
++	if task.Meta.Opts != nil {
++		// 浅拷贝：本函数只替换 Extra，其余字段与源任务共享。
++		copied := *task.Meta.Opts
++		opts = &copied
++		if extra, err := httpExtraWithConnections(task.Meta.Opts.Extra, connections); err != nil {
++			return err
++		} else {
++			opts.Extra = extra
++		}
++	} else {
++		opts.Extra = &http.OptsExtra{Connections: connections}
++	}
++	f := fm.Build()
++	d.setupFetcher(fm, f)
++	if task.Meta.Res != nil && len(task.Meta.Res.Files) > 0 {
++		if err := util.SafeRemove(task.Meta.SingleFilepath()); err != nil {
++			return err
++		}
++	}
++	f.Meta().Req = task.Meta.Req
++	f.Meta().Opts = opts
++	task.fetcherManager = fm
++	task.fetcher = f
++	task.Meta = f.Meta()
++	if task.Progress != nil {
++		task.Progress.Downloaded = 0
++		task.Progress.Speed = 0
++	}
++	task.statsLock.Lock()
++	task.statsLoaded = true
++	task.stats = nil
++	task.statsSnapshot = nil
++	task.statsLock.Unlock()
++	if err := d.storage.Delete(bucketTaskStats, task.ID); err != nil {
++		return err
++	}
++	return d.storage.Delete(bucketSave, task.ID)
++}
++
++// httpExtraWithConnections returns a copy of the HTTP options extra carrying the
++// requested connection count, keeping every other option of the task.
++func httpExtraWithConnections(extra any, connections int) (*http.OptsExtra, error) {
++	if extra == nil {
++		return &http.OptsExtra{Connections: connections}, nil
++	}
++	opts := &base.Options{Extra: extra}
++	if err := base.ParseOptExtra[http.OptsExtra](opts); err != nil {
++		return nil, err
++	}
++	parsed, ok := opts.Extra.(*http.OptsExtra)
++	if !ok {
++		return &http.OptsExtra{Connections: connections}, nil
++	}
++	copied := *parsed
++	copied.Connections = connections
++	return &copied, nil
++}
++
+ func (d *Downloader) restoreTask(task *Task) error {
+ 	if task.fetcher == nil || task.lifetime.restoreFetcher.Load() {
+ 		if err := d.restoreFetcher(task); err != nil {
+diff --git a/pkg/download/model.go b/pkg/download/model.go
+index 1cc15d9..abef3f4 100644
+--- a/pkg/download/model.go
++++ b/pkg/download/model.go
+@@ -54,6 +54,10 @@ type taskLifetime struct {
+ 	deleted atomic.Bool
+ 	// Close can make a fetcher unusable even when a later deletion step fails.
+ 	restoreFetcher atomic.Bool
++	// rangeDemoted records that the task already dropped to one connection
++	// because its origin ignored byte ranges under parallelism. It caps the
++	// restart at one so a broken source fails instead of looping.
++	rangeDemoted atomic.Bool
+ }
+ 
+ // Task represents a download unit.
 diff --git a/pkg/download/protocol_jobs.go b/pkg/download/protocol_jobs.go
 index d0edb40..8aab0b7 100644
 --- a/pkg/download/protocol_jobs.go
@@ -734,6 +1242,182 @@ index d0edb40..8aab0b7 100644
 +	}
  	return err
  }
+diff --git a/pkg/download/range_parallel_test.go b/pkg/download/range_parallel_test.go
+new file mode 100644
+index 0000000..d109eed
+--- /dev/null
++++ b/pkg/download/range_parallel_test.go
+@@ -0,0 +1,152 @@
++package download
++
++import (
++	"fmt"
++	gohttp "net/http"
++	"net/http/httptest"
++	"os"
++	"strconv"
++	"strings"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/GopeedLab/gopeed/pkg/base"
++	httpProtocol "github.com/GopeedLab/gopeed/pkg/protocol/http"
++)
++
++// writeSlow flushes data in small slices so the client cannot finish the whole
++// response before the next connection is launched.
++func writeSlow(w gohttp.ResponseWriter, data []byte) {
++	for off := 0; off < len(data); off += 32 * 1024 {
++		end := off + 32*1024
++		if end > len(data) {
++			end = len(data)
++		}
++		if _, err := w.Write(data[off:end]); err != nil {
++			return
++		}
++		if f, ok := w.(gohttp.Flusher); ok {
++			f.Flush()
++		}
++		time.Sleep(time.Millisecond)
++	}
++}
++
++// parseRangeHeader returns the requested byte span, clamped to the payload.
++func parseRangeHeader(header string, size int) (int, int) {
++	header = strings.TrimPrefix(header, "bytes=")
++	parts := strings.SplitN(header, "-", 2)
++	start, _ := strconv.Atoi(strings.TrimSpace(parts[0]))
++	end := size - 1
++	if len(parts) == 2 && strings.TrimSpace(parts[1]) != "" {
++		if v, err := strconv.Atoi(strings.TrimSpace(parts[1])); err == nil {
++			end = v
++		}
++	}
++	if start < 0 {
++		start = 0
++	}
++	if end >= size {
++		end = size - 1
++	}
++	if start > end {
++		start = end
++	}
++	return start, end
++}
++
++// A source that answers the first byte-range request with 206 and every later
++// one with a complete 200 is common among CDNs that throttle parallel ranges.
++// The fetcher cannot cut a file out of mixed responses, so the task used to fail
++// outright with "server ignored HTTP range request". It must instead restart
++// with a single connection and finish, which is what this test locks down.
++func TestDownloader_ParallelRangeIgnoredRestartsSequentially(t *testing.T) {
++	payload := make([]byte, 8*1024*1024)
++	for i := range payload {
++		payload[i] = byte((i*7 + 11) % 251)
++	}
++	const etag = `"parallel-range-ignored"`
++
++	var rangeRequests atomic.Int32
++	var ignored int32
++
++	server := httptest.NewServer(gohttp.HandlerFunc(func(w gohttp.ResponseWriter, r *gohttp.Request) {
++		rng := r.Header.Get("Range")
++		w.Header().Set("ETag", etag)
++		w.Header().Set("Accept-Ranges", "bytes")
++		w.Header().Set("Content-Disposition", `attachment; filename="parallel.bin"`)
++		if rng == "" {
++			// Resolve 的无 Range 请求：慢速下发，让首个 Range 请求和并行扩容有机会发生。
++			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(payload)))
++			w.WriteHeader(gohttp.StatusOK)
++			writeSlow(w, payload)
++			return
++		}
++		// 第一个 Range 请求遵守协议给 206，之后一律返回完整 200：
++		// 模拟只在单连接时守规矩、并发就忽略 Range 的源站。
++		if rangeRequests.Add(1) == 1 {
++			start, end := parseRangeHeader(rng, len(payload))
++			chunk := payload[start : end+1]
++			w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, len(payload)))
++			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(chunk)))
++			w.WriteHeader(gohttp.StatusPartialContent)
++			writeSlow(w, chunk)
++			return
++		}
++		atomic.StoreInt32(&ignored, 1)
++		w.Header().Set("Content-Length", fmt.Sprintf("%d", len(payload)))
++		w.WriteHeader(gohttp.StatusOK)
++		writeSlow(w, payload)
++	}))
++	defer server.Close()
++
++	downloadDir := t.TempDir()
++	storageDir := t.TempDir()
++	downloader := NewDownloader(&DownloaderConfig{Storage: NewBoltStorage(storageDir), StorageDir: storageDir})
++	if err := downloader.Setup(); err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { downloader.Close() })
++
++	id, err := downloader.CreateDirect(&base.Request{URL: server.URL + "/parallel.bin"}, &base.Options{
++		Path:  downloadDir,
++		Extra: &httpProtocol.OptsExtra{Connections: 4},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	task := downloader.GetTask(id)
++	if task == nil {
++		t.Fatal("task was not created")
++	}
++	waitTaskStatus(t, downloader, task, base.DownloadStatusDone, base.DownloadStatusError)
++
++	task = downloader.GetTask(id)
++	if task.Status != base.DownloadStatusDone {
++		t.Fatalf("task status = %q, error = %+v; an origin ignoring ranges under parallelism must not fail the task",
++			task.Status, task.Error)
++	}
++	if atomic.LoadInt32(&ignored) == 0 {
++		t.Fatal("the origin never ignored a range request, the parallel phase did not run")
++	}
++	if rangeRequests.Load() < 2 {
++		t.Fatalf("range requests = %d, want at least 2", rangeRequests.Load())
++	}
++
++	data, err := os.ReadFile(task.Meta.SingleFilepath())
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(data) != len(payload) {
++		t.Fatalf("downloaded %d bytes, want %d", len(data), len(payload))
++	}
++	for i := range payload {
++		if data[i] != payload[i] {
++			t.Fatalf("downloaded byte %d = %d, want %d", i, data[i], payload[i])
++		}
++	}
++	if extra, ok := task.Meta.Opts.Extra.(*httpProtocol.OptsExtra); ok && extra.Connections != 1 {
++		t.Fatalf("task kept %d connections, want the demoted value 1", extra.Connections)
++	}
++}
+diff --git a/pkg/download/ratelimit_api.go b/pkg/download/ratelimit_api.go
+new file mode 100644
+index 0000000..6391af4
+--- /dev/null
++++ b/pkg/download/ratelimit_api.go
+@@ -0,0 +1,12 @@
++package download
++
++import "github.com/GopeedLab/gopeed/internal/ratelimit"
++
++// SetGlobalSpeedLimit caps the download speed of all running and future tasks,
++// in bytes per second. A value of zero or less removes the cap. Per task caps
++// are carried by base.Options.SpeedLimit and are applied by the fetchers; the
++// stricter of the two wins.
++func SetGlobalSpeedLimit(bps int64) { ratelimit.SetGlobal(bps) }
++
++// GlobalSpeedLimit reports the current global cap, zero meaning unlimited.
++func GlobalSpeedLimit() int64 { return ratelimit.GlobalBPS() }
 diff --git a/pkg/rest/api.go b/pkg/rest/api.go
 index cafa166..a96d6a2 100644
 --- a/pkg/rest/api.go
