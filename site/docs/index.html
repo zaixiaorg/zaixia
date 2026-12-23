@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>开发文档｜架构、构建、部署与接口_在下 Zaixia</title>
-<meta name="description" content="在下 Zaixia 的开发文档：架构、构建、部署与接口。">
 <meta name="author" content="Holin">
-<link rel="canonical" href="https://www.zaixia.org/docs/index.html">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <style>
 :root{--blue:#2563EB;--blue-2:#1D4ED8;--bg:#F6F8FC;--card:#FFF;--line:#E1E8F2;--text:#1E293B;--muted:#64748B;--soft:#F1F5FB}
@@ -55,6 +53,55 @@ nav a.on{color:var(--blue);font-weight:600}
 .doc-foot{margin-top:30px;padding-top:18px;border-top:1px dashed var(--line);font-size:13px;color:#94A3B8}
 @media(max-width:900px){.layout{grid-template-columns:1fr;gap:20px}.side{position:static}.doc{padding:24px 20px}.cards{grid-template-columns:1fr}nav{display:none}}
 </style>
+  <meta name="description" content="在下 Zaixia 开源下载器开发文档：仓库结构、内核与客户端架构、三端构建、站点部署、REST 接口。写给想读代码、想自己部署一套的人。">
+  <link rel="canonical" href="https://www.zaixia.org/docs/">
+  <meta property="og:title" content="开发文档｜架构、构建、部署与接口_在下 Zaixia">
+  <meta property="og:description" content="在下 Zaixia 开源下载器开发文档：仓库结构、内核与客户端架构、三端构建、站点部署、REST 接口。写给想读代码、想自己部署一套的人。">
+  <meta property="og:url" content="https://www.zaixia.org/docs/">
+  <meta property="og:image" content="https://www.zaixia.org/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="开发文档｜架构、构建、部署与接口_在下 Zaixia">
+  <meta name="twitter:image" content="https://www.zaixia.org/og.jpg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "开发文档｜架构、构建、部署与接口_在下 Zaixia",
+      "description": "“在下”是开源的：内核、桌面壳、安卓端、扩展、站点与后台全在一个仓库里。这几页写给想读代码、想改代码、想自己部署一套的人。",
+      "url": "https://www.zaixia.org/docs/",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@type": "Person",
+        "name": "Holin"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "在下 Zaixia",
+        "url": "https://www.zaixia.org/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://www.zaixia.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "文档",
+          "item": "https://www.zaixia.org/docs/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
 
@@ -84,7 +131,7 @@ nav a.on{color:var(--blue);font-weight:600}
 <article class="doc">
 
 <h1>开发文档</h1>
-<p>在下是开源的：内核、桌面壳、安卓端、扩展、站点与后台全在一个仓库里。这几页写给想读代码、想改代码、想自己部署一套的人。</p>
+<p>“在下”是开源的：内核、桌面壳、安卓端、扩展、站点与后台全在一个仓库里。这几页写给想读代码、想改代码、想自己部署一套的人。</p>
 <p>想直接装到 Linux 上？看<a href="/docs/install.html">安装指南</a>。不想读文档，只想用？直接去<a href="/download/">下载</a>。想参与，先看<a href="https://github.com/zaixiaorg/zaixia/blob/main/CONTRIBUTING.md">贡献指南</a>。</p>
 <div class="cards"><a class="card" href="/docs/install.html"><b>安装指南</b><span>Linux 四种装法（一键脚本 / deb / 免 root / 内核）、打开方式、卸载与排障</span></a><a class="card" href="/docs/architecture.html"><b>架构</b><span>四端怎么分工，内核与壳的边界在哪，扩展点留了什么</span></a><a class="card" href="/docs/build.html"><b>构建与打包</b><span>从零编译 Windows 壳、安卓端、内核与扩展，附发版检查清单</span></a><a class="card" href="/docs/deploy.html"><b>部署</b><span>站点与后台落位、目录改名、数据目录、定时任务、安全基线</span></a><a class="card" href="/docs/api.html"><b>接口</b><span>内核控制面、事件流、站点公开接口与 version.json 约定</span></a></div>
 <h2>这套东西长什么样</h2>

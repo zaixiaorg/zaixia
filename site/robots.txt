@@ -80,5 +80,34 @@ Disallow: /download/*.zip
 Disallow: /download/*.apk
 Disallow: /download/*.crx
 
+User-agent: anthropic-ai
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: meta-externalagent
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: YouBot
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /download/*.zip
+Disallow: /download/*.apk
+Disallow: /download/*.crx
 Sitemap: https://www.zaixia.org/sitemap.xml
 Sitemap: https://www.zaixia.org/llms.txt

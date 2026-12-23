@@ -50,6 +50,59 @@ nav a.on{color:var(--blue);font-weight:600}
 .doc-foot{margin-top:30px;padding-top:18px;border-top:1px dashed var(--line);font-size:13px;color:#94A3B8}
 @media(max-width:900px){.layout{grid-template-columns:1fr;gap:20px}.side{position:static}.doc{padding:24px 20px}nav{display:none}}
 </style>
+  <meta property="og:title" content="Linux 安装指南 · 开发文档 · 在下 Zaixia">
+  <meta property="og:description" content="在下 Zaixia Linux 版四种安装方式：一键脚本、deb 双击装、免 root 用户安装、内核 tar.gz，附卸载与排障">
+  <meta property="og:url" content="https://www.zaixia.org/docs/install.html">
+  <meta property="og:image" content="https://www.zaixia.org/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Linux 安装指南 · 开发文档 · 在下 Zaixia">
+  <meta name="twitter:image" content="https://www.zaixia.org/og.jpg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Linux 安装指南 · 开发文档 · 在下 Zaixia",
+      "description": "在下 Zaixia Linux 版四种安装方式：一键脚本、deb 双击装、免 root 用户安装、内核 tar.gz，附卸载与排障",
+      "url": "https://www.zaixia.org/docs/install.html",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@type": "Person",
+        "name": "Holin"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "在下 Zaixia",
+        "url": "https://www.zaixia.org/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://www.zaixia.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "文档",
+          "item": "https://www.zaixia.org/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "install",
+          "item": "https://www.zaixia.org/docs/install/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
 
@@ -101,7 +154,7 @@ nav a.on{color:var(--blue);font-weight:600}
 <li>内核与启动器落到 <code>/opt/zaixia/</code>；</li>
 <li>建命令 <code>/usr/local/bin/zaixia</code>；</li>
 <li>装桌面项 <code>/usr/share/applications/zaixia.desktop</code> 与 128×128 图标；</li>
-<li>注册磁力链接处理程序，之后在浏览器点 <code>magnet:</code> 链接会直接唤起在下并建任务。</li>
+<li>注册磁力链接处理程序，之后在浏览器点 <code>magnet:</code> 链接会直接唤起“在下”并建任务。</li>
 </ol>
 <p>装完终端里直接敲 <code>zaixia</code> 就能开；也可以从应用菜单找「在下 Zaixia」。</p>
 
@@ -143,7 +196,7 @@ ADDR=0.0.0.0 ./start.sh     # 局域网 / 远程访问（先想清楚要不要�
 <ul>
 <li><b>应用菜单</b>：搜「在下 Zaixia」或「Zaixia」。点开是一个独立窗口，没有地址栏、没有标签页，跟 Windows 端观感一致；</li>
 <li><b>命令行</b>：<code>zaixia</code>；</li>
-<li><b>磁力链接</b>：浏览器里点 <code>magnet:?xt=...</code>，系统会交给在下并直接建任务。</li>
+<li><b>磁力链接</b>：浏览器里点 <code>magnet:?xt=...</code>，系统会交给“在下”并直接建任务。</li>
 </ul>
 <p>窗口用的是系统里已有的 Chromium 系浏览器（Chrome / Chromium / Edge / Brave / Vivaldi / Opera 任一），以「应用模式」开一个无地址栏窗口，所以不需要额外下载运行时。机器上一个都没有时，会退回系统默认浏览器打开同样的地址。</p>
 

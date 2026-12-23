@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>部署 · 开发文档 · 在下 Zaixia</title>
-<meta name="description" content="站点与后台落位、目录改名、数据目录、定时任务、安全基线">
 <meta name="author" content="Holin">
 <link rel="canonical" href="https://www.zaixia.org/docs/deploy.html">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -55,6 +54,60 @@ nav a.on{color:var(--blue);font-weight:600}
 .doc-foot{margin-top:30px;padding-top:18px;border-top:1px dashed var(--line);font-size:13px;color:#94A3B8}
 @media(max-width:900px){.layout{grid-template-columns:1fr;gap:20px}.side{position:static}.doc{padding:24px 20px}.cards{grid-template-columns:1fr}nav{display:none}}
 </style>
+  <meta name="description" content="在下 Zaixia 官网与后台的部署说明：目录落位、后台目录改名、首次登录、数据目录、定时任务、更新发版与安全基线，PHP 8 虚拟主机即可跑。">
+  <meta property="og:title" content="部署 · 开发文档 · 在下 Zaixia">
+  <meta property="og:description" content="在下 Zaixia 官网与后台的部署说明：目录落位、后台目录改名、首次登录、数据目录、定时任务、更新发版与安全基线，PHP 8 虚拟主机即可跑。">
+  <meta property="og:url" content="https://www.zaixia.org/docs/deploy.html">
+  <meta property="og:image" content="https://www.zaixia.org/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="部署 · 开发文档 · 在下 Zaixia">
+  <meta name="twitter:image" content="https://www.zaixia.org/og.jpg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "部署 · 开发文档 · 在下 Zaixia",
+      "description": "站点是「静态HTML+少量PHP」，没有框架、没有Composer、没有常驻进程，任何支持PHP8的虚拟主机都能跑。",
+      "url": "https://www.zaixia.org/docs/deploy.html",
+      "inLanguage": "zh-CN",
+      "author": {
+        "@type": "Person",
+        "name": "Holin"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "在下 Zaixia",
+        "url": "https://www.zaixia.org/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://www.zaixia.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "文档",
+          "item": "https://www.zaixia.org/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "deploy",
+          "item": "https://www.zaixia.org/docs/deploy/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
 
