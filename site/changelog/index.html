@@ -57,6 +57,20 @@
     <ol class="timeline">
       <li class="tl-item">
         <div class="tl-head">
+          <span class="tl-ver">v1.3.7</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">磁力不再干等</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>磁力先给节点</b>：内核内置 10 条公共 Tracker，粘贴只有 infohash 的纯磁力链接也会自动补上。手机流量下 DHT 经常被限，这一步以前就是「一直 0 B」的根因。</li>
+          <li><b>状态不再一律「下载中」</b>：拆成「找节点」「等数据」「下载中」「无速度」四档，卡片直接写出已连节点数与种子数，能一眼看出是在努力连、还是该换个资源。</li>
+          <li><b>.torrent 链接修好</b>：以前把种子文件本身当普通文件下回来（只有 61 KB），现在自动建 BT 任务，下的是种子里的内容。</li>
+          <li><b>出错说人话</b>：重复添加、连接超时、空间不足、没写权限分别给对应提示，不再把英文原文甩给用户。</li>
+          <li><b>体积</b>：29.8 MB（31,295,866 字节），仅 arm64，code 20，覆盖安装即升级。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
           <span class="tl-ver">v1.1.3</span>
           <span class="tl-date">2026-12-22</span>
           <span class="tl-tag">磁力检索站外直达</span>
