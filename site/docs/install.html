@@ -173,6 +173,7 @@ sudo apt remove zaixia    # deb 装的
 <tr><td>提示找不到浏览器</td><td>装一个 Chromium 系浏览器，或直接 <code>zaixia</code> 后手动开 <code>http://127.0.0.1:18930</code></td></tr>
 <tr><td>磁力链接点了没反应</td><td><code>xdg-mime default zaixia.desktop x-scheme-handler/magnet</code>；Wayland 下部分浏览器不传协议，先手动粘贴</td></tr>
 <tr><td>Wayland 下窗口位置不记</td><td>Chromium 应用模式在 Wayland 里无法定位窗口，属已知限制；切 X11 会话即可</td></tr>
+<tr><td>卸载说「程序文件没删干净」</td><td>内核进程还在跑、句柄没释放（ext4 会立刻回收，FUSE / NFS 上会先留 <code>.fuse*</code> 占位）。等几秒再跑一次 <code>zaixia-uninstall</code> 即可，<b>不用 sudo</b>；仍不行就 <code>kill -9</code> 掉 <code>zaixia-linux-amd64</code> 再重试</td></tr>
 <tr><td>下载速度上不去</td><td>BT 靠 Peer 与端口连通性：路由器放行 TCP/UDP，参考 <a href="/blog/port-mapping/">端口映射那篇</a></td></tr>
 </tbody>
 </table>

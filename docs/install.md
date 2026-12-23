@@ -106,6 +106,7 @@ sudo apt remove zaixia    # deb 装的
 | 提示找不到浏览器 | 装一个 Chromium 系浏览器，或手动开 `http://127.0.0.1:18930` |
 | 磁力点了没反应 | `xdg-mime default zaixia.desktop x-scheme-handler/magnet` |
 | Wayland 下窗口位置不记 | Chromium 应用模式限制，切 X11 会话 |
+| 卸载说「程序文件没删干净」 | 内核还在跑、句柄没释放（FUSE / NFS 会留 `.fuse*` 占位），等几秒再跑一次 `zaixia-uninstall`，不用 sudo |
 | BT 没速度 | 路由器放行 TCP/UDP，见站内端口映射文章 |
 
 ## 9. 暂未提供的形态
