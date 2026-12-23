@@ -553,10 +553,98 @@ index eb55f8b..3f4c845 100644
  // kDefaultCategoryExtensions, keep both maps in sync.
  var builtinCategoryExtensions = map[string][]string{
 diff --git a/pkg/download/downloader.go b/pkg/download/downloader.go
-index e1828e7..46d0bba 100644
+index e1828e7..55981b6 100644
 --- a/pkg/download/downloader.go
 +++ b/pkg/download/downloader.go
-@@ -1811,6 +1811,34 @@ func (d *Downloader) GetTask(id string) *Task {
+@@ -1636,6 +1636,36 @@ func (d *Downloader) RuntimeStatus(id string) (*TaskRuntimeStatus, error) {
+ 	return result, nil
+ }
+ 
++// deleteFetcherCloseBudget 限定删除任务时等待 fetcher 关闭的时长。
++// ED2K 的 RemoveTransfer 要和对端、服务器、分片落盘打交道，大文件实测可达
++// 十几秒；删除是用户点一下就要有回应的动作，不能被它拖成接口挂死。
++const deleteFetcherCloseBudget = 4 * time.Second
++
++// closeFetcherWithinDeleteBudget 在预算内等 fetcher 关闭。
++// 返回的 slow 为真表示已经超时放行：关闭仍在后台跑，调用方照常推进删除，
++// 不让一次网络收尾把接口堵住。
++func closeFetcherWithinDeleteBudget(f fetcher.Fetcher) (err error, slow bool) {
++	if f == nil {
++		return nil, false
++	}
++	done := make(chan error, 1)
++	go func() {
++		defer func() {
++			if r := recover(); r != nil {
++				done <- nil
++			}
++		}()
++		done <- f.Close()
++	}()
++	select {
++	case e := <-done:
++		return e, false
++	case <-time.After(deleteFetcherCloseBudget):
++		go func() { <-done }()
++		return nil, true
++	}
++}
++
+ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
+ 	task.lifetime.deleted.Store(true)
+ 	task.statusLock.Lock()
+@@ -1668,6 +1698,8 @@ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
+ 		}
+ 	}()
+ 	err = func() error {
++		// closeSlow 为真表示 fetcher 仍在后台收尾，此时不能提前动文件。
++		var closeSlow bool
+ 		if err := d.storage.Delete(bucketTask, task.ID); err != nil {
+ 			return err
+ 		}
+@@ -1677,8 +1709,13 @@ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
+ 
+ 		if task.fetcher != nil {
+ 			task.lifetime.restoreFetcher.Store(true)
+-			if err := task.fetcher.Close(); err != nil {
+-				return err
++			closeErr, slow := closeFetcherWithinDeleteBudget(task.fetcher)
++			if closeErr != nil {
++				return closeErr
++			}
++			if slow {
++				closeSlow = true
++				d.Logger.Warn().Msgf("fetcher close exceeded delete budget, finishing in background, task id: %s", task.ID)
+ 			}
+ 		}
+ 		// Retain recovery state through Close, which can make the fetcher
+@@ -1686,15 +1723,18 @@ func (d *Downloader) doDelete(task *Task, force bool) (err error) {
+ 		if err := d.storage.Delete(bucketSave, task.ID); err != nil {
+ 			return err
+ 		}
+-		if force && !task.NeedsPreparation && task.Meta.Res != nil {
++		// 文件清理失败不该让任务复活：task 记录已经从 storage 删掉，
++		// 残留文件留给下次清理，这里只告警。这样用户点删除一定看到任务消失，
++		// 而不是"删了没反应、重启才不见"。
++		if force && !closeSlow && !task.NeedsPreparation && task.Meta.Res != nil {
++			var rmErr error
+ 			if task.Meta.Res.Name != "" {
+-				if err := os.RemoveAll(task.Meta.FolderPath()); err != nil {
+-					return err
+-				}
++				rmErr = os.RemoveAll(task.Meta.FolderPath())
+ 			} else {
+-				if err := util.SafeRemove(task.Meta.SingleFilepath()); err != nil {
+-					return err
+-				}
++				rmErr = util.SafeRemove(task.Meta.SingleFilepath())
++			}
++			if rmErr != nil {
++				d.Logger.Warn().Err(rmErr).Msgf("delete task left files behind, task id: %s", task.ID)
+ 			}
+ 		}
+ 		d.emit(EventKeyDelete, task)
+@@ -1811,6 +1851,34 @@ func (d *Downloader) GetTask(id string) *Task {
  	return nil
  }
  
@@ -591,7 +679,7 @@ index e1828e7..46d0bba 100644
  func (d *Downloader) GetTasks() []*Task {
  	d.lock.Lock()
  	defer d.lock.Unlock()
-@@ -1912,6 +1940,13 @@ func (d *Downloader) PutConfig(v *base.DownloaderStoreConfig) error {
+@@ -1912,6 +1980,13 @@ func (d *Downloader) PutConfig(v *base.DownloaderStoreConfig) error {
  	if next.ProtocolConfig == nil {
  		next.ProtocolConfig = map[string]any{}
  	}
@@ -645,6 +733,47 @@ index d0edb40..8aab0b7 100644
 +		return nil
 +	}
  	return err
+ }
+diff --git a/pkg/rest/api.go b/pkg/rest/api.go
+index cafa166..a96d6a2 100644
+--- a/pkg/rest/api.go
++++ b/pkg/rest/api.go
+@@ -41,9 +41,9 @@ func CreateTask(w http.ResponseWriter, r *http.Request) {
+ 			err    error
+ 		)
+ 		if req.Rid != "" {
+-			taskId, err = Downloader.CreateWithOptions(req.Rid, req.Opts)
++			taskId, err = Downloader.CreateWithOptions(req.Rid, req.EffectiveOpts())
+ 		} else if req.Req != nil {
+-			taskId, err = Downloader.CreateDirect(req.Req, req.Opts)
++			taskId, err = Downloader.CreateDirect(req.Req, req.EffectiveOpts())
+ 		} else {
+ 			WriteJson(w, model.NewErrorResult("param invalid: rid or req", model.CodeInvalidParam))
+ 			return
+diff --git a/pkg/rest/model/task.go b/pkg/rest/model/task.go
+index 43fd50b..3a6c62b 100644
+--- a/pkg/rest/model/task.go
++++ b/pkg/rest/model/task.go
+@@ -17,4 +17,20 @@ type CreateTask struct {
+ 
+ 	Req  *base.Request `json:"req"`
+ 	Opts *base.Options `json:"opts"`
++
++	// LegacyOpts 接受旧拼写 "opt"。此前有集成与脚本按单数传参，服务端解析时
++	// 静默丢弃整个选项对象：任务照常创建，但限速、保存路径、文件名、自动分类
++	// 全部失效，且返回 success，很难排查。保留别名让这类调用恢复预期行为。
++	LegacyOpts *base.Options `json:"opt,omitempty"`
++}
++
++// EffectiveOpts 给出真正生效的创建选项：优先标准字段 opts，缺省时回落到 opt。
++func (c *CreateTask) EffectiveOpts() *base.Options {
++	if c == nil {
++		return nil
++	}
++	if c.Opts != nil {
++		return c.Opts
++	}
++	return c.LegacyOpts
  }
 diff --git a/pkg/rest/server.go b/pkg/rest/server.go
 index 32b9b46..2b99bbc 100644

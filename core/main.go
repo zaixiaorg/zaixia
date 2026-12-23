@@ -1,11 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌‌​​‌​​‌‌​​‌​‌​​‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​​‌​‌‌​‌​​‌​‌‌​‌‌‌​​​‌​‌‌‌​​‌‌​​‌‌‌​‌‌​‌‌‌‌‍
-// 在下 Zaixia —— 高性能多协议下载器（自研外壳 + 自有界面）
-//
-// 说明：
-//   - 下载内核基于 GopeedLab/gopeed 的 Go 引擎（纯 Go、无 CGO），本项目在其之上
 // 在下 Zaixia —— 高性能多协议下载器（自研外壳 + 自有界面）
 //
 // 说明：
@@ -480,6 +472,7 @@ func (a *app) handleAPI(w http.ResponseWriter, r *http.Request) {
 	}
 	// 磁力补公共 tracker：只改建任务请求，其它端点不碰
 	if r.Method == http.MethodPost && strings.TrimSuffix(r.URL.Path, "/") == "/api/v1/tasks" {
+		body = normalizeTaskOpts(body)
 		body = boostTaskBody(body)
 	}
 	resp := a.svc.Dispatch(r.Method, r.URL.Path, r.URL.Query(), body, r.Header)
