@@ -16,6 +16,57 @@ H = {'Authorization': 'Bearer ' + PAT, 'Accept': 'application/vnd.github+json',
      'X-GitHub-Api-Version': '2022-11-28'}
 
 REL = [
+    ('v1.3.10', 'v1.3.10 · 安卓 1.3.10', '''## 下载
+
+| 端 | 文件 | 大小 | MD5 |
+|---|---|---|---|
+| Android 7.0+ arm64 | `Zaixia-1.3.10-arm64.apk` | 33,584,986 B | `56ae2208f56291dca6fa37d955066a31` |
+
+versionCode 23，覆盖安装 1.3.9 即升级，任务与观看记录保留。仅 arm64-v8a（Android 7.0+）。
+
+## 这版修的是 1.3.9 装完起不来
+
+### 现象
+
+1.3.9 真机装完，「我的」页停在「内核启动中… Ns」不动，超过 20 秒变「未就绪」，下载与「搜索→建任务」全部无效。1.3.6 / 1.3.8 没有这个问题。
+
+### 根因（不是内核逻辑，是打包方式）
+
+把三个版本的 APK 解开，用 `llvm-readelf` 对比内核 ELF 头：
+
+| 版本 | Entry point | PT_INTERP |
+|---|---|---|
+| 1.3.6 | `0xA1EB0` | `/system/bin/linker64` |
+| 1.3.8 | `0x1D7E100` | `/system/bin/linker64` |
+| 1.3.9 | `0x0` | **没有** |
+
+1.3.9 的内核误用 `-buildmode=c-shared` 编成了共享库。共享库入口为 0、也没有动态链接器声明，`ProcessBuilder` exec 会被系统直接拒绝（ENOEXEC）；Java 侧只轮询本地端口、异常吞在 `Log.e` 里，界面就只能永远显示「启动中」。
+
+### 改法
+
+- 新增 `tools/build_core_android.ps1`：固定 `-buildmode=pie`，`GOOS=android` + NDK 27 的 `*-linux-android24-clang(++)`，编完立刻用 `llvm-readelf` 校验 `Entry != 0` 且存在 `PT_INTERP`，不满足直接抛错不出包。arm64 / x86_64 同一脚本换 `-Abi`。
+- App 侧 `Core.java`：拉起前 `assertExecutable()` 读 ELF program header 自检；轮询期间监测子进程提前退出并立刻上报 `exit=N` 与最后几行输出；内核输出落 `files/core-boot.log`（追加，超 256 KB 重写），保留最近 40 行。
+- App 侧 `MineFragment.java`：等待超时后状态行直接写失败原因（截断 30 字），点一下 toast 完整原因并重试。
+- 以后编错包会被编译脚本拦下，不会再出现「装得上、起不来、界面还不说原因」。
+
+### 验证（真实运行）
+
+Android 14 / x86_64 模拟器干净安装：
+
+- `ZaixiaCore: 内核就绪，用时约 1500ms`，`ps` 可见 `libzaixia-core.so` 子进程存活
+- 真实 HTTP 任务：下载 `homepage.png` → 界面「已完成 · 477.4 KB」，`adb shell ls` 落地 488,883 字节，md5 与源站一致
+- 链路判 `cellular`，档位自动落保守（HTTP 8 连接 / 3 并发），日志有完整决策行
+
+arm64 正式包：`Entry 0x1D81160` + `linker64`，包内 so 已复验。
+
+## 校验
+
+```
+certutil -hashfile Zaixia-1.3.10-arm64.apk MD5
+```
+
+官网校验页：https://www.zaixia.org/verify/
+''', ['Zaixia-1.3.10-arm64.apk']),
     ('v1.1.5', 'v1.1.5 · 桌面 1.1.5 / Win7 1.0.6', '''## 下载
 
 | 端 | 文件 | 大小 | MD5 |
@@ -140,7 +191,11 @@ def path_of(fn):
 
 
 def main():
+    # 可选过滤：python gh_release.py v1.3.10 —— 只处理指定 tag，避免每次都重传历史资产
+    only = set(a for a in sys.argv[1:] if a.startswith('v'))
     for tag, name, body, assets in REL:
+        if only and tag not in only:
+            continue
         r = requests.get('%s/repos/%s/releases/tags/%s' % (API, REPO, tag), headers=H, timeout=60)
         if r.status_code == 200:
             rel = r.json()
