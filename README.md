@@ -93,11 +93,11 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 | Windows 桌面端 | Android 客户端 |
 |---|---|
-| <img src="https://www.zaixia.org/assets/screenshot/desktop.png" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png" width="220"> |
+| <img src="https://www.zaixia.org/assets/screenshot/desktop.png?v=20261223" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png" width="220"> |
 
 官网首页（改版后只放结论，能力矩阵与规格细节在 [功能与规格](https://www.zaixia.org/features/) 页）：
 
-<img src="https://www.zaixia.org/assets/screenshot/homepage.png" width="860">
+<img src="https://www.zaixia.org/assets/screenshot/homepage.png?v=20261223" width="860">
 
 后台数据大屏（设备、地域、事件、版本分布一屏看完）：
 
