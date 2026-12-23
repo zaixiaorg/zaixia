@@ -23,7 +23,7 @@ REL = [
 
 | 端 | 文件 | 大小 | MD5 |
 |---|---|---|---|
-| Windows 7 SP1 x64 | `Zaixia-1.0.7-win7-x64.zip` | 15,412,437 B | `59d197e76d54e5b0517673e1bb999cff` |
+| Windows 7 SP1 x64 | `Zaixia-1.0.7-win7-x64.zip` | 15,413,041 B | `40bbb01fb2d3481a33eeb97d82145860` |
 
 code 10007，覆盖安装 1.0.6 即升级，任务记录保留。底座不变：.NET Framework 4.8 + WebView2 109（Win7 上微软最后支持的版本）。
 

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "https://www.zaixia.org",
-  "generated": "2026-12-24T00:10:51+08:00",
+  "generated": "2026-12-24T00:17:35+08:00",
   "author": "Holin",
   "note": "各端最新版本清单。客户端按 code 单调比对，不要按字符串比较版本号。",
   "platforms": {
@@ -30,8 +30,8 @@
       "code": 10007,
       "file": "Zaixia-1.0.7-win7-x64.zip",
       "url": "https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip",
-      "size": 15412437,
-      "md5": "59d197e76d54e5b0517673e1bb999cff",
+      "size": 15413041,
+      "md5": "40bbb01fb2d3481a33eeb97d82145860",
       "abi": "x64",
       "min_os": "Windows 7 SP1",
       "force": false,

@@ -7,7 +7,7 @@
 
 ## Win7 1.0.7 — 2026-12-24（补上 Range 降级，与桌面 1.1.6 对齐）
 
-包：`Zaixia-1.0.7-win7-x64.zip` · 15,412,437 B · `59d197e76d54e5b0517673e1bb999cff` · code 10007 · SHA256 `750766f739ce6026861fccd2b08433b44c5049c0f6b16e8e157aa4d1d32fe9cc`。
+包：`Zaixia-1.0.7-win7-x64.zip` · 15,413,041 B · `40bbb01fb2d3481a33eeb97d82145860` · code 10007 · SHA256 `afef9fd584c7497fc451253b634d508004c4825c9254d0a7915bb5842c5b353e`。
 
 - Win7 内核（gopeed v1.5.2 / Go 1.20）此前缺整代 HTTP 分块逻辑，并发阶段源站忽略 `Range` 回 `200` 全量时直接判 `server ignored HTTP range request` 失败
 - `internal/protocol/http/fetcher.go`：新增 `ErrRangeIgnored`，带 Range 却收 200 时关闭 body 并上交该错误，不重试；单 chunk 覆盖全文件时改为顺序落盘兜底（源站永久忽略 Range 也能下完）

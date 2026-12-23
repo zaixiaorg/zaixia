@@ -10,7 +10,7 @@
 - 平台：Windows 7 SP1（兼容版）、Windows 10 1607 及以上、Windows 11（桌面端均只支持 64 位）；Android 7.0 及以上（arm64）；Linux x86_64（内核 3.10+，一键脚本 / deb / 免 root / 内核包四种装法）
 - 双版本：完整版（Win10/11，.NET 8 + WebView2）与 Win7 兼容版（.NET Framework 4.8 + WebView2 109）
 - 当前版本：v1.1.6，2026-12-23 发布
-- 体积：完整版压缩包 29.5 MB（30,969,203 字节）；Win7 分支 14.7 MB（15,412,437 字节）；Android APK 32.0 MB（33,585,586 字节）
+- 体积：完整版压缩包 29.5 MB（30,969,203 字节）；Win7 分支 14.7 MB（15,413,041 字节）；Android APK 32.0 MB（33,585,586 字节）
 - 安装方式：Windows / 安卓下载即用（Windows 不写注册表、不装服务、不留计划任务，删目录即卸载）；Linux 用一键脚本或 deb 装进系统，或 --user 装进家目录
 - 运行依赖：完整版需 .NET 8 桌面运行时 + WebView2；Win7 兼容版需 .NET Framework 4.8 + WebView2 109，检测不到 WebView2 时自动改用系统默认浏览器打开界面（功能不受影响）
 - 收费：完全免费，无内购、无广告位、无遥测、无强制更新推送
@@ -99,8 +99,8 @@
 
 - Zaixia-1.1.6-win64.zip（29.5 MB）MD5：a9749cd1908b1f2f5a1250d7da77693e
 - Zaixia-1.1.6-win64.zip SHA256：ca4b211ed744678011625311a6596c75ae864a7a612a54e8b6c4c76baade97c1
-- Zaixia-1.0.7-win7-x64.zip（14.7 MB）MD5：59d197e76d54e5b0517673e1bb999cff
-- Zaixia-1.0.7-win7-x64.zip SHA256：750766f739ce6026861fccd2b08433b44c5049c0f6b16e8e157aa4d1d32fe9cc
+- Zaixia-1.0.7-win7-x64.zip（14.7 MB）MD5：40bbb01fb2d3481a33eeb97d82145860
+- Zaixia-1.0.7-win7-x64.zip SHA256：afef9fd584c7497fc451253b634d508004c4825c9254d0a7915bb5842c5b353e
 - Zaixia-1.3.11-arm64.apk（32.0 MB）MD5：b3c761a7eebeb4b3369e5b9bbc4f7e3d
 - Zaixia-BrowserExt-1.0.0.crx（50 KB）MD5：505047d025a8da26f5d73d7170238d09
 - Zaixia-BrowserExt-1.0.0.zip（49 KB）MD5：185f41f5ddee510e96a98c47e125d56b

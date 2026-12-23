@@ -165,7 +165,7 @@
           <li><b>顺序兜底</b>：源站永久忽略 Range（单连接也回 200）时，单连接直接把整份响应顺序落盘，不再一次失败就报错。</li>
           <li><b>外壳版本号对齐</b>：上一版壳自报 1.0.6 / code 10005，与 version.json 的 10006 不一致，检查更新会误提示有新版。现在统一 1.0.7 / 10007。</li>
           <li><b>实测</b>：本地探针源模拟"并发忽略 Range"，4 连接建任务 → 触发降级 → 连接数 4→1 → 状态 done，8 MB 落盘逐字节一致；回归用例 <span class="kbd">TestDownloader_ParallelRangeIgnoredRestartsSequentially</span> 已进工程。</li>
-          <li><b>体积</b>：14.7 MB（15,412,437 字节），code 10007，覆盖安装即升级。</li>
+          <li><b>体积</b>：14.7 MB（15,413,041 字节），code 10007，覆盖安装即升级。</li>
         </ul>
       </li>
       <li class="tl-item">
