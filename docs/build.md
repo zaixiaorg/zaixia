@@ -96,11 +96,56 @@ GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -o libzaixia-core.so .
 
 > 内核必须在设备/桌面端本地运行，只监听 `127.0.0.1`，不要改成 `0.0.0.0`。
 
-## 4. 浏览器扩展
+## 4. Linux 打包
+
+Linux 端没有独立壳：内核 + 启动器脚本 + 桌面项，就这三样。
+
+```bash
+cd core
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false \
+  -ldflags "-s -w -X github.com/GopeedLab/gopeed/pkg/base.Version=1.1.3" \
+  -o zaixia-linux-amd64 .
+```
+
+产物约 52 MB（54,587,552 字节）。打 tar.gz 时必须显式写执行位——Windows 上解包会丢 `+x`，用 `tar --mode` 或 Python 的 `tarfile` 手工构造 TarInfo：
+
+```
+zaixia-linux-amd64/          目录 755
+├── zaixia-linux-amd64       内核 755
+├── start.sh                 755
+├── README.md                644
+└── LICENSE                  644
+```
+
+### deb 包
+
+deb 就是 ar 归档里套 `control.tar.gz` + `data.tar.gz`，规范公开，可以纯脚本构造：
+
+```
+control.tar.gz    ./control ./md5sums ./postinst(755) ./postrm
+data.tar.gz       ./opt/zaixia/{内核,启动器,README,LICENSE}
+                  ./usr/local/bin/zaixia            -> /opt/zaixia/zaixia（软链）
+                  ./usr/share/applications/zaixia.desktop
+                  ./usr/share/icons/hicolor/128x128/apps/zaixia.png
+```
+
+> 两个必踩的坑：①data.tar 里必须先写目录条目（`./opt/`、`./opt/zaixia/`…），少了会报 `unable to create ... No such file or directory`，dpkg 不替你补父目录；②`postrm` 要先 `pkill` 掉内核再删文件，进程还在写时删目录会留残渣。
+
+装完自检：
+
+```bash
+dpkg-deb -I zaixia_1.1.3_amd64.deb
+dpkg -c  zaixia_1.1.3_amd64.deb | grep '^d'
+sudo dpkg -i zaixia_1.1.3_amd64.deb && zaixia
+```
+
+启动器要点：探活 `/api/v1/info`，端口没起就拉起内核并轮询 20 秒；窗口按 `google-chrome → chromium → microsoft-edge → brave → vivaldi → opera` 顺序找 Chromium 系浏览器，用 `--app=` 开无地址栏窗口，全无则回落 `xdg-open`。
+
+## 5. 浏览器扩展
 
 无需构建，Chrome/Edge 打开「扩展程序 → 开发者模式 → 加载已解压的扩展程序」，选 `extension/` 目录即可。打包 `.crx` 用浏览器内置打包功能。
 
-## 5. 站点
+## 6. 站点
 
 静态页直接部署，PHP 部分只依赖扩展：
 
@@ -119,11 +164,12 @@ php -l site/admin/index.php
 for f in site/admin/inc/*.php; do php -l "$f"; done
 ```
 
-## 6. 发版检查清单
+## 7. 发版检查清单
 
 - [ ] 三端 `version` / `versionCode` 同步递增（`versionCode` 必须单调，客户端按它比对）
 - [ ] `site/api/version.json` 的 `size` 与 `md5` 与实际安装包一致
 - [ ] 官网首页与下载页的版本号串已更新
 - [ ] 安卓 `versionCode` 大于上一版，否则装不上
 - [ ] 安装包上传到官网 `download/` 与 GitHub Releases 两处
+- [ ] Linux：tar.gz 与 deb 的 MD5 同步进下载页与 `install.sh` 里的校验值
 - [ ] 老版本客户端能收到更新提示，且更新后不再重复提示

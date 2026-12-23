@@ -98,9 +98,10 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 | --- | --- | --- | --- |
 | Windows 10 / 11（x64） | Zaixia-1.1.3-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.1.3-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip) |
 | Windows 7 SP1（x64） | Zaixia-1.0.5-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.0.5-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.5-win7-x64.zip) |
-| Android 7.0+（arm64） | Zaixia-1.3.6-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.3.6-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.6-arm64.apk) |
+| Android 7.0+（arm64） | Zaixia-1.3.7-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.3.7-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.7-arm64.apk) |
 | Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-BrowserExt-1.0.0.crx) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |
-| Linux x86_64（静态编译） | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/latest) | [官网](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |
+| Linux x86_64（deb 包） | zaixia_1.1.3_amd64.deb | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/zaixia_1.1.3_amd64.deb) | [官网](https://www.zaixia.org/download/zaixia_1.1.3_amd64.deb) |
+| Linux x86_64（内核包） | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/zaixia-linux-amd64.tar.gz) | [官网](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |
 
 版本清单接口（客户端自动更新用）：`https://www.zaixia.org/api/version.json`
 
@@ -152,9 +153,24 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o zaixia-core.exe
 
 内核通过本地 HTTP + WebSocket 提供任务接口，壳与客户端都只连 `127.0.0.1`，不监听公网。
 
-### Linux 内核版
+### Linux 版
 
-同一份 `core/`，交叉编译即可，产物是单文件静态二进制——不依赖 glibc 特版本、不需要桌面环境：
+和 Windows 版同一套内核、同一套界面。装法有四种，详细步骤见 [Linux 安装指南](https://www.zaixia.org/docs/install.html) 或 [`docs/install.md`](docs/install.md)：
+
+```bash
+# ① 一键脚本（Debian / Ubuntu / Deepin / UOS / Fedora / Arch 等）
+curl -fsSL https://www.zaixia.org/download/install.sh | sudo bash
+
+# ② deb 包
+sudo apt install ./zaixia_1.1.3_amd64.deb
+
+# ③ 没 sudo：装进 ~/.local
+bash install.sh --user
+```
+
+装完从应用菜单打开「在下 Zaixia」就是一个独立窗口（借系统已有的 Chromium 系浏览器以应用模式打开，无地址栏），也可以敲 `zaixia`，或在浏览器点磁力链接直接唤起。卸载用 `zaixia-uninstall`。
+
+自己编译内核（单文件静态二进制，不依赖桌面环境，适合服务器 / NAS）：
 
 ```bash
 cd core
@@ -163,7 +179,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
   -o zaixia-linux-amd64 .
 ```
 
-跑起来后浏览器打开 `http://127.0.0.1:18930`。发布包里附了 `start.sh`，可用 `PORT` / `ADDR` 环境变量改端口与监听地址。
+跑起来后浏览器打开 `http://127.0.0.1:18930`。发布包里附了 `start.sh`，可用 `PORT` / `ADDR` 环境变量改端口与监听地址。deb 的构造方式见 [`docs/build.md`](docs/build.md#4-linux-打包)。
 
 ### 站点与后台
 

@@ -182,6 +182,39 @@ ul.dot li b{color:var(--ink-2)}
   </div>
 </section>
 
+<section class="section" id="linux">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Linux 版</h2>
+      <p>和 Windows 版同一套内核、同一套界面，装法有四种，推荐一键脚本。</p>
+    </div>
+
+    <h3 class="h2sub">装（挑一种）</h3>
+    <ul class="dot">
+      <li><b>一键脚本</b>（推荐，Debian / Ubuntu / Deepin / UOS / Fedora / Arch 都行）：<span class="kbd">curl -fsSL https://www.zaixia.org/download/install.sh | sudo bash</span>。脚本会校验 MD5，不一致就中止，不会装半成品。</li>
+      <li><b>deb 双击装</b>：下载 <span class="kbd">zaixia_1.1.3_amd64.deb</span>（24.3 MB），双击交给软件中心，或 <span class="kbd">sudo apt install ./zaixia_1.1.3_amd64.deb</span>。</li>
+      <li><b>没 sudo</b>：<span class="kbd">bash install.sh --user</span>，全装进 <span class="kbd">~/.local</span>，不碰系统目录。</li>
+      <li><b>服务器只要内核</b>：解压 <span class="kbd">zaixia-linux-amd64.tar.gz</span> 跑 <span class="kbd">./start.sh</span>，浏览器开 <span class="kbd">http://127.0.0.1:18930</span>，静态编译、无桌面依赖。</li>
+    </ul>
+
+    <h3 class="h2sub">用</h3>
+    <ul class="dot">
+      <li><b>应用菜单</b>：搜「在下 Zaixia」，点开是独立窗口，没有地址栏和标签页，观感和 Windows 端一样。</li>
+      <li><b>终端</b>：敲 <span class="kbd">zaixia</span>。</li>
+      <li><b>磁力链接</b>：浏览器点 <span class="kbd">magnet:</span> 链接会直接唤起并建任务。</li>
+      <li>窗口借系统已有的 Chromium 系浏览器（Chrome / Chromium / Edge / Brave / Vivaldi / Opera）以应用模式打开，不需要另装运行时；一个都没有时退回默认浏览器。</li>
+    </ul>
+
+    <h3 class="h2sub">卸</h3>
+    <ul class="dot">
+      <li>脚本或 <span class="kbd">--user</span> 装的：<span class="kbd">zaixia-uninstall</span>，会先停内核再删，菜单项、图标、命令一起清。</li>
+      <li>deb 装的：<span class="kbd">sudo apt remove zaixia</span>。</li>
+      <li>任务记录与缓存在 <span class="kbd">~/.local/share/zaixia</span>，卸载不动，要清自己删。</li>
+    </ul>
+    <p style="margin-top:14px;color:#667085;font-size:14px">更细的步骤、环境变量与排障在 <a href="/docs/install.html" style="color:var(--blue)">Linux 安装指南</a>。</p>
+  </div>
+</section>
+
 <section class="section section-soft" id="vod">
   <div class="wrap">
     <div class="sec-head">

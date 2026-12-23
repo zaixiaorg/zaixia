@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>开发文档 · 开发文档 · 在下 Zaixia</title>
+<title>开发文档｜架构、构建、部署与接口_在下 Zaixia</title>
 <meta name="description" content="在下 Zaixia 的开发文档：架构、构建、部署与接口。">
 <meta name="author" content="Holin">
 <link rel="canonical" href="https://www.zaixia.org/docs/index.html">
@@ -75,6 +75,7 @@ nav a.on{color:var(--blue);font-weight:600}
 
 <main class="wrap layout">
 <aside class="side"><h5>开发文档</h5>
+<a href="/docs/install.html">安装指南</a>
 <a href="/docs/architecture.html">架构</a>
 <a href="/docs/build.html">构建与打包</a>
 <a href="/docs/deploy.html">部署</a>
@@ -84,8 +85,8 @@ nav a.on{color:var(--blue);font-weight:600}
 
 <h1>开发文档</h1>
 <p>在下是开源的：内核、桌面壳、安卓端、扩展、站点与后台全在一个仓库里。这几页写给想读代码、想改代码、想自己部署一套的人。</p>
-<p>不想读文档，只想用？直接去<a href="/download/">下载</a>。想参与，先看<a href="https://github.com/zaixiaorg/zaixia/blob/main/CONTRIBUTING.md">贡献指南</a>。</p>
-<div class="cards"><a class="card" href="/docs/architecture.html"><b>架构</b><span>四端怎么分工，内核与壳的边界在哪，扩展点留了什么</span></a><a class="card" href="/docs/build.html"><b>构建与打包</b><span>从零编译 Windows 壳、安卓端、内核与扩展，附发版检查清单</span></a><a class="card" href="/docs/deploy.html"><b>部署</b><span>站点与后台落位、目录改名、数据目录、定时任务、安全基线</span></a><a class="card" href="/docs/api.html"><b>接口</b><span>内核控制面、事件流、站点公开接口与 version.json 约定</span></a></div>
+<p>想直接装到 Linux 上？看<a href="/docs/install.html">安装指南</a>。不想读文档，只想用？直接去<a href="/download/">下载</a>。想参与，先看<a href="https://github.com/zaixiaorg/zaixia/blob/main/CONTRIBUTING.md">贡献指南</a>。</p>
+<div class="cards"><a class="card" href="/docs/install.html"><b>安装指南</b><span>Linux 四种装法（一键脚本 / deb / 免 root / 内核）、打开方式、卸载与排障</span></a><a class="card" href="/docs/architecture.html"><b>架构</b><span>四端怎么分工，内核与壳的边界在哪，扩展点留了什么</span></a><a class="card" href="/docs/build.html"><b>构建与打包</b><span>从零编译 Windows 壳、安卓端、内核与扩展，附发版检查清单</span></a><a class="card" href="/docs/deploy.html"><b>部署</b><span>站点与后台落位、目录改名、数据目录、定时任务、安全基线</span></a><a class="card" href="/docs/api.html"><b>接口</b><span>内核控制面、事件流、站点公开接口与 version.json 约定</span></a></div>
 <h2>这套东西长什么样</h2>
 <p>一个 Go 内核 + 三个壳（Windows / Android / 浏览器官网），加一套 PHP 站点。内核只监听 <code>127.0.0.1</code>，三端通过同一条 HTTP + WebSocket 控制面驱动它，任务字段同名同义，所以三端的「速度、进度、Peer 数」是一套数据。</p>
 <h2>仓库结构</h2>

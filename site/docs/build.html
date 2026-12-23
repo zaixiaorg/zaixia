@@ -75,9 +75,10 @@ nav a.on{color:var(--blue);font-weight:600}
 
 <main class="wrap layout">
 <aside class="side"><h5>开发文档</h5>
+<a href="/docs/install.html">安装指南</a>
 <a href="/docs/architecture.html">架构</a>
 <a href="/docs/build.html" class="cur">构建与打包</a>
-<div class="sub"><a href="#0">0. 环境清单</a><a href="#1-windows">1. Windows 桌面壳</a><a href="#2-android">2. Android</a><a href="#3">3. 内核</a><a href="#4">4. 浏览器扩展</a><a href="#5">5. 站点</a><a href="#6">6. 发版检查清单</a></div>
+<div class="sub"><a href="#0">0. 环境清单</a><a href="#1-windows">1. Windows 桌面壳</a><a href="#2-android">2. Android</a><a href="#3">3. 内核</a><a href="#4-linux">4. Linux 打包</a><a href="#5-browser">5. 浏览器扩展</a><a href="#6">6. 站点</a><a href="#7">7. 发版检查清单</a></div>
 <a href="/docs/deploy.html">部署</a>
 <a href="/docs/api.html">接口</a>
 </aside>
@@ -185,9 +186,40 @@ go build -o zaixia-core .
 <blockquote>
 <p>内核必须在设备/桌面端本地运行，只监听 <code>127.0.0.1</code>，不要改成 <code>0.0.0.0</code>。</p>
 </blockquote>
-<h2 id="4">4. 浏览器扩展</h2>
+<h2 id="4-linux">4. Linux 打包</h2>
+<p>Linux 端没有独立壳：内核 + 启动器脚本 + 桌面项，就这三样。交叉编译在本机做，产物是单文件静态二进制。</p>
+<pre><code class="language-bash">cd core
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false \
+  -ldflags "-s -w -X github.com/GopeedLab/gopeed/pkg/base.Version=1.1.3" \
+  -o zaixia-linux-amd64 .
+</code></pre>
+<p>产物约 52 MB（54,587,552 字节）。打成 tar.gz 时必须显式写执行位——Windows 上解包会丢 <code>+x</code>，用 <code>tar --mode</code> 或 Python 的 <code>tarfile</code> 手工构造 TarInfo：</p>
+<pre><code>zaixia-linux-amd64/          目录 755
+├── zaixia-linux-amd64       内核 755
+├── start.sh                 717 B 755
+├── README.md                644
+└── LICENSE                  644
+</code></pre>
+<h3>deb 包</h3>
+<p>deb 就是 ar 归档里套 <code>control.tar.gz</code> + <code>data.tar.gz</code>，规范公开，可以纯脚本构造，不一定要 <code>dpkg-deb</code>：</p>
+<pre><code>control.tar.gz    ./control ./md5sums ./postinst(755) ./postrm
+data.tar.gz       ./opt/zaixia/{内核,启动器,README,LICENSE}
+                  ./usr/local/bin/zaixia            -> /opt/zaixia/zaixia（软链）
+                  ./usr/share/applications/zaixia.desktop
+                  ./usr/share/icons/hicolor/128x128/apps/zaixia.png
+</code></pre>
+<blockquote>
+<p><b>两个必踩的坑</b>：①data.tar 里必须先写目录条目（<code>./opt/</code>、<code>./opt/zaixia/</code>…），少了会报 <code>unable to create ... No such file or directory</code>——dpkg 不替你补父目录；②<code>postrm</code> 要先 <code>pkill</code> 掉内核再删文件，进程还在写的时候删目录会留残渣。</p>
+</blockquote>
+<p>装完自检：</p>
+<pre><code class="language-bash">dpkg-deb -I zaixia_1.1.3_amd64.deb
+dpkg -c  zaixia_1.1.3_amd64.deb | grep '^d'
+sudo dpkg -i zaixia_1.1.3_amd64.deb && zaixia
+</code></pre>
+<p>启动器要点：探活 <code>/api/v1/info</code>，端口没起就拉起内核并轮询 20 秒；窗口按 <code>google-chrome → chromium → microsoft-edge → brave → vivaldi → opera</code> 顺序找 Chromium 系浏览器，用 <code>--app=</code> 开无地址栏窗口，全无则回落 <code>xdg-open</code>。</p>
+<h2 id="5-browser">5. 浏览器扩展</h2>
 <p>无需构建，Chrome/Edge 打开「扩展程序 → 开发者模式 → 加载已解压的扩展程序」，选 <code>extension/</code> 目录即可。打包 <code>.crx</code> 用浏览器内置打包功能。</p>
-<h2 id="5">5. 站点</h2>
+<h2 id="6">6. 站点</h2>
 <p>静态页直接部署，PHP 部分只依赖扩展：</p>
 <pre><code>site/
 ├── index.html  style.css  app.js
@@ -199,13 +231,14 @@ go build -o zaixia-core .
 <pre><code class="language-bash">php -l site/admin/index.php
 for f in site/admin/inc/*.php; do php -l &quot;$f&quot;; done
 </code></pre>
-<h2 id="6">6. 发版检查清单</h2>
+<h2 id="7">7. 发版检查清单</h2>
 <ul>
 <li>[ ] 三端 <code>version</code> / <code>versionCode</code> 同步递增（<code>versionCode</code> 必须单调，客户端按它比对）</li>
 <li>[ ] <code>site/api/version.json</code> 的 <code>size</code> 与 <code>md5</code> 与实际安装包一致</li>
 <li>[ ] 官网首页与下载页的版本号串已更新</li>
 <li>[ ] 安卓 <code>versionCode</code> 大于上一版，否则装不上</li>
 <li>[ ] 安装包上传到官网 <code>download/</code> 与 GitHub Releases 两处</li>
+<li>[ ] Linux：tar.gz 与 deb 的 MD5 写进下载页、<code>install.sh</code> 里的校验值同步更新</li>
 <li>[ ] 老版本客户端能收到更新提示，且更新后不再重复提示</li>
 </ul>
 <div class="doc-foot">本页对应仓库 <code>docs/build.md</code>，随代码同步更新。发现错误请到 <a href="https://github.com/zaixiaorg/zaixia/issues">Issues</a> 提。</div>
