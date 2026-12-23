@@ -810,3 +810,25 @@ footer {
 .float-capsule b{font-size:14px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums}
 .float-capsule i{font-size:9.5px;font-style:normal;color:#8FA6C4;letter-spacing:.2px}
 .float-capsule .fc-div{flex:1;height:1px;background:rgba(255,255,255,.14);min-width:6px}
+
+/* ---- 下载区链接：虚线只跟文字走，不再拉满整行（2026-12-23） ----
+   .dl-verify-link 是 inline-flex，作为 grid item 时被 stretch 成整列宽，
+   dashed 下划线就成了一条横穿卡片的长虚线，看着像"跨屏"。改成按内容宽。 */
+.dl-actions .dl-verify-link {
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+  margin-top: 6px;
+}
+.dl-actions .dl-verify-link + .dl-verify-link { margin-top: 0; }
+.dl-actions { align-content: start; }
+
+/* 下载按钮：右列只有约 210px，允许换行会把「Windows 10/11 · 29.5 MB」拆成两行，
+   收紧内边距 + 不允许换行，保证四颗按钮等高单行。 */
+.dl-actions .btn.btn-lg {
+  white-space: nowrap;
+  padding-left: 10px;
+  padding-right: 10px;
+  font-size: 14px;
+  letter-spacing: 0;
+}
