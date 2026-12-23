@@ -57,6 +57,19 @@
     <ol class="timeline">
       <li class="tl-item">
         <div class="tl-head">
+          <span class="tl-ver">v1.1.4</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">内核：删任务不再卡、设置不再丢</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>删大任务卡十几秒</b>：6.5 GB 电驴任务点删除，接口要挂十几秒才返回，界面看着像死机，同时别的接口一起排队。原因是删除时在同步等电驴断开节点、等分片落盘。这版给关闭动作 4 秒预算，超时转后台收尾，删除流程不再被拖住。实测同一任务：改前 15 秒无响应，改后 29 毫秒返回、2 秒内从列表消失。</li>
+          <li><b>删不掉反而复活</b>：文件被别的程序占用、清理失败时，任务会被塞回列表，用户以为没删掉，重启才干净。现在任务记录删除就一定消失，残留文件只记日志。</li>
+          <li><b>选项写错一个字母，全部设置静默失效</b>：选项字段标准写法是 <span class="kbd">opts</span>，写成 <span class="kbd">opt</span> 时服务端不报错、任务照建、接口返回成功，但限速、保存目录、文件名、自动分类全部不生效。现在入口层接管单数写法，模型层加别名兜底。实测用单数写法设 40 KB/s，任务名与限速都按设置生效。</li>
+          <li><b>体积</b>：Windows 包 29.53 MB（30,960,347 字节），MD5 <span class="kbd">0ca2637a8fc6be7fd27ea0cd0f1aad8f</span>，code 10104。安卓 / Linux / Win7 本版未重打包，内核改动随下个版本一起发。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
           <span class="tl-ver">v1.1.3 / v1.3.7</span>
           <span class="tl-date">2026-12-23</span>
           <span class="tl-tag">网络适配：订阅走自家中转</span>
