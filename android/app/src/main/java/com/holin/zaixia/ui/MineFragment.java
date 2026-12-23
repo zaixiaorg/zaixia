@@ -1,7 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Holin (ZaiXia) <https://www.zaixia.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
-// 本文件由作者 Holin 原创编写。
-// ​‌​​‌​​​​‌​​‌‌‌‌​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌‌‌‌‌​​​‌​‌‌​‌​​‌​​​​​‌​‌​​‌​​‌​‌​‌‌​​​​‌​​‌​​‌​‌​​​​​‌​‌‌‌‌‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​​‌‌‌‌‌​​​‌‌​​​​‌​‌‌​‌‌‌​​‌‌​​‌​​​‌‌‌​​‌​​‌‌​‌‌‌‌​‌‌​‌​​‌​‌‌​​‌​​​​‌​‌‌‌‌​‌‌​​​​‌​‌‌‌​​​​​‌‌‌​​​​​​‌​‌‌‌‌​‌‌‌​​‌‌​‌‌‌​​‌​​‌‌​​​‌‌​​‌​‌‌‌‌​‌‌​‌‌​‌​‌‌​​​​‌​‌‌​‌​​‌​‌‌​‌‌‌​​​‌​‌‌‌‌​‌‌​‌​‌​​‌‌​​​​‌​‌‌‌​‌‌​​‌‌​​​​‌​​‌​‌‌‌‌​‌‌​​​‌‌​‌‌​‌‌‌‌​‌‌​‌‌​‌​​‌​‌‌‌‌​‌‌​‌​​​​‌‌​‌‌‌‌​‌‌​‌‌​​​‌‌​‌​​‌​‌‌​‌‌‌​​​‌​‌‌‌‌​‌‌‌‌​‌​​‌‌​​​​‌​‌‌​‌​​‌​‌‌‌‌​​​​‌‌​‌​​‌​‌‌​​​​‌​​‌​‌‌‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​​‌​‌‌‌‌​‌​​‌‌​‌​‌‌​‌​​‌​‌‌​‌‌‌​​‌‌​​‌​‌​‌​​​‌‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​‌‌‌​‌‌​‌‌​‌​‌‌​​‌​‌​‌‌​‌‌‌​​‌‌‌​‌​​​​‌​‌‌‌​​‌‌​‌​‌​​‌‌​​​​‌​‌‌‌​‌‌​​‌‌​​​​‌‍
 package com.holin.zaixia.ui;
 
 import android.content.Context;
@@ -46,7 +42,7 @@ import java.util.concurrent.Executors;
  */
 public class MineFragment extends Fragment {
 
-    private TextView tvCore, tvVer, tvDir, tvUpd, tvTrack;
+    private TextView tvCore, tvVer, tvDir, tvUpd, tvTrack, tvDiag;
     private View dot;
 
     /** 内核等了多久还没起来（毫秒时间戳）；0 表示已经就绪 */
@@ -90,6 +86,8 @@ public class MineFragment extends Fragment {
 
         v.findViewById(R.id.rowBattery).setOnClickListener(x -> askIgnoreBattery());
         v.findViewById(R.id.rowClear).setOnClickListener(x -> clearDone());
+        v.findViewById(R.id.rowDiag).setOnClickListener(x -> showDiag());
+        tvDiag = v.findViewById(R.id.tvDiag);
         v.findViewById(R.id.rowTrack).setOnClickListener(x -> openTrackSetting());
         v.findViewById(R.id.rowDir).setOnClickListener(x -> toast("文件管理器里找 Android/data 下的这个目录"));
         v.findViewById(R.id.rowUpdate).setOnClickListener(x -> {
@@ -243,6 +241,78 @@ public class MineFragment extends Fragment {
                 ui.post(() -> toast("清理失败：" + e.getMessage()));
             }
         });
+    }
+
+    /** 网络体检：把内核那侧的服务器表、节点表、Kad、端口摊开，出问题自己能看明白 */
+    private void showDiag() {
+        if (!isAdded()) return;
+        if (tvDiag != null) tvDiag.setText("检测中…");
+        final Context ctx = requireContext();
+        io.execute(() -> {
+            String text;
+            String badge;
+            try {
+                org.json.JSONObject d = Core.get().ed2kStatus();
+                int count = d.optInt("count", 0);
+                long bytes = d.optLong("bytes", 0);
+                boolean nodes = d.optBoolean("nodesExist", false);
+                long nodesSize = d.optLong("nodesSize", 0);
+                org.json.JSONObject kad = d.optJSONObject("kad");
+                int tcp = d.optInt("listenPort", 0);
+                int udp = d.optInt("udpPort", 0);
+                String err = d.optString("error", "");
+
+                StringBuilder sb = new StringBuilder();
+                sb.append("服务器    ");
+                sb.append(count > 0 ? count + " 个（" + fmtBytes(bytes) + "）" : "还没拿到");
+                sb.append("\n\n节点表    ").append(nodes ? fmtBytes(nodesSize) + " 已就绪" : "还没拿到");
+                sb.append("\n\nKad 节点  ");
+                if (kad == null) {
+                    sb.append("未启动，建一个 ed2k 任务后开始");
+                } else {
+                    sb.append(kad.optInt("liveNodes", 0)).append(" 在线 / ")
+                            .append(kad.optInt("knownNodes", 0)).append(" 已知");
+                }
+                sb.append("\n\n监听端口  TCP ").append(tcp).append(" · UDP ").append(udp);
+                sb.append("\n\n外网连通  ");
+                if (kad == null) {
+                    sb.append("待测");
+                } else {
+                    sb.append(kad.optBoolean("firewalled", true)
+                            ? "受限：手机不走端口映射，多数是 Low ID，慢一些但能下完"
+                            : "直连：High ID");
+                }
+                if (!err.isEmpty()) {
+                    sb.append("\n\n上次拉取失败\n").append(err);
+                }
+                text = sb.toString();
+                badge = (count > 0 && nodes) ? "正常" : "待测";
+            } catch (Exception e) {
+                text = "内核没响应，稍后再试。\n\n" + e.getMessage();
+                badge = "异常";
+            }
+            final String t = text;
+            final String b = badge;
+            ui.post(() -> {
+                if (!isAdded()) return;
+                if (tvDiag != null) {
+                    tvDiag.setText(b);
+                    tvDiag.setTextColor(ContextCompat.getColor(ctx,
+                            "正常".equals(b) ? R.color.blue : R.color.ink3));
+                }
+                new AlertDialog.Builder(ctx)
+                        .setTitle("电驴网络体检")
+                        .setMessage(t)
+                        .setPositiveButton("知道了", null)
+                        .show();
+            });
+        });
+    }
+
+    private static String fmtBytes(long n) {
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return String.format(java.util.Locale.US, "%.1f KB", n / 1024.0);
+        return String.format(java.util.Locale.US, "%.1f MB", n / 1048576.0);
     }
 
     private void toast(String s) {

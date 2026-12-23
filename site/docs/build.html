@@ -180,9 +180,23 @@ cd gopeed
 # 按需加 tag，产物改名 zaixia-core
 go build -o zaixia-core .
 </code></pre>
-<p>交叉编译安卓 arm64：</p>
-<pre><code class="language-bash">GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -o libzaixia-core.so .
+<p>交叉编译安卓 arm64 —— <b>必须开 cgo</b>，否则域名全查不到：</p>
+<pre><code class="language-bash">NDK=$ANDROID_SDK_ROOT/ndk/27.0.12077973
+LLVM=$NDK/toolchains/llvm/prebuilt/windows-x86_64   # macOS / Linux 换成 darwin-x86_64 / linux-x86_64
+TGT="--target=aarch64-linux-android21 --sysroot=$LLVM/sysroot"
+
+CGO_ENABLED=1 GOOS=android GOARCH=arm64 \
+CC=$LLVM/bin/clang CXX=$LLVM/bin/clang++ \
+CGO_CFLAGS="$TGT" CGO_CXXFLAGS="$TGT" CGO_CPPFLAGS="$TGT" \
+CGO_LDFLAGS="$TGT -static-libstdc++" \
+go build -buildmode=pie -ldflags "-s -w" -o libzaixia-core.so .
 </code></pre>
+<p>为什么不能再用 <code>CGO_ENABLED=0</code>：纯 Go 解析器靠读 <code>/etc/resolv.conf</code> 取 DNS，安卓系统没有这个文件，
+会退回 <code>127.0.0.1:53</code> / <code>[::1]:53</code> 并全部 connection refused。表现是除 IP 直连外，
+所有 http / https / magnet / ed2k 订阅任务停在 0 B 且不报错。开 cgo 后走 libc 的 <code>getaddrinfo</code>，
+交给 netd 解析，实测正常。<code>-static-libstdc++</code> 也是必须的：uTP 是 C++，不静态链会缺
+<code>libc++_shared.so</code>，进程直接 CANNOT LINK。x86_64 模拟器同法，target 换
+<code>x86_64-linux-android21</code>、<code>GOARCH=amd64</code>。</p>
 <blockquote>
 <p>内核必须在设备/桌面端本地运行，只监听 <code>127.0.0.1</code>，不要改成 <code>0.0.0.0</code>。</p>
 </blockquote>
