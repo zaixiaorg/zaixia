@@ -37,6 +37,11 @@ import (
 //go:embed all:dist
 var distRoot embed.FS
 
+// buildVer 由构建脚本用 -X main.buildVer=1.1.5 注入。
+// 没有启动参数 -ver 时（直接双击内核、或某些自定义启动器）用它兜底，
+// 保证 /api/v1/info 永远不会把 "dev" 抛给界面。
+var buildVer = "dev"
+
 const (
 	appTitle = "在下"
 )
@@ -145,6 +150,14 @@ func main() {
 
 	// 使用统计：随机设备号落 storage/device.id，与账号、硬件标识无关
 	trk.init(*storageDir, *pfFlag, *verFlag, *vcodeFlag)
+	// 版本号真源：优先用启动参数 -ver（壳、start.sh 都会传），
+	// 没传时退回编译期注入的 buildVer，最后才落到内核默认的 "dev"。
+	// 这样不管从哪条路启动，/api/v1/info 都不会把 dev 抛给界面。
+	if v := strings.TrimSpace(*verFlag); v != "" && v != "1.0.8" {
+		base.Version = v
+	} else if v := strings.TrimSpace(buildVer); v != "" && v != "dev" {
+		base.Version = v
+	}
 	defer func() {
 		if v := recover(); v != nil {
 			trk.crash(fmt.Sprintf("%v", v))

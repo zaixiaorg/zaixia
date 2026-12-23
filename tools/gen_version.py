@@ -24,8 +24,12 @@ import sys
 from datetime import datetime, timezone, timedelta
 
 DL = r"F:\ai\projects\zaixia-site\download"
-# APK 单独出在各个工程 out 目录，不在站点 download 里，扫多个目录找最新
-SCAN_DIRS = [DL, r"F:\ai\projects\zaixia-android\out"]
+# 各端产物散在工程 out 目录，扫多个目录按 mtime 找最新，避免漏掉刚重打的包
+SCAN_DIRS = [
+    DL,
+    r"F:\ai\projects\zaixia-android\out",
+    r"F:\ai\projects\zaixia-linux-pack\out",
+]
 DEPLOY = r"F:\ai\projects\zaixia-site\deploy"
 API_DIR = os.path.join(DEPLOY, "api")
 
