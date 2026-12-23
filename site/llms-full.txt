@@ -106,6 +106,10 @@
 - Zaixia-1.0.5-win7-x64.zip MD5：62629a8428ed92eb9b36ea336113eb65
 - Zaixia-BrowserExt-1.0.0.zip MD5：185f41f5ddee510e96a98c47e125d56b
 - 扩展包 Zaixia-BrowserExt-1.0.0.zip SHA256：9d7fecf2baa48e26da78db010114e2e3759cb92d369501738c6273db8139a456
+- zaixia-linux-amd64.tar.gz MD5：1bfc69b1bac213d148889693b50f8cd5
+- zaixia-linux-amd64.tar.gz SHA256：ac7ada33a42f39d059836e3dd9f4a2fc62f1f1816b1a99e224adea8ecfc7f50d
+- zaixia_1.1.3_amd64.deb MD5：df2c8a7dd2725e8f528328b0f5a34857
+- zaixia_1.1.3_amd64.deb SHA256：7d5b788325776d2156153f9edd6545ce3f8c11458473a6f78ced86b10aad088a
 
 ## 规格参数表
 
