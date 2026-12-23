@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "https://www.zaixia.org",
-  "generated": "2026-12-23T09:39:48+08:00",
+  "generated": "2026-12-23T11:35:00+08:00",
   "author": "Holin",
   "note": "各端最新版本清单。客户端按 code 单调比对，不要按字符串比较版本号。",
   "platforms": {
@@ -11,15 +11,17 @@
       "code": 10103,
       "file": "Zaixia-1.1.3-win64.zip",
       "url": "https://www.zaixia.org/download/Zaixia-1.1.3-win64.zip",
-      "size": 30945006,
-      "md5": "8d8e130adb7a8dce46b2e76f614e5011",
+      "size": 30956337,
+      "md5": "ea7dbb9f29848bf1fb11b29c0a1c95d0",
+      "sha256": "be31cff43c354630945fe7c8fba158817043fad9b62678624ee0ca5d87ce2b5f",
       "abi": "x64",
       "min_os": "Windows 10 / 11",
       "force": false,
       "notes": [
         "修掉装完新版还在提示「发现新版本」：构建号改成跟着版本号自动算，不再出现版本改了号没改的情况",
         "找资源弹层新增「今日热门」：每天从当季热映/热剧和热搜里筛作品名，点一下直接搜",
-        "热词只收能搜到资源的内容，社会新闻标题不再混进推荐位"
+        "热词只收能搜到资源的内容，社会新闻标题不再混进推荐位",
+        "内核同步更新：ED2K 补上 Kad 节点订阅（nodes.dat），UPnP 端口映射按路由器逐套参数退让，部分设备不再报 402"
       ]
     },
     "windows7": {
@@ -45,8 +47,8 @@
       "code": 20,
       "file": "Zaixia-1.3.7-arm64.apk",
       "url": "https://www.zaixia.org/download/Zaixia-1.3.7-arm64.apk",
-      "size": 31295866,
-      "md5": "6071af6d50bc0a1cc62bc7f64c411d5d",
+      "size": 32224462,
+      "md5": "24fd875a2f4713a7db1af0829ab907cf",
       "abi": "arm64-v8a",
       "min_os": "Android 7.0",
       "min_sdk": 24,
@@ -54,9 +56,10 @@
       "notes": [
         "磁力不再干等：内核内置 10 条公共 Tracker，粘贴纯磁力链接也能连上节点开始下载",
         "状态分清楚：从一律「下载中」拆成「找节点 / 等数据 / 下载中」，卡片直接显示已连节点数与种子数",
-        "修掉 .torrent 链接被当普通文件下回来的老问题，现在自动转成 BT 任务下种子里的内容"
+        "修掉 .torrent 链接被当普通文件下回来的老问题，现在自动转成 BT 任务下种子里的内容",
+        "内核同步更新：ED2K 补 Kad 节点订阅，UPnP 映射更兼容；包体因此增加约 1 MB"
       ],
-      "sha256": "423fb4bc59dffbac9173b23ef7b65d7ab1043b5c0c8922780cc265a0282700f0"
+      "sha256": "fcea776572caef84d9f3b761b49a80761edaca956dec51982915cfdc4a6c6e7e"
     },
     "extension": {
       "name": "在下 浏览器扩展",
@@ -77,16 +80,17 @@
       "code": 10103,
       "file": "zaixia-linux-amd64.tar.gz",
       "url": "https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz",
-      "size": 25412738,
-      "md5": "1bfc69b1bac213d148889693b50f8cd5",
-      "sha256": "ac7ada33a42f39d059836e3dd9f4a2fc62f1f1816b1a99e224adea8ecfc7f50d",
+      "size": 25414792,
+      "md5": "132ea57c232c59928ef1e4ac7199ef26",
+      "sha256": "2e2bc5eb546167c47b51cf30eadb27d5b4b62aa918f267da32acd91561d178bc",
       "abi": "x86_64",
       "min_os": "Linux 3.10+",
       "force": false,
       "notes": [
         "首个 Linux 内核版：静态编译，解压执行 start.sh，浏览器打开 http://127.0.0.1:18930",
         "与 Windows 端同源界面、同一套协议栈；托盘、悬浮胶囊、开机自启等系统集成仅 Windows 提供",
-        "内核内置 10 条公共 Tracker：磁力只有 infohash 时也会自动补上，弱网环境不再卡在 0 B"
+        "内核内置 10 条公共 Tracker：磁力只有 infohash 时也会自动补上，弱网环境不再卡在 0 B",
+        "内核同步更新：ED2K 补 Kad 节点、UPnP 四套参数，与 Windows 端同一份内核"
       ]
     }
   }
