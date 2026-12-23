@@ -16,6 +16,62 @@ H = {'Authorization': 'Bearer ' + PAT, 'Accept': 'application/vnd.github+json',
      'X-GitHub-Api-Version': '2022-11-28'}
 
 REL = [
+    ('v1.1.6', 'v1.1.6 · 桌面 1.1.6', '''## 下载
+
+| 端 | 文件 | 大小 | MD5 |
+|---|---|---|---|
+| Windows 10 / 11 x64 | `Zaixia-1.1.6-win64.zip` | 30,969,203 B | `a9749cd1908b1f2f5a1250d7da77693e` |
+
+解压即用，覆盖安装保留任务与订阅。code 10106。
+
+## 这版修的是「同一个链接，有时候能下、有时候直接失败」
+
+### 现象
+
+部分 CDN 与鉴权对象存储（网盘直链、企业对象存储常见）有一个特征：**单连接下载守规矩，一并发就忽略 Range 头**，直接返回 `200 OK` 与整个文件体，而不是 `206 Partial Content` 与请求的那一段。
+
+内核原本对这种情况的判断是「失败」——`fallbackToSequentialDownload()` 里有一段守卫：
+
+```go
+if conn.ID != 0 || len(f.connections) != 1 {
+    return errRangeRequestIgnored
+}
+```
+
+守卫本身的意图是对的：多连接已经并行写入同一文件时，不能拿完整 200 的响应当成某一段拼进去，否则文件必然损坏。问题在于结论——把整任务判死。用户看到的就是「同一链接时好时坏」，重试永远不恢复，因为并发一起来就必然被忽略。
+
+### 改法
+
+不做「放宽守卫让 worker 自己转顺序写」。那会造成多连接并发写同一文件、truncate 与在写冲突、进度与断点元数据错乱，脏数据窗口很大。
+
+改为**先全停、再单连接重下**：
+
+1. `internal/protocol/http/fetcher.go` 新增导出 `ErrRangeIgnored`（语义不变：该连接立即放弃不重试，但让上层可识别）。
+2. `pkg/download/downloader.go` 在 `watch()` 的 `f.Wait()` 错误分支里识别该错误，调用新的 `demoteTaskToSequential()`：持任务锁校验 fetcher 与状态 → 原子标记只降级一次 → 把连接数钉成 1 重建 fetcher（清半成品、清进度与断点桶、保留其余选项）→ 状态放回 Ready 后重新 Resolve + Start。
+3. `pkg/download/model.go` 的 `taskLifetime` 加 `rangeDemoted atomic.Bool`，每个任务只降级一次，坏源不会来回重试空转。
+
+### 验证
+
+**真实进程级**（Windows 11 / amd64，内核 1.1.6，独立端口）：
+
+- 本地起一个「前两个 Range 请求正常回 206、之后一律回 200 全量」的源站，payload 8 MB，任务以 `connections: 4` 发起
+- 结果：任务 `status=done`（不是 error），落地 8,388,608 B，MD5 `ba5b4ec4f81c881879f2f7d68f01fb69` 与源逐字节一致
+- 内核日志：`origin ignored byte ranges while parallel, restarting sequentially, task id: ...`
+- 源站侧日志可见 5 个并行连接被忽略 Range 后全部中止，随后 1 个单连接重下完成
+- 任务 `opts.extra.connections` 最终为 1（降级生效）
+
+**回归用例**：新增 `pkg/download/range_parallel_test.go`（8 MB 慢速流、首 Range 206 后续 200、Connections 4），断言任务 Done、Range 被忽略确有发生、重试次数 ≥2、文件逐字节一致、连接数被钉成 1。0.48 s 通过。
+
+`go build ./pkg/... ./internal/...` 通过。
+
+## 校验
+
+```
+certutil -hashfile Zaixia-1.1.6-win64.zip MD5
+```
+
+与上表一致即可。官网校验页：https://www.zaixia.org/verify/
+''', ['Zaixia-1.1.6-win64.zip']),
     ('v1.3.10', 'v1.3.10 · 安卓 1.3.10', '''## 下载
 
 | 端 | 文件 | 大小 | MD5 |

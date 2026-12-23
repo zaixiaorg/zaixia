@@ -25,6 +25,8 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 ## 最近更新
 
+**1.1.6 · 2026-12-23（桌面）**：修「同一个链接，有时候能下、有时候直接失败」。部分 CDN 与鉴权对象存储单连接守规矩、一并发就忽略 `Range` 直接回 `200` 全量，内核原来的守卫把这种情况判成整任务失败，重试永远不恢复。现在并行阶段识别到 Range 被忽略，先整洁停掉全部连接、删半成品、把连接数钉成 1，重新探测大小与断点后单连接续下；降级每任务只做一次，坏源不会空转。已验证：本地「前两个 Range 正常、之后一律 200」的源站，8 MB 任务 4 连接发起，任务正常完成、落地 MD5 `ba5b4ec4…` 与源逐字节一致，日志有 `origin ignored byte ranges while parallel, restarting sequentially`；回归用例 `pkg/download/range_parallel_test.go` 覆盖同场景。
+
 **1.1.5 · 2026-12-23（桌面）**：连接数与并发不再是一套固定值。启动探一次链路类型（有线 / Wi-Fi / 移动网）和延迟，落进保守 8 / 标准 16 / 激进 32 三档，设置里能手动锁；探测目标从 TCP 53 换成 443，53 端口被运营商封掉会把正常网络误判成受限；用户手改过的连接数不再被自动定档覆盖。同日热修：内置内核此前把 /api/v1/info 的版本报成 dev，改成编译期注入 + 启动参数双通道，壳拉起或直接双击内核都回 1.1.5。
 
 **1.3.10 · 2026-12-23（安卓）**：修 1.3.9「内核启动中…」一直转圈。根因不在内核逻辑，在打包方式——那一版用 `-buildmode=c-shared` 编成了共享库（`Entry 0x0`、没有 `PT_INTERP`），安卓 exec 直接拒绝，Java 侧只轮询端口、把异常吞掉，界面就只能一直等。1.3.10 改回可执行 PIE（`Entry 0x1D81160` + `/system/bin/linker64`），并在 `tools/build_core_android.ps1` 里加了 ELF 校验，编错直接不出包；App 侧增加拉起前 ELF 自检、进程早退检测与失败原因回显（`Core.lastError()`），内核输出落 `files/core-boot.log`。已在 Android 14 / x86_64 干净安装实测：内核 1.5 秒就绪、真实 HTTP 任务下完并校验落地。
@@ -114,7 +116,7 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 | 端 | 文件 | GitHub 下载 | 官网下载 |
 | --- | --- | --- | --- |
-| Windows 10 / 11（x64） | Zaixia-1.1.5-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-1.1.5-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.5-win64.zip) |
+| Windows 10 / 11（x64） | Zaixia-1.1.6-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.6/Zaixia-1.1.6-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.6-win64.zip) |
 | Windows 7 SP1（x64） | Zaixia-1.0.6-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-1.0.6-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.6-win7-x64.zip) |
 | Android 7.0+（arm64） | Zaixia-1.3.10-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.10/Zaixia-1.3.10-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.10-arm64.apk) |
 | Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-BrowserExt-1.0.0.crx) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |

@@ -5,7 +5,15 @@
 
 ---
 
-## 内核（未发版）— 2026-12-23（源站在并行阶段忽略 Range 时不再判死任务）
+## 桌面 1.1.6 — 2026-12-23（同一链接时好时坏：并发阶段 Range 被忽略不再判死任务）
+
+打包：`Zaixia-1.1.6-win64.zip` · 30,969,203 B · `a9749cd1908b1f2f5a1250d7da77693e` · code 10106 · 内核 `1.1.6`。
+
+- 内核改动见下一条（已随本版发布，源码 `core/patches/zaixia-gopeed.patch`）
+- 壳：`Updater.cs` 的 `VER` 与 `zaixia-shell.csproj` 的 `Version/FileVersion` 同步到 1.1.6
+- 真实进程级验证：独立端口起内核 1.1.6 → 本地「前两个 Range 回 206、之后一律回 200 全量」源站 → 8 MB 任务 `connections: 4` → 任务 `done`，落地 8,388,608 B / MD5 `ba5b4ec4f81c881879f2f7d68f01fb69` 与源一致，最终 `opts.extra.connections=1`
+
+## 内核 1.1.6 — 2026-12-23（源站在并行阶段忽略 Range 时不再判死任务）
 
 ### 现象
 
