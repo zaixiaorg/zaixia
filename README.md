@@ -109,7 +109,15 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 | Windows 桌面端 | Android 客户端 |
 |---|---|
-| <img src="https://www.zaixia.org/assets/screenshot/desktop.png?v=20261223" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png" width="220"> |
+| <img src="https://www.zaixia.org/assets/screenshot/desktop.png?v=20261223" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png?v=20261224" width="220"> |
+
+Android 1.3.12 实拍（1080×2340，左起：搜索聚合、即播、我的）：
+
+<img src="https://www.zaixia.org/assets/screenshot/android-flows.png?v=20261224" width="860">
+
+番剧与多集剧集的选集：一个任务里按集切换，不必等下完再播（图上是一个 3 集任务的分集列表与单集体积）：
+
+<img src="https://www.zaixia.org/assets/screenshot/android-series.png?v=20261224" width="300">
 
 官网首页（改版后只放结论，能力矩阵与规格细节在 [功能与规格](https://www.zaixia.org/features/) 页）：
 

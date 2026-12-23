@@ -77,7 +77,15 @@ The homepage is conclusion-first — positioning, three selling points, download
 
 | Windows desktop | Android app |
 |---|---|
-| <img src="https://www.zaixia.org/assets/screenshot/desktop.png" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png" width="220"> |
+| <img src="https://www.zaixia.org/assets/screenshot/desktop.png" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png?v=20261224" width="220"> |
+
+Android 1.3.12, captured on a 1080×2340 device (left to right: aggregated search, watch-while-downloading, settings):
+
+<img src="https://www.zaixia.org/assets/screenshot/android-flows.png?v=20261224" width="860">
+
+Episode picking for series and multi-episode anime: one task, switch episodes without waiting for the whole season (the shot shows a 3-episode task with per-episode size):
+
+<img src="https://www.zaixia.org/assets/screenshot/android-series.png?v=20261224" width="300">
 
 Homepage (conclusion-first after the redesign; the full capability matrix and specs live on the [Features & Specs](https://www.zaixia.org/features/) page):
 

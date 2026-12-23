@@ -279,9 +279,9 @@ data.tar.gz       ./opt/zaixia/{内核,启动器,README,LICENSE}
 <p><b>两个必踩的坑</b>：①data.tar 里必须先写目录条目（<code>./opt/</code>、<code>./opt/zaixia/</code>…），少了会报 <code>unable to create ... No such file or directory</code>——dpkg 不替你补父目录；②<code>postrm</code> 要先 <code>pkill</code> 掉内核再删文件，进程还在写的时候删目录会留残渣。</p>
 </blockquote>
 <p>装完自检：</p>
-<pre><code class="language-bash">dpkg-deb -I zaixia_1.1.4_amd64.deb
-dpkg -c  zaixia_1.1.4_amd64.deb | grep '^d'
-sudo dpkg -i zaixia_1.1.4_amd64.deb && zaixia
+<pre><code class="language-bash">dpkg-deb -I zaixia_1.1.5_amd64.deb
+dpkg -c  zaixia_1.1.5_amd64.deb | grep '^d'
+sudo dpkg -i zaixia_1.1.5_amd64.deb && zaixia
 </code></pre>
 <p>启动器要点：探活 <code>/api/v1/info</code>，端口没起就拉起内核并轮询 20 秒；窗口按 <code>google-chrome → chromium → microsoft-edge → brave → vivaldi → opera</code> 顺序找 Chromium 系浏览器，用 <code>--app=</code> 开无地址栏窗口，全无则回落 <code>xdg-open</code>。</p>
 <h2 id="5-browser">5. 浏览器扩展</h2>
@@ -298,6 +298,15 @@ sudo dpkg -i zaixia_1.1.4_amd64.deb && zaixia
 <pre><code class="language-bash">php -l site/admin/index.php
 for f in site/admin/inc/*.php; do php -l &quot;$f&quot;; done
 </code></pre>
+<h2 id="8-macos-ios">8. macOS / iOS 的现状</h2>
+<p>这两端暂时没有官方包，原因不是内核，而是界面层与签名。内核是纯 Go，交叉编译 <code>darwin/arm64</code> 与 <code>linux/arm64</code> 都只是换 <code>GOOS/GOARCH</code>，不需要改代码。</p>
+<ul>
+  <li><b>macOS</b>：桌面壳现在用的是 WebView2（Windows 专有）。macOS 要换成 WKWebView 重写一层壳，工作量约等于把 <code>zaixia-shell</code> 重写一遍。发布还必须用 Apple Developer ID 做签名与公证（99 美元/年），否则 Gatekeeper 直接拦下载，用户要在「系统设置 - 隐私与安全性」里手动放行；没有签名与公证的包，装了也留不住人。</li>
+  <li><b>iOS</b>：App Store 对下载器类应用有明确限制，BT / 磁力类基本走不通；侧载要么七天一重签、要么随时掉签，对用户没有实际价值。</li>
+  <li><b>自建</b>：内核可以直接编：<code>GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w"</code>，产出单文件二进制，用 <code>--port</code> / <code>--storage</code> / <code>--download-dir</code> 起本地 HTTP 服务，自己写 WKWebView 壳或直接用浏览器打开界面即可。</li>
+</ul>
+<p>Linux 是例外：它不需要专有运行时，壳直接用系统浏览器打开内核自带界面，所以有官方包（tar.gz 与 deb）。</p>
+
 <h2 id="7">7. 发版检查清单</h2>
 <ul>
 <li>[ ] 三端 <code>version</code> / <code>versionCode</code> 同步递增（<code>versionCode</code> 必须单调，客户端按它比对）</li>

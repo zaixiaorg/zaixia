@@ -77,7 +77,15 @@ Windows 桌面端 · Android 客戶端 · Linux 內核版 · 瀏覽器擴展 · 
 
 | Windows 桌面端 | Android 客戶端 |
 |---|---|
-| <img src="https://www.zaixia.org/assets/screenshot/desktop.png" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png" width="220"> |
+| <img src="https://www.zaixia.org/assets/screenshot/desktop.png" width="420"> | <img src="https://www.zaixia.org/assets/screenshot/android.png?v=20261224" width="220"> |
+
+Android 1.3.12 實拍（1080×2340，左起：搜尋聚合、即播、我的）：
+
+<img src="https://www.zaixia.org/assets/screenshot/android-flows.png?v=20261224" width="860">
+
+番劇與多集劇集的選集：一個任務裡按集切換，不必等下完再播（圖上是一個 3 集任務的分集列表與單集體積）：
+
+<img src="https://www.zaixia.org/assets/screenshot/android-series.png?v=20261224" width="300">
 
 官網首頁（改版後只放結論，能力矩陣與規格細節在 [功能與規格](https://www.zaixia.org/features/) 頁）：
 
