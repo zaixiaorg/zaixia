@@ -16,10 +16,22 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="/style.css?v=1221f">
+<link rel="stylesheet" href="/style.css?v=1223a">
 <style>
 /* 下载页专用：四卡与校验表。不写进共享 style.css，避免其他页面缓存错位 */
 .help-step{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:8px;align-items:stretch}
+/* 四卡等高：正文两行固定，按钮区贴底 */
+/* 类名带 hstep- 前缀：.spec/.cta 是站内全局类（白卡 / 居中对齐），撞上会把规格行做成框、按钮居中 */
+.hstep .hstep-spec{margin:0 0 12px;background:none;border:0;padding:0;min-height:calc(1.85em * 2)}
+.hstep .hstep-act{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:flex-start;margin-top:auto;padding-top:2px}
+.hstep-lnk{font-size:13px;color:var(--ink-2);text-decoration:none;border-bottom:1px dashed #D6DDE8;padding-bottom:1px}
+.hstep-lnk:hover{color:var(--blue);border-bottom-color:var(--blue)}
+.steps-line{margin:0;padding-left:1.1em;font-size:14.5px;color:var(--ink-2);line-height:2.0}
+.steps-line b{color:var(--ink)}
+.qa-line{list-style:none;margin:0;padding:0;font-size:14.5px;color:var(--ink-2);line-height:2.0}
+.qa-line li{position:relative;padding-left:16px}
+.qa-line li::before{content:"·";position:absolute;left:2px;color:var(--blue);font-weight:800}
+.qa-line b{color:var(--ink)}
 @media(max-width:760px){.help-step{grid-template-columns:1fr}}
 .hstep{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px 22px;display:flex;flex-direction:column;transition:box-shadow .18s,border-color .18s}
 .hstep:hover{box-shadow:0 8px 22px rgba(37,99,235,.08);border-color:#C7D7F5}
@@ -158,61 +170,46 @@
 <section class="section" style="padding-top:52px">
   <div class="wrap">
     <div class="sec-head">
-      <h1>下载在下 Zaixia</h1>
-      <p>四端齐了：Windows 10/11、Windows 7 SP1、Android、Linux，外加浏览器扩展，2026-12-22 更新。全部免费、不限速、无广告；桌面版免安装、解压即用；Linux 有一键脚本、deb 与内核包三条下载入口。</p>
+      <h1>下载<span class="brand-hl">“在下”</span></h1>
+      <p>Windows 11 / 10、Windows 7、Android、Linux 四个安装包，外加浏览器扩展。全部免费、不限速，桌面版免安装。</p>
     </div>
 
     <div class="help-step">
       <div class="hstep">
         <div class="hd"><b>1</b><h3>Windows 10 / 11</h3></div>
-        <p>完整版 <b>29.5 MB</b>（30,944,982 字节）· 64 位<br>
-        需 .NET 8 桌面运行时 + WebView2，缺失时程序会提示补装。</p>
-        <p><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.1.3-win64.zip">下载完整版</a>
-        <a class="btn btn-gh btn-sm" href="https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.1.3-win64.zip" target="_blank" rel="noopener"><svg class="gh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>GitHub 下载</a></p>
-        <p style="font-size:13px;color:#667085;word-break:break-all">MD5 8d8e130adb7a8dce46b2e76f614e5011</p>
+        <p class="hstep-spec">完整版 <b>29.5 MB</b> · 64 位<br>需 .NET 8 桌面运行时 + WebView2，缺了会提示</p>
+        <div class="hstep-act"><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.1.3-win64.zip">下载完整版</a></div>
       </div>
       <div class="hstep">
         <div class="hd"><b>2</b><h3>Windows 7 SP1</h3></div>
-        <p>兼容版 <b>13.7 MB</b>（14,397,638 字节）· 64 位<br>
-        需 .NET Framework 4.8 + WebView2 109；不含 ED2K、全局限速与上传速率统计。</p>
-        <p><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.0.5-win7-x64.zip">下载 Win7 版</a> <a class="btn btn-gh btn-sm" href="https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.0.5-win7-x64.zip" target="_blank" rel="noopener"><svg class="gh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>GitHub 下载</a></p>
-        <p style="font-size:13px;color:#667085;word-break:break-all">MD5 62629a8428ed92eb9b36ea336113eb65</p>
+        <p class="hstep-spec">兼容版 <b>13.7 MB</b> · 64 位<br>需 .NET Framework 4.8 + WebView2 109，无 ED2K</p>
+        <div class="hstep-act"><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.0.5-win7-x64.zip">下载 Win7 版</a></div>
       </div>
       <div class="hstep">
         <div class="hd"><b>3</b><h3>Android 7.0+</h3></div>
-        <p>APK <b>29.8 MB</b>（31,295,866 字节）· arm64<br>
-        直接安装即可，任务在私有目录，卸载会清空记录。</p>
-        <p><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.3.7-arm64.apk">下载安卓版</a> <a class="btn btn-gh btn-sm" href="https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-1.3.7-arm64.apk" target="_blank" rel="noopener"><svg class="gh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>GitHub 下载</a></p>
-        <p style="font-size:13px;color:#667085;word-break:break-all">MD5 6071af6d50bc0a1cc62bc7f64c411d5d</p>
+        <p class="hstep-spec">APK <b>29.8 MB</b> · arm64<br>直接安装，任务存应用私有目录，卸载即清空</p>
+        <div class="hstep-act"><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.3.7-arm64.apk">下载安卓版</a></div>
       </div>
       <div class="hstep">
         <div class="hd"><b>4</b><h3>Linux · x86_64</h3></div>
-        <p><b>四种装法，推荐一键脚本</b><br>
-        <code>curl -fsSL https://www.zaixia.org/download/install.sh | sudo bash</code><br>
-        装完从应用菜单点开，是独立窗口、没有地址栏，和 Windows 端同一套界面。</p>
-        <p><a class="btn btn-primary btn-sm" href="/download/zaixia_1.1.3_amd64.deb">下载 deb 包</a> <a class="btn btn-gh btn-sm" href="/download/install.sh">下载安装脚本</a> <a class="btn btn-gh btn-sm" href="/download/zaixia-linux-amd64.tar.gz">内核版 tar.gz</a> <a class="btn btn-gh btn-sm" href="https://github.com/zaixiaorg/zaixia/releases/latest" target="_blank" rel="noopener"><svg class="gh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>GitHub 下载</a></p>
-        <p style="font-size:13px;color:#667085">deb 24.3 MB（25,446,240 字节）· MD5 e429ca27cc6a1c8c23f3101718972b31<br>
-        内核版 24.2 MB（25,412,738 字节）· MD5 1bfc69b1bac213d148889693b50f8cd5</p>
-        <p style="font-size:13px;color:#667085">没 sudo 就 <code>bash install.sh --user</code> 装到家目录；服务器只要内核，解压跑 <code>./start.sh</code>。分步说明见 <a href="/docs/install.html">Linux 安装指南</a>。</p>
+        <p class="hstep-spec">deb <b>24.2 MB</b> · 双击装，菜单出图标<br>没 sudo 用脚本装到家目录，服务器可只跑内核</p>
+        <div class="hstep-act">
+          <a class="btn btn-primary btn-sm" href="/download/zaixia_1.1.3_amd64.deb">下载 deb 包</a>
+          <a class="hstep-lnk" href="/download/install.sh">安装脚本</a>
+          <a class="hstep-lnk" href="/download/zaixia-linux-amd64.tar.gz">tar.gz</a>
+          <a class="hstep-lnk" href="/docs/install.html">装法说明</a>
+        </div>
       </div>
     </div>
 
     <div class="note-box" style="margin-top:18px">
-      <b><svg class="gh-ico" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>代码已开源（GPL-3.0）</b>：桌面壳、安卓客户端、浏览器扩展、官网与后台的源码都在
-      <a href="https://github.com/zaixiaorg/zaixia" target="_blank" rel="noopener">GitHub 仓库</a>。不想走官网，也可以直接从
-      <a href="https://github.com/zaixiaorg/zaixia/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 下载同一份安装包——两边文件一致，MD5 一致。
-    </div>
-
-    <div class="note-box" style="margin-top:18px">
-      <b>磁力检索站外直达</b>（桌面端与安卓端）：搜完一个词，结果顶部给出 9 个能带词直达的站，点一下用系统浏览器打开已搜好该词的结果页；搜不到时同样给出出口。9 个站是拿 36 个磁力站 × 8 种地址形态发了 288 次真实请求筛出来的，其余站搜索走前端渲染或需过人机校验，不硬凑。
-    </div>
-
-    <div class="note-box" style="margin-top:14px">
-      <b>浏览器扩展</b>（Chrome / Edge，MV3）：网页里的磁力与直链自动嗅探，点一下交给桌面端下载。
-      <a href="/download/Zaixia-BrowserExt-1.0.0.zip">扩展包 49.7 KB</a> ·
-      <a href="/download/Zaixia-BrowserExt-1.0.0.crx">CRX 50.8 KB</a> ·
-      <a href="https://github.com/zaixiaorg/zaixia/releases/download/v1.1.3/Zaixia-BrowserExt-1.0.0.crx" target="_blank" rel="noopener">GitHub 下载</a>
-      <br><span style="font-size:13px;color:#667085">zip 解压后在扩展页开「开发者模式 → 加载已解压的扩展程序」，详见 <a href="/help/#trouble">帮助中心</a>。</span>
+      <b>还有三件事</b>
+      <ul style="margin:8px 0 0 18px;line-height:1.9;font-size:14px">
+        <li>源码全在 <a href="https://github.com/zaixiaorg/zaixia" target="_blank" rel="noopener">GitHub</a>（GPL-3.0）；<a href="https://github.com/zaixiaorg/zaixia/releases/latest" target="_blank" rel="noopener">Releases</a> 与官网是同一份文件，MD5 一致。</li>
+        <li>浏览器扩展（Chrome / Edge MV3）：<a href="/download/Zaixia-BrowserExt-1.0.0.zip">ZIP</a> ·
+          <a href="/download/Zaixia-BrowserExt-1.0.0.crx">CRX</a>。ZIP 解压后在扩展页开开发者模式加载；Chrome 官方版不认商店外 CRX。</li>
+        <li>桌面与安卓端搜完一个词，结果顶部给 9 个能带词直达的检索站，点击用系统浏览器打开。</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -221,7 +218,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>校验值：先对 MD5，再双击</h2>
-      <p>安装包放在公网直链上，任何一次中转都可能被替换。下完先算一次 MD5，与本表不一致就不要运行。</p>
+      <p>下完先算一次 MD5，与本表不一致就不要运行。</p>
     </div>
     <div class="tbl-wrap">
       <table class="tbl">
@@ -249,23 +246,13 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>装完怎么用</h2>
-      <p>三步，不需要注册账号，没有会员分层。</p>
+      <p>三步，不用注册。</p>
     </div>
-    <div class="help-step">
-      <div class="hstep">
-        <div class="hd"><b>1</b><h3>解压</h3></div>
-        <p>Windows 解压到任意目录（不放 C 盘根目录也行），双击 Zaixia.exe。免安装，不写注册表、不装服务。</p>
-      </div>
-      <div class="hstep">
-        <div class="hd"><b>2</b><h3>粘链接</h3></div>
-        <p>复制磁力链、种子、直链、网盘分享或短视频链接，切回窗口即自动识别类型并建任务。</p>
-      </div>
-      <div class="hstep">
-        <div class="hd"><b>3</b><h3>看或存</h3></div>
-        <p>任务行右侧点「播放」即可边下边播；关掉主窗口会缩成悬浮胶囊，传输不断。细节见 <a href="/help/">帮助中心</a>
-      <a href="https://github.com/zaixiaorg/zaixia" target="_blank" rel="noopener" class="foot-gh"><svg class="gh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>GitHub</a>。</p>
-      </div>
-    </div>
+    <ol class="steps-line">
+      <li><b>解压</b>：解压到任意目录，双击 Zaixia.exe。免安装，不写注册表、不装服务。</li>
+      <li><b>粘链接</b>：复制磁力、种子、直链、网盘分享或短视频链接，切回窗口自动识别类型并建任务。</li>
+      <li><b>看或存</b>：任务行点「播放」边下边播；关掉主窗口会缩成悬浮胶囊，传输不断。细节见 <a href="/help/">帮助中心</a>。</li>
+    </ol>
   </div>
 </section>
 
@@ -274,20 +261,11 @@
     <div class="sec-head">
       <h2>下载前常问的几件事</h2>
     </div>
-    <div class="help-step">
-      <div class="hstep">
-        <div class="hd"><b>Q</b><h3>杀软告警</h3></div>
-        <p>未做商业代码签名，启发式引擎会对未签名 exe 报「可疑」。先对 MD5，一致就加信任区；不放心可拖到 VirusTotal 看多引擎结果。</p>
-      </div>
-      <div class="hstep">
-        <div class="hd"><b>Q</b><h3>要不要先卸载</h3></div>
-        <p>不要。Windows 覆盖解压原目录，Android 直接覆盖安装。卸载会清掉私有目录里的任务和观看记录。</p>
-      </div>
-      <div class="hstep">
-        <div class="hd"><b>Q</b><h3>下载很慢</h3></div>
-        <p>站点不限速。慢多半在本地带宽、跨境线路或浏览器单线程；换多线程工具或换时段即可。</p>
-      </div>
-    </div>
+    <ul class="qa-line">
+      <li><b>杀软告警</b>：未做商业代码签名，启发式引擎会报「可疑」。先对 MD5，一致就加信任区；不放心可拖到 VirusTotal 看多引擎结果。</li>
+      <li><b>要不要先卸载</b>：不要。Windows 覆盖解压原目录，Android 直接覆盖安装；卸载会清掉任务和观看记录。</li>
+      <li><b>下载很慢</b>：本站不限速。慢多半在本地带宽、跨境线路或浏览器单线程，换多线程工具或换时段。</li>
+    </ul>
     <p style="margin-top:26px;color:#667085;font-size:14px">
       更多：<a href="/#faq">首页问答</a> ·
       <a href="/help/">帮助中心</a>

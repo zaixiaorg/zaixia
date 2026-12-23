@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../logo.png">
 <link rel="apple-touch-icon" href="../logo.png">
-<link rel="stylesheet" href="../style.css?v=1221f">
+<link rel="stylesheet" href="../style.css?v=1223a">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -186,17 +186,9 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>功能与规格</h2>
-      <p>在下的完整能力清单：五类传输栈的协议参数、并发与端口、断点续传与限速、体积与系统要求、界面与扩展、解析插件、技术问答。首页只给结论，细节都在这一页。</p>
+      <p>协议参数、并发与端口、断点续传与限速、体积与系统要求、界面、插件，一页看完。</p>
     </div>
-    <p class="dl-hint">分节速跳：
-      <a href="#features">能力矩阵</a> ·
-      <a href="#spec">规格</a> ·
-      <a href="#diff">各端差异</a> ·
-      <a href="#speed">吞吐边界</a> ·
-      <a href="#shots">界面与扩展</a> ·
-      <a href="#plugins">解析插件</a> ·
-      <a href="#faq">技术问答</a>
-    </p>
+    <nav class="jump"><a href="#matrix">能力矩阵</a><a href="#spec">规格</a><a href="#diff">各端差异</a><a href="#speed">吞吐边界</a><a href="#shots">界面与扩展</a><a href="#plugins">解析插件</a><a href="#qa">技术问答</a></nav>
   </div>
 </section>
 
@@ -204,7 +196,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>能力矩阵</h2>
-      <p>专业下载器该有的五类传输栈——BT 磁力、ED2K 电驴、HTTP/FTP 直链、网盘分享、短视频下载——共用一个内核。免费视频下载器该有的能力、BT 下载器该有的调度，都在同一个进程里跑。下面按协议栈、来源与系统集成逐项展开。</p>
+      <p>五类传输栈跑在同一个进程里：BT 磁力、ED2K 电驴、HTTP/FTP 直链、网盘分享、短视频。下面按协议、来源、系统集成分开说。</p>
     </div>
     <div class="grid">
       <article class="card">
@@ -344,13 +336,18 @@
       <p>任务名 15.5px，副信息 13px / 1.45 行高。状态不合并为「下载中」，区分取元数据 / 连接中 / 寻源 / 传输。</p>
     </div>
     <figure class="shot-big">
-      <img src="list.jpg?v=104" alt="在下 任务列表：进度、速度、剩余时间与连到的源数量" width="1640" height="1050" loading="lazy" decoding="async">
+      <img src="list.jpg?v=1223" alt="在下 任务列表：进度、速度、剩余时间与连到的源数量" width="1200" height="627" loading="lazy" decoding="async">
       <figcaption>任务列表 —— 进度 / 速率 / ETA / 源数同行呈现</figcaption>
     </figure>
     <div class="shot-row">
       <figure class="floatcase">
         <div class="float-stage">
-          <img src="float.png" alt="在下 桌面悬浮胶囊 196×54，显示速率与进行中任务数" width="208" height="66" loading="lazy" decoding="async">
+          <div class="float-capsule" role="img" aria-label="在下 桌面悬浮胶囊 196×54，显示下行与进行中任务数">
+            <span class="fc-ico" aria-hidden="true">↓</span>
+            <span class="fc-rate"><b>2.0</b><i>MB/s</i></span>
+            <span class="fc-div" aria-hidden="true"></span>
+            <span class="fc-task"><b>2</b><i>任务</i></span>
+          </div>
         </div>
         <figcaption>196×54 悬浮胶囊：下行 / 上行 / 活动任务数，双击还原</figcaption>
       </figure>
@@ -454,7 +451,7 @@
         <p>不会。关闭行为三档可配：驻留悬浮胶囊 / 收进托盘 / 直接退出，前两档内核持续运行。彻底退出需经托盘菜单，存在进行中任务时会二次确认。</p>
       </details>
       <details>
-        <summary>浏览器下载如何交由在下接管？</summary>
+        <summary>浏览器下载如何交由“在下”接管？</summary>
         <p>加载扩展包（Chrome / Edge 开发者模式），开启接管开关。命中可下载资源时自动转发；客户端未运行时先探活，失败则回退给浏览器原生下载，不会让下载卡死。</p>
       </details>
       <details>
@@ -493,7 +490,7 @@
       </details>
       <details>
         <summary>安卓切后台或锁屏，下载会断吗？</summary>
-        <p>不会。应用已带前台服务保活，通知栏实时显示进度与速度。若仍被系统清理，把在下加入电池优化白名单即可。</p>
+        <p>不会。应用已带前台服务保活，通知栏实时显示进度与速度。若仍被系统清理，把“在下”加入电池优化白名单即可。</p>
       </details>
       <details>
         <summary>有新版本怎么更新？</summary>
@@ -515,7 +512,7 @@
   <div class="wrap download-box">
     <div>
       <h2>看完了，直接装一个</h2>
-      <p class="dl-meta">免安装 · 免费无广告 · 不限速<br>Windows 11 / 10 1607+ · Windows 7 SP1 独立版 · Android arm64</p>
+      <p class="dl-meta">免安装 · 免费无广告 · 不限速<br>Windows 11 / 10 1607+ · Windows 7 SP1 独立版 · Android arm64 · Linux x86_64</p>
     </div>
     <div class="dl-actions">
       <a class="btn btn-primary btn-lg" href="/#download">回到下载</a>
@@ -554,6 +551,6 @@
   </div>
 </footer>
 
-<script src="../app.js?v=1216a"></script>
+
 </body>
 </html>

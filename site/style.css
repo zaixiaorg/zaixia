@@ -775,3 +775,38 @@ footer {
   .vcode b { min-width: 0; width: 100%; }
   .vhash div b i { display: block; margin: 3px 0 0; }
 }
+
+/* ---- 下载区与文案精简（2026-12-23） ---- */
+.dl-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.dl-actions .btn.btn-lg{width:auto;display:flex;align-items:center;justify-content:center;text-align:center}
+.dl-actions .dl-verify-link{grid-column:1/-1;margin-top:2px}
+@media(max-width:720px){.dl-actions{grid-template-columns:1fr}}
+/* 功能与规格页：分节速跳 chip */
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px auto 0;max-width:760px}
+.jump a{font-size:13px;color:#4a5568;background:#fff;border:1px solid #DEE7F6;border-radius:999px;padding:5px 13px;text-decoration:none;transition:color .14s,border-color .14s}
+.jump a:hover{color:#2563EB;border-color:#B9CDF3}
+/* 首页三卡等高，避免第三张独自变高显突兀 */
+#core .grid{align-items:stretch}
+#core .grid .card{display:flex;flex-direction:column}
+/* 下载页紧凑卡 */
+.dl-card-note{font-size:13px;color:#667085;line-height:1.7;margin-top:8px}
+.help-step{align-items:start}
+.dl-card-note a{color:#2563EB}
+
+/* 下载区右栏防溢出（2026-12-23）：grid 子项默认 min-width:auto，长按钮文字会把列撑出卡片 */
+.download-box > * { min-width: 0; }
+.dl-actions { min-width: 0; }
+.dl-actions .btn { min-width: 0; white-space: normal; word-break: break-word; }
+.dl-verify-link { max-width: 100%; overflow-wrap: anywhere; }
+
+/* 悬浮胶囊示意（2026-12-23）：原 float.png 从未上线，改用等价样式复刻，避免碎图 */
+.float-capsule{display:inline-flex;align-items:center;gap:9px;width:196px;height:54px;padding:0 13px;
+  border-radius:27px;background:linear-gradient(135deg,#1E2A3D 0%,#0F172A 100%);
+  box-shadow:0 12px 26px rgba(15,23,42,.26),inset 0 1px 0 rgba(255,255,255,.07);
+  color:#E6EDF7;font-family:var(--font);user-select:none}
+.float-capsule .fc-ico{flex:none;width:22px;height:22px;border-radius:7px;background:#2563EB;
+  display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;line-height:1}
+.float-capsule .fc-rate,.float-capsule .fc-task{display:inline-flex;align-items:baseline;gap:2px;line-height:1}
+.float-capsule b{font-size:14px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.float-capsule i{font-size:9.5px;font-style:normal;color:#8FA6C4;letter-spacing:.2px}
+.float-capsule .fc-div{flex:1;height:1px;background:rgba(255,255,255,.14);min-width:6px}
