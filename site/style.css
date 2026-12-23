@@ -250,11 +250,10 @@ header {
 .hero-shot {
   margin: 30px auto 0;
   max-width: 1000px;
-  border-radius: 18px 18px 0 0;
+  border-radius: 18px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-bottom: 0;
-  box-shadow: 0 -2px 60px rgba(20, 44, 90, .12);
+  box-shadow: 0 18px 50px rgba(20, 44, 90, .14);
 }
 .hero-shot img { width: 100%; height: auto; }
 
