@@ -262,6 +262,16 @@ public final class Core {
         return out;
     }
 
+    /**
+     * 各任务的节点数：{"taskId": {"total":N,"active":N,"seeders":N}}。
+     * 内核那一侧有 5 秒缓存与 2.5 秒单任务超时，这边失败就当没有，不影响列表。
+     */
+    public JSONObject peers() throws Exception {
+        JSONObject r = call("GET", "/api/app/peers", null);
+        JSONObject d = r.optJSONObject("data");
+        return d != null ? d : new JSONObject();
+    }
+
     public String addTask(String url) throws Exception {
         JSONObject req = new JSONObject();
         req.put("url", url);

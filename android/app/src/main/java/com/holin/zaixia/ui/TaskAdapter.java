@@ -23,6 +23,7 @@ import com.holin.zaixia.util.Fmt;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 任务卡。一块卡上要同时说清三件事：叫什么、到哪了、现在能不能看。
@@ -104,13 +105,17 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.VH> {
     }
 
     private static String stateText(TaskItem t) {
+        // 磁力有两段"看着像卡死、其实在干活"的阶段，必须和"下载中"分开说
+        if (t.isWaitingMeta()) return "找节点";
+        if (t.isWaitingPeers()) return "等数据";
         switch (t.status) {
             case "running":
+                if (t.speed <= 0 && t.downloaded > 0) return "无速度";
                 return "下载中";
             case "wait":
-                return "等待中";
+                return "排队中";
             case "ready":
-                return "解析中";
+                return "准备中";
             case "pause":
                 return "已暂停";
             case "error":
@@ -126,13 +131,14 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.VH> {
         if (t.isDone()) return ContextCompat.getColor(c, R.color.ok);
         if (t.isError()) return ContextCompat.getColor(c, R.color.warn);
         if (t.isPaused()) return ContextCompat.getColor(c, R.color.ink2);
+        if (t.isWaitingMeta() || t.isWaitingPeers()) return ContextCompat.getColor(c, R.color.warn);
         return ContextCompat.getColor(c, R.color.blue);
     }
 
     private static String subText(TaskItem t) {
         String total = t.size > 0 ? Fmt.size(t.size) : "大小待定";
         if (t.isError()) {
-            return t.errorText.isEmpty() ? "下载出错，点继续重试" : t.errorText;
+            return errorHint(t);
         }
         if (t.isDone()) {
             return "已完成 · " + total;
@@ -140,13 +146,35 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.VH> {
         if (t.isPaused()) {
             return "已暂停 · " + Fmt.size(t.downloaded) + " / " + total;
         }
+        if (t.isWaitingMeta()) {
+            // 这一段最容易被当成"没在工作"：说清在等什么，并把已连节点数摆出来
+            String nodes = t.peersTotal > 0 ? "已连 " + t.peersTotal + " 个节点" : "还没连上节点";
+            return "正在通过 DHT / Tracker 找节点，" + nodes + "；热门资源约 10~60 秒";
+        }
+        if (t.isWaitingPeers()) {
+            return "已拿到种子 · " + total + " · 节点 " + t.peersTotal
+                    + (t.peersSeeders > 0 ? "（种子 " + t.peersSeeders + "）" : "") + "，还没回源";
+        }
         StringBuilder sb = new StringBuilder();
         sb.append(Fmt.size(t.downloaded)).append(" / ").append(total);
         String sp = Fmt.speed(t.speed);
         if (!sp.isEmpty()) sb.append(" · ").append(sp);
         String eta = Fmt.eta(t.size, t.downloaded, t.speed);
         if (!eta.isEmpty()) sb.append(" · 剩 ").append(eta);
+        if ("bt".equals(t.protocol) && t.peersTotal > 0) sb.append(" · 节点 ").append(t.peersTotal);
         return sb.toString();
+    }
+
+    /** 内核回的是英文原文，常见几种翻成人话，其余原样透出。 */
+    private static String errorHint(TaskItem t) {
+        String e = t.errorText == null ? "" : t.errorText.trim();
+        if (e.isEmpty()) return "下载出错，点继续重试";
+        String low = e.toLowerCase(Locale.ROOT);
+        if (low.contains("already active")) return "这个资源已经在列表里了";
+        if (low.contains("timeout") || low.contains("deadline")) return "连接超时，点继续重试";
+        if (low.contains("no space")) return "存储空间不足";
+        if (low.contains("permission")) return "没有写入权限，去「我的」换下载目录";
+        return e;
     }
 
     private static int withAlpha(int color, float alpha) {

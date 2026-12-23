@@ -27,6 +27,14 @@ public class TaskItem {
     public long downloaded = 0;
     public long size = 0;
     public long speed = 0;
+    /**
+     * BT 的节点数，来自内核 /api/app/peers。
+     * 磁力任务卡住时用户第一反应是"软件坏了"，其实多半是没找到节点；
+     * 把节点数摆出来，用户自己能判断是该等还是该换资源。
+     */
+    public int peersTotal = 0;
+    public int peersActive = 0;
+    public int peersSeeders = 0;
     /** Go 的 time.Time 序列化成 ISO8601 字符串，字典序即时间序，直接拿来倒排。 */
     public String createdAt = "";
     public final List<VFile> files = new ArrayList<>();
@@ -113,6 +121,21 @@ public class TaskItem {
 
     public boolean isError() {
         return "error".equals(status);
+    }
+
+    /**
+     * 磁力还在等种子信息：协议是 bt，但没拿到文件树与总大小。
+     * 这个阶段本来就要等十几秒到一分钟，界面得说清楚，不能一律写"下载中"。
+     */
+    public boolean isWaitingMeta() {
+        return "bt".equals(protocol) && size <= 0
+                && !isDone() && !isError() && !isPaused();
+    }
+
+    /** 种子信息拿到了，但还没连上任何能出数据的节点。 */
+    public boolean isWaitingPeers() {
+        return "bt".equals(protocol) && size > 0 && downloaded <= 0 && speed <= 0
+                && !isDone() && !isError() && !isPaused();
     }
 
     /** 有视频轨才给播放入口，不制造假按钮。 */

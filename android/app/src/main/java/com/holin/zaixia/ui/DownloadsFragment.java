@@ -41,6 +41,8 @@ import com.holin.zaixia.player.PlayerActivity;
 import com.holin.zaixia.util.Fmt;
 import com.holin.zaixia.util.Links;
 
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -271,6 +273,19 @@ public class DownloadsFragment extends Fragment implements TaskAdapter.Listener 
                     }
                 }
                 List<TaskItem> ts = Core.get().tasks();
+                // 节点数单独取：磁力卡 0 B 时用户要看到"到底连上几个节点"，
+                // 这个请求失败不影响任务列表（内核侧有缓存与超时）。
+                try {
+                    JSONObject pm = Core.get().peers();
+                    for (TaskItem t : ts) {
+                        JSONObject p = pm.optJSONObject(t.id);
+                        if (p == null) continue;
+                        t.peersTotal = p.optInt("total", 0);
+                        t.peersActive = p.optInt("active", 0);
+                        t.peersSeeders = p.optInt("seeders", 0);
+                    }
+                } catch (Exception ignored) {
+                }
                 // createdAt 是 ISO8601，字典序倒排即最新在前
                 Collections.sort(ts, (a, b) -> b.createdAt.compareTo(a.createdAt));
                 ui.post(() -> bind(ts));
