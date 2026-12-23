@@ -60,6 +60,45 @@
     <ol class="timeline">
       <li class="tl-item">
         <div class="tl-head">
+          <span class="tl-ver">v1.3.12</span>
+          <span class="tl-date">2026-12-24</span>
+          <span class="tl-tag">移动网络不再被当 2G 用；首帧快 75%；电视剧可以选集连播了</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>网速上不去的元凶之一（内核）</b>：网络档位原来只要判成「移动网络」就一律进保守档——8 个连接、并发 3，完全不看实际延迟，5G 手机上 RTT 只有 15ms 也按 2G 对待。现在改为按往返延迟分级：≤50ms 判 5G / 优质 4G 走标准档（16 连接 / 并发 5），≤120ms 走保守档，>120ms 才按 3G / 弱信号处理。依据是 3G 握手 150–300ms、4G 40–100ms、5G 10–40ms 的实测区间。</li>
+          <li><b>Wi-Fi 放开激进档</b>：此前 Wi-Fi 最高只到 16 连接，现在 RTT ≤30ms 且探测目标全通就给 32 连接 / 并发 8，超过 30ms 退回标准档。桌面端同步生效，实测本机 <code>httpConns</code> 由 16 提到 32、<code>maxRunning</code> 由 5 提到 8。</li>
+          <li><b>修掉「启动几秒后自己降档」</b>：系统上报的链路类型可能先是 <code>unknown</code>，旧逻辑把它当成有效值直接判保守档，界面写着自动却越跑越慢。现在 <code>unknown</code> 视为无信息，继续按接口名判断。</li>
+          <li><b>首帧卡顿</b>：启动时四个页签一次性同步加载（下载 15KB + 搜索 39KB + 我的 21KB + 即播 7KB）改成按需加载。同一台机器实测启动耗时从 3417ms 降到 868ms（-75%），首次渲染丢帧从 144 帧降到 31 帧，内核就绪约 1 秒（原来约 6 秒）。</li>
+          <li><b>电视剧 / 多集番剧选集（新增）</b>：即播页此前一个文件一行，一季二十多集全是同名文件、分不清第几集。现在一行代表一个任务，多集时显示「共 N 集（第 1 集起）」并给「选集」按钮，点开列出每一集的集号、文件名与大小；播放页新增「下一集」按钮，一集播完自动续播下一集。集号识别覆盖 <code>S01E03</code>、<code>第05集</code>、<code>第12话</code>、<code>EP08</code>、<code>07.剧名</code>、<code>[03]</code>、<code>- 07 -</code> 七种写法，会先剔掉 2160p / 1080p / x265 / HEVC / WEB-DL / 10bit 这类片段，避免把分辨率当成集号（19 项用例全过）。</li>
+          <li><b>体积</b>：32.03 MB（33,589,818 字节），versionCode 25，覆盖安装 1.3.11 即升级，任务与观看记录保留。仅 arm64-v8a。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.1.7</span>
+          <span class="tl-date">2026-12-24</span>
+          <span class="tl-tag">内核同步网络档位分级：Wi-Fi 可放开到 32 连接</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>内核同步</b>：与安卓 1.3.12 同一份内核。网络档位按往返延迟分级，不再只看链路类型；Wi-Fi 在延迟够低且探测全通时给到 32 连接 / 并发 8。</li>
+          <li><b>保持 1.1.6 的修复</b>：并发阶段源站忽略 Range 时全停、删半成品、钉成单连接续下，每个任务只降级一次。</li>
+          <li><b>体积</b>：29.53 MB（30,973,243 字节），免安装解压即用，覆盖原目录即升级，任务列表与设置保留。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
+          <span class="tl-ver">v1.1.0</span>
+          <span class="tl-date">2026-12-24</span>
+          <span class="tl-tag">浏览器扩展：页面里的磁力链与 .torrent 链接自动嗅探（只发 ZIP）</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>能力</b>：打开任意页面即扫描磁力链与 <code>.torrent</code> 链接，命中后角标提示，点一下直接进在下下载。抓取走独立脚本站点逻辑，不占用页面主线程。</li>
+          <li><b>只发 ZIP</b>：扩展签名私钥在早期清理中丢失，重建会让扩展 ID 变化、已装用户需要重装；Chrome 官方版本也不接受商店外的 CRX。所以 1.1.0 起只发 ZIP，解压后在扩展页开开发者模式「加载已解压的扩展程序」安装。</li>
+          <li><b>体积</b>：53,091 字节（ZIP），MV3，Chrome / Edge 通用。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
           <span class="tl-ver">v1.3.11</span>
           <span class="tl-date">2026-12-23</span>
           <span class="tl-tag">安卓端同享 Range 降级：卡在 0 B 的电驴样本这次下完了</span>

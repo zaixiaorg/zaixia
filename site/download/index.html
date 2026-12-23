@@ -92,7 +92,7 @@
   "author": { "@type": "Person", "name": "Holin", "url": "https://www.zaixia.org/" },
   "publisher": { "@type": "Organization", "name": "在下 Zaixia", "url": "https://www.zaixia.org/" },
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY", "availability": "https://schema.org/InStock" },
-  "downloadUrl": "https://www.zaixia.org/download/Zaixia-1.1.6-win64.zip",
+  "downloadUrl": "https://www.zaixia.org/download/Zaixia-1.1.7-win64.zip",
   "featureList": [
     "BT 磁力：DHT 与 PEX 默认开启，7 组 tracker 订阅源合并",
     "ED2K 电驴：4662/4672 固定监听，重启不回落 Low ID",
@@ -180,12 +180,12 @@
 </ul>
 </div>
 <div class="dl-actions">
-<a class="btn btn-primary btn-lg" href="/download/Zaixia-1.1.6-win64.zip" download>Windows 10/11 · 29.5 MB</a>
-<a class="btn btn-primary btn-lg" href="/download/Zaixia-1.3.11-arm64.apk" download>Android · 32.0 MB</a>
+<a class="btn btn-primary btn-lg" href="/download/Zaixia-1.1.7-win64.zip" download>Windows 10/11 · 29.5 MB</a>
+<a class="btn btn-primary btn-lg" href="/download/Zaixia-1.3.12-arm64.apk" download>Android · 32.0 MB</a>
 <a class="btn btn-primary btn-lg" href="/download/Zaixia-1.0.7-win7-x64.zip" download>Windows 7 SP1 · 14.7 MB</a>
 <a class="btn btn-primary btn-lg" href="/download/zaixia-linux-amd64.tar.gz" download>Linux x86_64 · 24.3 MB</a>
 <a class="dl-verify-link" href="#verify">MD5 校验值 · 6 个发布包<span aria-hidden="true">→</span></a>
-<a class="dl-verify-link" href="/download/Zaixia-BrowserExt-1.0.0.zip">浏览器扩展（ZIP / CRX）<span aria-hidden="true">→</span></a>
+<a class="dl-verify-link" href="/download/Zaixia-BrowserExt-1.1.0.zip">浏览器扩展（ZIP · 含磁力嗅探）<span aria-hidden="true">→</span></a>
 <a class="dl-verify-link" href="/docs/install.html">系统要求与安装步骤<span aria-hidden="true">→</span></a>
 <a class="dl-verify-link" href="https://github.com/zaixiaorg/zaixia/releases/latest" target="_blank" rel="noopener">GitHub Releases（同一份文件）<span aria-hidden="true">→</span></a>
 </div>
@@ -195,7 +195,7 @@
       <div class="hstep">
         <div class="hd"><b>1</b><h3>Windows 10 / 11</h3></div>
         <p class="hstep-spec">完整版 <b>29.5 MB</b> · 64 位<br>需 .NET 8 桌面运行时 + WebView2，缺了会提示</p>
-        <div class="hstep-act"><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.1.6-win64.zip">下载完整版</a></div>
+        <div class="hstep-act"><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.1.7-win64.zip">下载完整版</a></div>
       </div>
       <div class="hstep">
         <div class="hd"><b>2</b><h3>Windows 7 SP1</h3></div>
@@ -205,7 +205,7 @@
       <div class="hstep">
         <div class="hd"><b>3</b><h3>Android 7.0+</h3></div>
         <p class="hstep-spec">APK <b>31.5 MB</b> · arm64<br>直接安装，任务存应用私有目录，卸载即清空</p>
-        <div class="hstep-act"><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.3.11-arm64.apk">下载安卓版</a></div>
+        <div class="hstep-act"><a class="btn btn-primary btn-sm" href="/download/Zaixia-1.3.12-arm64.apk">下载安卓版</a></div>
       </div>
       <div class="hstep">
         <div class="hd"><b>4</b><h3>Linux · x86_64</h3></div>
@@ -223,8 +223,7 @@
       <b>还有三件事</b>
       <ul style="margin:8px 0 0 18px;line-height:1.9;font-size:14px">
         <li>源码全在 <a href="https://github.com/zaixiaorg/zaixia" target="_blank" rel="noopener">GitHub</a>（GPL-3.0）；<a href="https://github.com/zaixiaorg/zaixia/releases/latest" target="_blank" rel="noopener">Releases</a> 与官网是同一份文件，MD5 一致。</li>
-        <li>浏览器扩展（Chrome / Edge MV3）：<a href="/download/Zaixia-BrowserExt-1.0.0.zip">ZIP</a> ·
-          <a href="/download/Zaixia-BrowserExt-1.0.0.crx">CRX</a>。ZIP 解压后在扩展页开开发者模式加载；Chrome 官方版不认商店外 CRX。</li>
+        <li>浏览器扩展 1.1.0（Chrome / Edge MV3）：<a href="/download/Zaixia-BrowserExt-1.1.0.zip">ZIP</a>（53,091 B）。解压后在扩展页开开发者模式「加载已解压的扩展程序」。1.1.0 起只发 ZIP：新版能嗅探页面里的磁力链与 .torrent 链接，Chrome 官方版本身也不认商店外 CRX。</li>
         <li>桌面与安卓端搜完一个词，结果顶部给 9 个能带词直达的检索站，点击用系统浏览器打开。</li>
       </ul>
     </div>
@@ -248,8 +247,7 @@
           <tr><td>Zaixia-1.3.11-arm64.apk</td><td>33,585,586 B</td><td style="word-break:break-all">b3c761a7eebeb4b3369e5b9bbc4f7e3d</td></tr>
           <tr><td>zaixia-linux-amd64.tar.gz</td><td>25,435,098 B</td><td style="word-break:break-all">39e8bb6635942742bee26016c4de0f2e</td></tr>
           <tr><td>zaixia_1.1.5_amd64.deb</td><td>22,314,926 B</td><td style="word-break:break-all">2f512363c403f4a5f0cd4549e452b0aa</td></tr>
-          <tr><td>Zaixia-BrowserExt-1.0.0.crx</td><td>50,807 B</td><td style="word-break:break-all">505047d025a8da26f5d73d7170238d09</td></tr>
-          <tr><td>Zaixia-BrowserExt-1.0.0.zip</td><td>49,715 B</td><td style="word-break:break-all">185f41f5ddee510e96a98c47e125d56b</td></tr>
+          <tr><td>Zaixia-BrowserExt-1.1.0.zip</td><td>53,091 B</td><td style="word-break:break-all">be732fe711af7b70d67c751052bdbd1d</td></tr>
         </tbody>
       </table>
     </div>

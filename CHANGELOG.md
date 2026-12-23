@@ -5,6 +5,35 @@
 
 ---
 
+## Android 1.3.12 — 2026-12-24（网络档位分级 + 首帧优化 + 剧集选集连播）
+
+包：`Zaixia-1.3.12-arm64.apk` · 33,589,818 B · `6a0dbe3b2972eda3e7e93809c1fd2272` · versionCode 25 · 仅 arm64-v8a。
+
+- `netadapt.go` `decideNetMode`：`cellular` 分支原来不看延迟一律 `conservative`（8 连接 / 并发 3），5G 上 RTT 15ms 也按 2G 用。改为按 RTT 分级：≤50ms → `standard`（16/5，5G / 优质 4G），≤120ms → `conservative`（4G），>120ms → `conservative`（3G / 弱信号）。依据：3G 握手 150–300ms、4G 40–100ms、5G 10–40ms
+- `netadapt.go` `wifi` 分支：新增 `rtt ≤30ms 且 reachable == total` → `aggressive`（32 连接 / 并发 8），超 30ms 退回 `standard`，>100ms `conservative`
+- `netadapt.go` `linkKindOf`：`hint == "unknown"` 不再当有效值，按接口名继续推断。修掉「启动几秒后自己降档」（首次 `unknown→standard`、随后上报 hint 变 `cellular→conservative`）
+- `MainActivity.java`：四个页签改 `slots` 懒加载（`create(int)` / `downloadPage()` 工厂），`onCreate` 认领旋转与进程回收后返回的实例防重复 add，`show()` 补 `isAdded()` 分支。同设备实测 `Davey! duration` 3417ms → 868ms（-75%），`Skipped frames` 144 → 31，内核就绪 ~1000ms（原 ~6000ms）
+- `util/Episodes.java`（新增）：集号识别 6 条正则按确定度排序（`SxxExx` → `第N集/N话` → `EP/E` → `[NN]` → `NN.名字` → `- NN -`），先用 `NOISE` 剔掉 2160p / 1080p / x265 / HEVC / WEB-DL / 10bit 等片段；`sorted()` 有号升序、无号排后
+- `ui/PlayAdapter.java` / `ui/PlayFragment.java`：即播页从「一文件一行」改为「一任务一行」，多集显示「共 N 集（第 1 集起）」+「选集」弹窗（集号 / 文件名 / 大小）；接口 `onPlay → onOpen`
+- `player/PlayerActivity.java` + `activity_player.xml`：新增 `startSeries()` / `playNext()` / `switchTo()`，`STATE_ENDED` 自动连播，`btnNext`（「下一集」，单片隐藏），标题输出「剧名 · 第 3 集（3/12）」
+- 验证：`EpTest` 19 项用例全过（`S01E03→3`、`第05集→5`、`第12话→12`、`EP08→8`、`07.剧名→7`、`[03]→3`；`Show.1080p` / `Movie.2023.2160p.HDR.x265` / `Soundtrack.AC3.10bit.flac` 全部 `-1` 不误判）；模拟器 `wlt30` 用本地 3 集种子（infohash `aa8bc768513a56a03c1df5be153bd5da9cf5cc4d`）实测「共 3 集」+ 选集面板可用
+
+## 桌面 1.1.7 — 2026-12-24（内核同步网络档位分级）
+
+包：`Zaixia-1.1.7-win64.zip` · 30,973,243 B · `4cab386d8293294ea28bf1361b8c349e` · 壳版本 1.1.7.0。
+
+- 内核与 Android 1.3.12 同一份：`decideNetMode` 按 RTT 分级，`wifi` 在 `rtt ≤30ms` 且三目标全通时放开到 `aggressive`（32 / 8）
+- 保留 1.1.6 的 Range 降级（并发阶段被忽略 Range 时全停后单连接重下，每任务只降一次）
+- 实测：本机 `/api/app/netprofile` 由 `effective=standard, httpConns=16, maxRunning=5` 变为 `effective=aggressive, httpConns=32, maxRunning=8, rttMs=14, reachable=3/3`
+
+## 扩展 1.1.0 — 2026-12-24（磁力与 .torrent 页面嗅探，只发 ZIP）
+
+包：`Zaixia-BrowserExt-1.1.0.zip` · 53,091 B · `be732fe711af7b70d67c751052bdbd1d` · MV3。
+
+- `content.js` 扫页面磁力链与 `.torrent` 链接，命中角标提示，一键进在下下载
+- 1.1.0 起只发 ZIP，不再发 CRX：签名私钥在早期清理中丢失，重建会让扩展 ID 变化导致已装用户重装；Chrome 官方版本也拒装商店外 CRX
+- 安装：解压 → `chrome://extensions` 开开发者模式 → 加载已解压的扩展程序
+
 ## Win7 1.0.7 — 2026-12-24（补上 Range 降级，与桌面 1.1.6 对齐）
 
 包：`Zaixia-1.0.7-win7-x64.zip` · 15,413,041 B · `40bbb01fb2d3481a33eeb97d82145860` · code 10007 · SHA256 `afef9fd584c7497fc451253b634d508004c4825c9254d0a7915bb5842c5b353e`。

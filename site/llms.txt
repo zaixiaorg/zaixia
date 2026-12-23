@@ -90,7 +90,7 @@
 - Win7 兼容版（14.7 MB）：[https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip](https://www.zaixia.org/download/Zaixia-1.0.7-win7-x64.zip)
 - Android 版（32.0 MB，arm64）：[https://www.zaixia.org/download/Zaixia-1.3.11-arm64.apk](https://www.zaixia.org/download/Zaixia-1.3.11-arm64.apk)
 - 校验值：https://www.zaixia.org/verify/
-- 浏览器扩展包（49 KB）：[https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.zip](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.zip)
+- 浏览器扩展包（52 KB）：[https://www.zaixia.org/download/Zaixia-BrowserExt-1.1.0.zip](https://www.zaixia.org/download/Zaixia-BrowserExt-1.1.0.zip)
 - 站点地图：https://www.zaixia.org/sitemap.xml
 
 ## 校验值
@@ -102,7 +102,6 @@
 - Zaixia-1.0.7-win7-x64.zip（14.7 MB）MD5：40bbb01fb2d3481a33eeb97d82145860
 - Zaixia-1.0.7-win7-x64.zip SHA256：afef9fd584c7497fc451253b634d508004c4825c9254d0a7915bb5842c5b353e
 - Zaixia-1.3.11-arm64.apk（32.0 MB）MD5：b3c761a7eebeb4b3369e5b9bbc4f7e3d
-- Zaixia-BrowserExt-1.0.0.crx（50 KB）MD5：505047d025a8da26f5d73d7170238d09
-- Zaixia-BrowserExt-1.0.0.zip（49 KB）MD5：185f41f5ddee510e96a98c47e125d56b
+- Zaixia-BrowserExt-1.1.0.zip（52 KB）MD5：be732fe711af7b70d67c751052bdbd1d
 - zaixia-linux-amd64.tar.gz（24.3 MB）MD5：39e8bb6635942742bee26016c4de0f2e / SHA256：616ef78fa48cf3904b9b9a37078f1a114dbb108826e655cffb8ba18aed8ebcdb
 - zaixia_1.1.5_amd64.deb（21.3 MB）MD5：2f512363c403f4a5f0cd4549e452b0aa / SHA256：f6d210a955ccd1484b37657eaa93ea6acfc75dec5190a61b258a5d9b1a468165
