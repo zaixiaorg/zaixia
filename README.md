@@ -25,6 +25,8 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 
 ## 最近更新
 
+**三端同批（2026-12-23）**：桌面 `1.1.6`、安卓 `1.3.11`、Linux `1.1.5` 都吃到了同一个内核修复——「并发阶段源站忽略 Range 时不再判死任务」。安卓侧真机级验证：本地「前两个 Range 正常、之后一律 200」源站，8 MB 任务 4 连接发起 → 完成、MD5 与源逐字节一致；同一台机器上此前卡在 0 B 的 `lr-108.tar.gz` 这次完整下完（25,435,098 B）。Linux 侧在 Ubuntu 22.04 x86_64 实跑，`/api/v1/info` 回 `1.1.5`。
+
 **1.1.6 · 2026-12-23（桌面）**：修「同一个链接，有时候能下、有时候直接失败」。部分 CDN 与鉴权对象存储单连接守规矩、一并发就忽略 `Range` 直接回 `200` 全量，内核原来的守卫把这种情况判成整任务失败，重试永远不恢复。现在并行阶段识别到 Range 被忽略，先整洁停掉全部连接、删半成品、把连接数钉成 1，重新探测大小与断点后单连接续下；降级每任务只做一次，坏源不会空转。已验证：本地「前两个 Range 正常、之后一律 200」的源站，8 MB 任务 4 连接发起，任务正常完成、落地 MD5 `ba5b4ec4…` 与源逐字节一致，日志有 `origin ignored byte ranges while parallel, restarting sequentially`；回归用例 `pkg/download/range_parallel_test.go` 覆盖同场景。
 
 **1.1.5 · 2026-12-23（桌面）**：连接数与并发不再是一套固定值。启动探一次链路类型（有线 / Wi-Fi / 移动网）和延迟，落进保守 8 / 标准 16 / 激进 32 三档，设置里能手动锁；探测目标从 TCP 53 换成 443，53 端口被运营商封掉会把正常网络误判成受限；用户手改过的连接数不再被自动定档覆盖。同日热修：内置内核此前把 /api/v1/info 的版本报成 dev，改成编译期注入 + 启动参数双通道，壳拉起或直接双击内核都回 1.1.5。
@@ -118,10 +120,10 @@ Windows 桌面端 · Android 客户端 · Linux 内核版 · 浏览器扩展 · 
 | --- | --- | --- | --- |
 | Windows 10 / 11（x64） | Zaixia-1.1.6-win64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.6/Zaixia-1.1.6-win64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.1.6-win64.zip) |
 | Windows 7 SP1（x64） | Zaixia-1.0.6-win7-x64.zip | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-1.0.6-win7-x64.zip) | [官网](https://www.zaixia.org/download/Zaixia-1.0.6-win7-x64.zip) |
-| Android 7.0+（arm64） | Zaixia-1.3.10-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.10/Zaixia-1.3.10-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.10-arm64.apk) |
+| Android 7.0+（arm64） | Zaixia-1.3.11-arm64.apk | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.3.11/Zaixia-1.3.11-arm64.apk) | [官网](https://www.zaixia.org/download/Zaixia-1.3.11-arm64.apk) |
 | Chrome / Edge 88+ 扩展 | Zaixia-BrowserExt-1.0.0.crx | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5/Zaixia-BrowserExt-1.0.0.crx) | [官网](https://www.zaixia.org/download/Zaixia-BrowserExt-1.0.0.crx) |
-| Linux x86_64（deb 包） | zaixia_1.1.4_amd64.deb | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.4/zaixia_1.1.4_amd64.deb) | [官网](https://www.zaixia.org/download/zaixia_1.1.4_amd64.deb) |
-| Linux x86_64（内核包） | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.4/zaixia-linux-amd64.tar.gz) | [官网](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |
+| Linux x86_64（deb 包） | zaixia_1.1.5_amd64.deb | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5-linux/zaixia_1.1.5_amd64.deb) | [官网](https://www.zaixia.org/download/zaixia_1.1.5_amd64.deb) |
+| Linux x86_64（内核包） | zaixia-linux-amd64.tar.gz | [Releases](https://github.com/zaixiaorg/zaixia/releases/download/v1.1.5-linux/zaixia-linux-amd64.tar.gz) | [官网](https://www.zaixia.org/download/zaixia-linux-amd64.tar.gz) |
 
 版本清单接口（客户端自动更新用）：`https://www.zaixia.org/api/version.json`
 

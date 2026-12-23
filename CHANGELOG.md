@@ -5,6 +5,23 @@
 
 ---
 
+## 安卓 1.3.11 — 2026-12-23（跟进 Range 降级）
+
+包：`Zaixia-1.3.11-arm64.apk` · 33,585,586 B · `b3c761a7eebeb4b3369e5b9bbc4f7e3d` · versionCode 24。
+
+- 内核与桌面 1.1.6 同源（`core/patches/zaixia-gopeed.patch`），版本号 1.3.11
+- Android 14 / x86_64 模拟器验证：本地「前两个 Range 回 206、之后一律 200」源站，8 MB 任务 4 连接 → 「已完成 · 8.0 MB」，落地 MD5 `ba5b4ec4f81c881879f2f7d68f01fb69` 与源一致
+- 历史失败样本 `lr-108.tar.gz`（此前报 ignored range、进度卡 0 B）在 1.3.11 里完整下完 25,435,098 B
+
+## Linux 1.1.5 — 2026-12-23（跟进 Range 降级 + deb 版本参数修正）
+
+包：`zaixia-linux-amd64.tar.gz` · 25,435,098 B · `39e8bb6635942742bee26016c4de0f2e`；`zaixia_1.1.5_amd64.deb` · 22,314,926 B · `2f512363c403f4a5f0cd4549e452b0aa`。
+
+- 内核与桌面 1.1.6 同源，版本号 1.1.5
+- deb 内 `/opt/zaixia/zaixia` 启动脚本 `-ver/-vcode` 同步为 `1.1.5 / 10105`
+- `install.sh` 的 EXPECT 同步为新 tar.gz 的 MD5
+- Ubuntu 22.04 x86_64 实跑：`/api/v1/info` → `{"os":"linux","arch":"amd64","version":"1.1.5"}`，ED2K 列表与 Kad 节点表正常加载
+
 ## 桌面 1.1.6 — 2026-12-23（同一链接时好时坏：并发阶段 Range 被忽略不再判死任务）
 
 打包：`Zaixia-1.1.6-win64.zip` · 30,969,203 B · `a9749cd1908b1f2f5a1250d7da77693e` · code 10106 · 内核 `1.1.6`。

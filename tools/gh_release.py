@@ -12,10 +12,90 @@ API = 'https://api.github.com'
 REPO = 'zaixiaorg/zaixia'
 DL = r'F:\ai\projects\zaixia-site\download'
 AND = r'F:\ai\projects\zaixia-android\out'
+LZ = r'F:\ai\projects\zaixia-linux-pack\out'
 H = {'Authorization': 'Bearer ' + PAT, 'Accept': 'application/vnd.github+json',
      'X-GitHub-Api-Version': '2022-11-28'}
 
 REL = [
+    ('v1.3.11', 'v1.3.11 · 安卓 1.3.11', '''## 下载
+
+| 端 | 文件 | 大小 | MD5 |
+|---|---|---|---|
+| Android 7.0+ arm64 | `Zaixia-1.3.11-arm64.apk` | 33,585,586 B | `b3c761a7eebeb4b3369e5b9bbc4f7e3d` |
+
+versionCode 24，覆盖安装 1.3.10 即升级，任务与观看记录保留。仅 arm64-v8a（Android 7.0+）。
+
+## 这版跟进内核的 Range 降级
+
+与桌面 1.1.6 同一份修复：部分 CDN 一并发就忽略 `Range` 直接回 `200` 全量，内核原来把这种回包判成整任务失败（同一链接时好时坏）；现在并行阶段识别到就全停、删半成品、连接数钉成 1，重新探测大小与断点后单连接续下，每个任务只降级一次。
+
+### 真机级验证（Android 14 / x86_64 模拟器）
+
+- 本地起「前两个 Range 请求回 206、之后一律回 200 全量」的源站，payload 8 MB
+- App 里建任务：`http://10.0.2.2:19080/f.bin`（4 连接档）
+- 结果：列表显示「已完成 · 8.0 MB」，落地 8,388,608 B，MD5 `ba5b4ec4f81c881879f2f7d68f01fb69` 与源逐字节一致
+- 源站日志：3 个并行连接被忽略 Range 后全部中止 → 1 个单连接重下完成
+
+### 历史失败样本也过了
+
+同一台机器上，此前报 `server ignored HTTP range request: expected 206, got 200 OK` 且进度长期停在 0 B 的 `lr-108.tar.gz`，在 1.3.11 里完整下完（25,435,098 B）。
+
+## 校验
+
+```
+certutil -hashfile Zaixia-1.3.11-arm64.apk MD5
+```
+
+官网校验页：https://www.zaixia.org/verify/
+''', ['Zaixia-1.3.11-arm64.apk']),
+    ('v1.1.5-linux', 'v1.1.5 · Linux 1.1.5', '''## 下载
+
+| 端 | 文件 | 大小 | MD5 |
+|---|---|---|---|
+| Debian / Ubuntu | `zaixia_1.1.5_amd64.deb` | 22,314,926 B | `2f512363c403f4a5f0cd4549e452b0aa` |
+| 通用 tar.gz | `zaixia-linux-amd64.tar.gz` | 25,435,098 B | `39e8bb6635942742bee26016c4de0f2e` |
+
+## 这版跟进内核的 Range 降级
+
+与桌面 1.1.6 同一份内核，版本号 1.1.5。并发阶段被忽略 Range 时改为「全停 → 单连接重下」，每个任务只降级一次。
+
+### 顺带修的
+
+- deb 内 `/opt/zaixia/zaixia` 启动脚本里的 `-ver 1.1.4 -vcode 10104` 同步为 `1.1.5 / 10105`，装完核对版本不会再对不上
+- `install.sh` 的 EXPECT 校验值同步为新 tar.gz 的 MD5
+- deb 属主 root:root，含 `/usr/local/bin/zaixia` 软链、菜单项、magnet 协议注册（postinst 处理）
+
+### 实跑验证
+
+Ubuntu 22.04 x86_64 解包直接拉起内核：
+
+```
+$ ./zaixia-linux-amd64 -addr 127.0.0.1 -port 19099
+$ curl -s http://127.0.0.1:19099/api/v1/info
+{"code":0,"msg":"","data":{"arch":"amd64","inDocker":false,"os":"linux","runtime":"go1.27.5","version":"1.1.5"}}
+```
+
+ED2K 服务器列表与 Kad 节点表正常加载（本地副本回退有效）。
+
+## 安装
+
+```bash
+# 一键（Debian / Ubuntu / Deepin / UOS / Fedora / Arch）
+curl -fsSL https://www.zaixia.org/download/install.sh | sudo bash
+
+# 或 deb
+sudo apt install ./zaixia_1.1.5_amd64.deb
+
+# 或免 root，装到家目录
+bash install.sh --user
+```
+
+## 校验
+
+```
+md5sum zaixia-linux-amd64.tar.gz zaixia_1.1.5_amd64.deb
+```
+''', ['zaixia_1.1.5_amd64.deb', 'zaixia-linux-amd64.tar.gz']),
     ('v1.1.6', 'v1.1.6 · 桌面 1.1.6', '''## 下载
 
 | 端 | 文件 | 大小 | MD5 |
@@ -239,7 +319,8 @@ md5sum zaixia-linux-amd64.tar.gz
 
 
 def path_of(fn):
-    for d in (DL, AND):
+    # 顺序要紧：linux 的 tar.gz 在 DL 目录里可能残留旧版，LZ 才是构建产物真源
+    for d in (LZ, AND, DL):
         p = os.path.join(d, fn)
         if os.path.exists(p):
             return p
