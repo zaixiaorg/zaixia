@@ -57,6 +57,20 @@
     <ol class="timeline">
       <li class="tl-item">
         <div class="tl-head">
+          <span class="tl-ver">v1.3.8</span>
+          <span class="tl-date">2026-12-23</span>
+          <span class="tl-tag">安卓端跟上内核：删任务即时、设置不再丢</span>
+        </div>
+        <ul class="tl-body">
+          <li><b>补上 C++ 运行库</b>：内核的 BT 传输用 uTP（C++ 实现），安装包里缺 libc++_shared.so 时，安卓系统会直接拒绝启动内核，表现是界面一直在转没有任务列表。这版把运行库打进包，并让启动时显式指定库搜索路径。</li>
+          <li><b>删大任务即时返回</b>：6.5 GB 电驴任务点删除，内核接口要挂十几秒才回，界面像卡死。现在给关闭动作 4 秒预算，超时转后台收尾。模拟器实测：删除 170 毫秒返回，3 秒内任务从列表消失。</li>
+          <li><b>删不掉反而复活</b>：文件被占用清理失败时任务会被塞回列表，现在任务记录删除就一定消失，残留文件只记日志。</li>
+          <li><b>选项写错一个字母，全部设置静默失效</b>：选项字段写成 <span class="kbd">opt</span>（标准是 <span class="kbd">opts</span>）时接口照样返回成功，但限速、保存目录、文件名、自动分类全部不生效。现在两种写法都认，实测单数写法下任务名与限速均按设置生效。</li>
+          <li><b>体积</b>：32.01 MB（33,566,034 字节），仅 arm64，code 21，覆盖安装即升级，任务与记录保留。</li>
+        </ul>
+      </li>
+      <li class="tl-item">
+        <div class="tl-head">
           <span class="tl-ver">v1.1.4</span>
           <span class="tl-date">2026-12-23</span>
           <span class="tl-tag">内核：删任务不再卡、设置不再丢</span>
